@@ -6,7 +6,7 @@
 /// actually served it rather than which one was asked for.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:onnxruntime_core/onnxruntime_core.dart';
 import 'package:onnxruntime_web_webgpu_webnn/onnxruntime_web_webgpu_webnn.dart';
 

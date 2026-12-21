@@ -6,7 +6,7 @@
 /// live, so it gets its own place on the screen rather than a line in a log.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../diagnostics.dart';
 

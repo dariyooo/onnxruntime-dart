@@ -3,7 +3,7 @@
 
 import 'dart:ffi';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:onnxruntime_core/native.dart';
 
 void main() => runApp(const HarnessApp());
@@ -21,8 +21,9 @@ class HarnessApp extends StatelessWidget {
     } on Object catch (e) {
       summary = 'no runtime: $e';
     }
-    return MaterialApp(
-      home: Scaffold(body: Center(child: Text(summary))),
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: Text(summary)),
     );
   }
 }
