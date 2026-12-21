@@ -240,19 +240,20 @@ CONFIGURATIONS: tuple[Config, ...] = (
         ),
     ),
 
-    # Linux.
+    # Linux. The build machine's glibc is the floor for everyone who loads the
+    # library, so these stay on 22.04. glibc_floor.py enforces it.
     Config(
         id="linux-x64",
         platform="linux",
         arch="x86_64",
-        runner="ubuntu-24.04",
+        runner="ubuntu-22.04",
         args=("--use_xnnpack",),
     ),
     Config(
         id="linux-arm64",
         platform="linux",
         arch="arm64",
-        runner="ubuntu-24.04-arm",
+        runner="ubuntu-22.04-arm",
         args=("--use_xnnpack",),
     ),
 

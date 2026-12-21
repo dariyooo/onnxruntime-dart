@@ -154,9 +154,10 @@ BUILDS: tuple[Build, ...] = (
         runner="macos-15-intel",
         args=("-DCMAKE_OSX_ARCHITECTURES=x86_64",),
     ),
-    Build(id="linux-x64", platform="linux", arch="x86_64", runner="ubuntu-24.04"),
+    # 22.04 for its glibc, the same as the runtime in ort_matrix.py.
+    Build(id="linux-x64", platform="linux", arch="x86_64", runner="ubuntu-22.04"),
     Build(
-        id="linux-arm64", platform="linux", arch="arm64", runner="ubuntu-24.04-arm"
+        id="linux-arm64", platform="linux", arch="arm64", runner="ubuntu-22.04-arm"
     ),
     Build(
         id="windows-x64",

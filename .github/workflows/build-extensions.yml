@@ -73,6 +73,10 @@ jobs:
       - name: Build
         run: python3 .github/scripts/build_extensions.py ${{ matrix.id }}
 
+      - name: The library loads on glibc 2.35
+        if: matrix.platform == 'linux'
+        run: python3 .github/scripts/glibc_floor.py dist
+
       - uses: actions/upload-artifact@v4
         with:
           name: extensions-${{ matrix.id }}

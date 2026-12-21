@@ -11,8 +11,10 @@ import fnmatch
 import os
 import re
 import pathlib
+import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -20,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import ep_matrix
 import extensions_matrix
+import glibc_floor
 import ort_matrix as m
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -1156,6 +1159,22 @@ class ArtifactArchitecture(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 binary_arch.verify(elf, "x86_64")
 
+    def test_a_universal_library_is_thinned_to_its_target(self):
+        slices = {
+            cpu: struct.pack("<II", 0xFEEDFACF, cpu) + bytes([cpu & 0xFF]) * 92
+            for cpu in (0x01000007, 0x0100000C)
+        }
+        blob = struct.pack(">II", 0xCAFEBABE, 2)
+        for i, cpu in enumerate(slices):
+            blob += struct.pack(">5I", cpu, 0, 100 + i * 100, 100, 0)
+        blob = blob.ljust(100, b"\0") + b"".join(slices.values())
+        with tempfile.TemporaryDirectory() as tmp:
+            library = pathlib.Path(tmp) / "libonnxruntime-genai.dylib"
+            library.write_bytes(blob)
+            binary_arch.thin(library, "arm64")
+            self.assertEqual(library.read_bytes(), slices[0x0100000C])
+            self.assertEqual(binary_arch.architectures(library), {"arm64"})
+
     def test_every_extensions_target_has_a_known_architecture(self):
         # Extensions package themselves, in build_extensions.py, rather than
         # through package_artifact.py. That is how they came to ship for
@@ -1551,10 +1570,6 @@ class ReleaseIdentityCoversGenAi(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
 class ProviderPackagesNameTheirOwnProvider(unittest.TestCase):
     """Each execution provider package must refer to itself, not a sibling.
 
@@ -1697,3 +1712,38 @@ class PublishingMetadata(unittest.TestCase):
             self.assertTrue(
                 (package / "LICENSE").is_file(), f"{package.name} has no LICENSE"
             )
+
+
+class GlibcFloor(unittest.TestCase):
+    """That a Linux library cannot ship needing a newer distribution."""
+
+    def test_versions_above_the_ceiling_are_reported(self):
+        needed = {"GLIBC_2.38", "GLIBC_2.4", "GLIBC_2.35",
+                  "GLIBCXX_3.4.31", "GLIBCXX_3.4.30", "GLIBCXX_3.4"}
+        self.assertEqual(
+            glibc_floor.too_new(needed), ["GLIBCXX_3.4.31", "GLIBC_2.38"]
+        )
+
+    def test_a_library_it_cannot_read_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            with self.assertRaises(SystemExit):
+                glibc_floor.check(root)
+            library = root / "libonnxruntime.so"
+            library.write_bytes(b"\x7fELF\x02\x01\x01" + b"\x00" * 200)
+            with tarfile.open(root / "linux-x64.tar.gz", "w:gz") as tar:
+                tar.add(library, arcname=library.name)
+            with self.assertRaises(SystemExit):
+                glibc_floor.check(root)
+
+    def test_linux_builds_run_on_the_image_with_that_glibc(self):
+        for build in (*m.all_configurations(), *extensions_matrix.BUILDS):
+            if build.platform == "linux":
+                with self.subTest(build.id):
+                    self.assertIn(
+                        build.runner, ("ubuntu-22.04", "ubuntu-22.04-arm")
+                    )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

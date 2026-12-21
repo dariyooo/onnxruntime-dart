@@ -177,7 +177,9 @@ jobs:
           key: ortdeps-${{ matrix.id }}-${{ hashFiles('third_party/onnxruntime/cmake/deps.txt') }}
           restore-keys: ortdeps-${{ matrix.id }}-
 
-      - name: Key the artifact cache on the exact source and flags
+      # The runner too, because a Linux build inherits its glibc. Without it a
+      # changed image restores the old binary and ships it.
+      - name: Key the artifact cache on the exact source, flags and runner
         id: key
         shell: bash
         run: |
@@ -188,7 +190,8 @@ jobs:
           args = ' '.join(ort_matrix.by_id(os.environ['MATRIX_ID']).build_args())
           print(hashlib.sha256(args.encode()).hexdigest()[:16])
           ")
-          echo "value=ort-${{ matrix.id }}-${ort:0:12}-$flags" >> "$GITHUB_OUTPUT"
+          echo "value=ort-${{ matrix.id }}-${{ matrix.runner }}-${ort:0:12}-$flags" \
+            >> "$GITHUB_OUTPUT"
 
       - name: Restore a previous build of this exact source
         id: cached
@@ -227,6 +230,11 @@ jobs:
         if: steps.cached.outputs.cache-hit != 'true'
         shell: bash
         run: python3 .github/scripts/package_artifact.py
+
+      # Not gated on the cache: a restored archive ships just the same.
+      - name: The library loads on glibc 2.35
+        if: matrix.platform == 'linux'
+        run: python3 .github/scripts/glibc_floor.py dist
 
       - uses: actions/upload-artifact@v4
         with:
