@@ -176,6 +176,7 @@ def main() -> None:
                             work / target / "lib")
                 ]
             for library in libraries:
+                binary_arch.thin(library, ARCHITECTURE[target])
                 binary_arch.verify(library, ARCHITECTURE[target])
                 if target in genai_matrix.ANDROID:
                     binary_arch.verify_android_dependencies(

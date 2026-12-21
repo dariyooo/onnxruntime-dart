@@ -79,6 +79,23 @@ def architectures(path: pathlib.Path) -> set[str]:
     return set()  # wasm, or a static library, or something else entirely
 
 
+def thin(path: pathlib.Path, arch: str) -> None:
+    """Keeps only the [arch] slice of a universal Mach-O, in place.
+
+    Flutter refuses a code asset holding more than one architecture. Each slice
+    is a complete file with its own signature, so copying it out is enough.
+    """
+    blob = path.read_bytes()
+    if blob[:4] != b"\xca\xfe\xba\xbe":
+        return
+    for i in range(struct.unpack_from(">I", blob, 4)[0]):
+        cpu, _, offset, size, _ = struct.unpack_from(">5I", blob, 8 + i * 20)
+        if MACHO.get(cpu) == TARGETS[arch]:
+            path.write_bytes(blob[offset : offset + size])
+            return
+    raise SystemExit(f"{path.name} has no {arch} slice")
+
+
 def verify(path: pathlib.Path, arch: str) -> None:
     """Raises if [path] is a binary built for something other than [arch]."""
     # The file first, because most targets have an architecture and wasm does
