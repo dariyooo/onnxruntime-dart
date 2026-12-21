@@ -148,6 +148,10 @@ _PROVIDER_ONLY = {
     # CoreML and WebGPU sources compile there under the default generator,
     # where CMAKE_XCODE_ATTRIBUTE_* is ignored and ARC is therefore off.
     "ios": ("--cmake_extra_defines", "CMAKE_CXX_FLAGS=-fno-objc-arc"),
+    # GCC 11, the default on 22.04, cannot link Dawn with LTO on arm64:
+    # "relocation truncated to fit: R_AARCH64_ADR_PREL_PG_HI21". GCC 12 does not
+    # compile Dawn at all. This define comes after --enable_lto, so it wins.
+    "linux-arm64": ("--cmake_extra_defines", "onnxruntime_ENABLE_LTO=OFF"),
 }
 
 
@@ -364,7 +368,12 @@ def _provider(config: Config) -> Config:
     One per target rather than per variant: the provider is the same library
     either way, since training changes the runtime and not the GPU backend.
     """
-    args = config.args + _WEBGPU + _PROVIDER_ONLY.get(config.platform, ())
+    args = (
+        config.args
+        + _WEBGPU
+        + _PROVIDER_ONLY.get(config.platform, ())
+        + _PROVIDER_ONLY.get(config.id, ())
+    )
     if config.platform == "ios":
         args = _retarget_apple(args, _WEBGPU_IOS_DEPLOY_TARGET)
     return dataclasses.replace(
