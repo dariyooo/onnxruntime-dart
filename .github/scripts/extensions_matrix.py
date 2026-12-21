@@ -128,6 +128,13 @@ def _ios(name: str, sysroot: str, arch: str) -> Build:
             f"-DCMAKE_OSX_ARCHITECTURES={arch}",
             "-DCMAKE_OSX_DEPLOYMENT_TARGET=15.1",
             "-GXcode",
+            # Only the headers are used. Upstream takes them from an iOS pod
+            # archive that Microsoft no longer hosts, so take the same version
+            # from its macOS release.
+            "-DOCOS_ONNXRUNTIME_VERSION=1.19.2",
+            "-DOCOS_ONNXRUNTIME_PKG_URI=https://github.com/microsoft/"
+            "onnxruntime/releases/download/v1.19.2/"
+            "onnxruntime-osx-universal2-1.19.2.tgz",
         ),
     )
 
