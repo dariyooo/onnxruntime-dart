@@ -142,6 +142,38 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/check_releases_exist.py
 
+  # GitHub disables scheduled workflows after 60 days without a commit. Depends
+  # on nothing, so a failing run still counts as activity. Commits made with
+  # this token start no workflow, so it cannot trigger itself.
+  keepalive:
+    name: record this run
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: keepalive
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email \
+            '41898282+github-actions[bot]@users.noreply.github.com'
+          echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) run ${{ github.run_id }}" \
+            > .github/last-ci-run
+          git add .github/last-ci-run
+          git commit -m 'record ci run'
+          # Someone may push between the checkout and here.
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          echo "::error::could not push the ci record"
+          exit 1
+
   static:
     name: format, analyze, matrix
     runs-on: ubuntu-24.04
