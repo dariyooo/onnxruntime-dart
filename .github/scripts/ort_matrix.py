@@ -151,7 +151,13 @@ _PROVIDER_ONLY = {
     # GCC 11, the default on 22.04, cannot link Dawn with LTO on arm64:
     # "relocation truncated to fit: R_AARCH64_ADR_PREL_PG_HI21". GCC 12 does not
     # compile Dawn at all. This define comes after --enable_lto, so it wins.
-    "linux-arm64": ("--cmake_extra_defines", "onnxruntime_ENABLE_LTO=OFF"),
+    #
+    # Without LTO, GCC 11 also reports GetAttrOrDefault's `tmp` as maybe
+    # uninitialized. It is only read once GetAttr has filled it.
+    "linux-arm64": (
+        "--cmake_extra_defines", "onnxruntime_ENABLE_LTO=OFF",
+        "--compile_no_warning_as_error",
+    ),
 }
 
 
