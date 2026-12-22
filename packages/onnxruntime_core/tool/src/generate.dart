@@ -63,7 +63,11 @@ Generated generate({
   File? version,
 }) {
   final headerText = header.readAsStringSync();
-  final apis = parseApis(headerText);
+  final apis = parseApis(
+    headerText,
+    included: File('${header.parent.path}/onnxruntime_error_code.h')
+        .readAsStringSync(),
+  );
   // Callback typedefs cross the seam as addresses: ffigen types them
   // as `dart:ffi` typedefs, which do not exist on the web.
   final callbacks = parseFunctionPointers(headerText);
@@ -71,6 +75,7 @@ Generated generate({
     apis.addAll(parseApis(extra.readAsStringSync()));
   }
   final signatures = readApiSignatures(bindings);
+  final returns = readApiReturns(bindings);
 
   // Keyed by (struct, group), because a wrapper is an extension on the struct
   // that declares it and two structs can declare the same name.
@@ -82,6 +87,16 @@ Generated generate({
     final members = signatures[api.key];
     if (members == null) continue;
 
+    // What the bindings have and the header parser did not see. Without this
+    // a declaration in a form it does not know is missing from everywhere.
+    final seen = {for (final function in api.value) function.name};
+    for (final name in members.keys) {
+      if (!seen.contains(name)) {
+        skipped.add('${api.key}.$name: declared in a form c_api.dart '
+            'does not read');
+      }
+    }
+
     for (final function in api.value) {
       final group = groupOf(function.name);
       final name = '${api.key}.${function.name}';
@@ -91,9 +106,17 @@ Generated generate({
         continue;
       }
 
-      final wrapper = emit(function, signature);
+      if (tables.contains(function.name)) {
+        skipped.add('$name: returns a table of further calls');
+        continue;
+      }
+
+      final wrapper = emit(function, signature,
+          ffiReturn: returns[api.key]![function.name]!);
       if (wrapper == null) {
-        skipped.add('$name: ${unmappedReasons(function).join(', ')}');
+        skipped.add(
+          '$name: ${function.isReadable ? unmappedReasons(function).join(', ') : 'a parameter c_api.dart cannot parse'}',
+        );
         continue;
       }
       (byFile[(api.key, group)] ??= []).add(wrapper.code);
@@ -180,14 +203,30 @@ export 'manual.dart';
 ${files.map((f) => "export '$f';").join('\n')}
 ''';
 
+/// Calls that hand back another API struct.
+///
+/// `runtime.dart` and the generated backend reach these themselves, and wrap
+/// what is in them, so the table is not something a caller needs.
+const tables = {
+  'GetCompileApi',
+  'GetEpApi',
+  'GetInteropApi',
+  'GetModelEditorApi',
+  'GetTrainingApi',
+};
+
 /// Why a call has no wrapper, where the answer is not "nobody has written one".
 ///
 /// Distinguishes work left to do from work that cannot be done, so the list
 /// does not read as a backlog when it is not one.
-const _cannotBeWrapped = <String, String>{
+final _cannotBeWrapped = <String, String>{
   'GetOpaqueValue': 'the caller supplies a struct whose layout only the custom '
       'op that registered the opaque type knows. Nothing on this side can '
       'declare it, so there is no signature to generate',
+  'GetEpApi': 'it is for writing an execution provider, which is native code',
+  for (final table in ['Compile', 'Interop', 'ModelEditor', 'Training'])
+    'Get${table}Api':
+        'the calls in it are wrapped, and those wrappers reach it',
 };
 
 String _unmapped(List<String> skipped) {
@@ -196,7 +235,7 @@ String _unmapped(List<String> skipped) {
     final name = RegExp(r'^(?:\w+\.)?(\w+):').firstMatch(entry)?.group(1);
     if (byHand.contains(name)) return '$entry [wrapped by hand]';
     if (_cannotBeWrapped[name] case final reason?) {
-      return '$entry\n    cannot be wrapped: $reason';
+      return '$entry\n    no wrapper: $reason';
     }
     return entry;
   }

@@ -251,6 +251,89 @@ extension OrtApiEpApi on OrtApi {
         return out0.value.cast<Utf8>().toDartString();
       });
 
+  /// `EpDevice_MemoryInfo`
+  Pointer<OrtMemoryInfo> epDevice_MemoryInfo(
+          Pointer<OrtEpDevice> epDevice, int memoryType) =>
+      this.EpDevice_MemoryInfo.asFunction<
+          Pointer<OrtMemoryInfo> Function(
+              Pointer<OrtEpDevice>, int)>()(epDevice, memoryType);
+
+  /// `SyncStream_GetHandle`
+  Pointer<Void> syncStream_GetHandle(Pointer<OrtSyncStream> stream) => this
+      .SyncStream_GetHandle
+      .asFunction<Pointer<Void> Function(Pointer<OrtSyncStream>)>()(stream);
+
+  /// `RunOptionsSetSyncStream`
+  void runOptionsSetSyncStream(
+          Pointer<OrtRunOptions> options, Pointer<OrtSyncStream> syncStream) =>
+      this.RunOptionsSetSyncStream.asFunction<
+              void Function(Pointer<OrtRunOptions>, Pointer<OrtSyncStream>)>()(
+          options, syncStream);
+
+  /// `HardwareDevice_Type`
+  int hardwareDevice_Type(Pointer<OrtHardwareDevice> device) => this
+      .HardwareDevice_Type
+      .asFunction<int Function(Pointer<OrtHardwareDevice>)>()(device);
+
+  /// `HardwareDevice_VendorId`
+  int hardwareDevice_VendorId(Pointer<OrtHardwareDevice> device) => this
+      .HardwareDevice_VendorId
+      .asFunction<int Function(Pointer<OrtHardwareDevice>)>()(device);
+
+  /// `HardwareDevice_Vendor`
+  String? hardwareDevice_Vendor(Pointer<OrtHardwareDevice> device) {
+    final result = this
+            .HardwareDevice_Vendor
+            .asFunction<Pointer<Char> Function(Pointer<OrtHardwareDevice>)>()(
+        device);
+    return result == nullptr ? null : result.cast<Utf8>().toDartString();
+  }
+
+  /// `HardwareDevice_DeviceId`
+  int hardwareDevice_DeviceId(Pointer<OrtHardwareDevice> device) => this
+      .HardwareDevice_DeviceId
+      .asFunction<int Function(Pointer<OrtHardwareDevice>)>()(device);
+
+  /// `HardwareDevice_Metadata`
+  Pointer<OrtKeyValuePairs> hardwareDevice_Metadata(
+          Pointer<OrtHardwareDevice> device) =>
+      this.HardwareDevice_Metadata.asFunction<
+          Pointer<OrtKeyValuePairs> Function(
+              Pointer<OrtHardwareDevice>)>()(device);
+
+  /// `EpDevice_EpName`
+  String? epDevice_EpName(Pointer<OrtEpDevice> epDevice) {
+    final result = this
+        .EpDevice_EpName
+        .asFunction<Pointer<Char> Function(Pointer<OrtEpDevice>)>()(epDevice);
+    return result == nullptr ? null : result.cast<Utf8>().toDartString();
+  }
+
+  /// `EpDevice_EpVendor`
+  String? epDevice_EpVendor(Pointer<OrtEpDevice> epDevice) {
+    final result = this
+        .EpDevice_EpVendor
+        .asFunction<Pointer<Char> Function(Pointer<OrtEpDevice>)>()(epDevice);
+    return result == nullptr ? null : result.cast<Utf8>().toDartString();
+  }
+
+  /// `EpDevice_EpMetadata`
+  Pointer<OrtKeyValuePairs> epDevice_EpMetadata(
+          Pointer<OrtEpDevice> epDevice) =>
+      this.EpDevice_EpMetadata.asFunction<
+          Pointer<OrtKeyValuePairs> Function(Pointer<OrtEpDevice>)>()(epDevice);
+
+  /// `EpDevice_EpOptions`
+  Pointer<OrtKeyValuePairs> epDevice_EpOptions(Pointer<OrtEpDevice> epDevice) =>
+      this.EpDevice_EpOptions.asFunction<
+          Pointer<OrtKeyValuePairs> Function(Pointer<OrtEpDevice>)>()(epDevice);
+
+  /// `EpDevice_Device`
+  Pointer<OrtHardwareDevice> epDevice_Device(Pointer<OrtEpDevice> epDevice) =>
+      this.EpDevice_Device.asFunction<
+          Pointer<OrtHardwareDevice> Function(
+              Pointer<OrtEpDevice>)>()(epDevice);
+
   /// `ReleaseSyncStream`
   void releaseSyncStream(Pointer<OrtSyncStream> input) => this
       .ReleaseSyncStream

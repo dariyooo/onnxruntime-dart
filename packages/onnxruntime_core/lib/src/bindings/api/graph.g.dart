@@ -612,6 +612,30 @@ extension OrtApiGraphApi on OrtApi {
         return out0.value;
       });
 
+  /// `ExternalInitializerInfo_GetFilePath`
+  String? externalInitializerInfo_GetFilePath(
+      Pointer<OrtExternalInitializerInfo> info) {
+    final result = this.ExternalInitializerInfo_GetFilePath.asFunction<
+        Pointer<Char> Function(Pointer<OrtExternalInitializerInfo>)>()(info);
+    return result == nullptr ? null : readOrtPath(result);
+  }
+
+  /// `ExternalInitializerInfo_GetFileOffset`
+  int externalInitializerInfo_GetFileOffset(
+          Pointer<OrtExternalInitializerInfo> info) =>
+      this
+              .ExternalInitializerInfo_GetFileOffset
+              .asFunction<int Function(Pointer<OrtExternalInitializerInfo>)>()(
+          info);
+
+  /// `ExternalInitializerInfo_GetByteSize`
+  int externalInitializerInfo_GetByteSize(
+          Pointer<OrtExternalInitializerInfo> info) =>
+      this
+              .ExternalInitializerInfo_GetByteSize
+              .asFunction<int Function(Pointer<OrtExternalInitializerInfo>)>()(
+          info);
+
   /// `ReleaseValueInfo`
   void releaseValueInfo(Pointer<OrtValueInfo> input) => this
       .ReleaseValueInfo

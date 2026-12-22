@@ -9,11 +9,21 @@ Unmarked means there is no wrapper at all.
 OrtApi.GetAvailableProviders: output char*** [wrapped by hand]
 OrtApi.GetBoundOutputNames: output size_t** [wrapped by hand]
 OrtApi.GetBoundOutputValues: output OrtValue*** [wrapped by hand]
+OrtApi.GetCompileApi: returns a table of further calls
+    no wrapper: the calls in it are wrapped, and those wrappers reach it
+OrtApi.GetEpApi: returns a table of further calls
+    no wrapper: it is for writing an execution provider, which is native code
+OrtApi.GetInteropApi: returns a table of further calls
+    no wrapper: the calls in it are wrapped, and those wrappers reach it
+OrtApi.GetModelEditorApi: returns a table of further calls
+    no wrapper: the calls in it are wrapped, and those wrappers reach it
 OrtApi.GetOpaqueValue: output void*
-    cannot be wrapped: the caller supplies a struct whose layout only the custom op that registered the opaque type knows. Nothing on this side can declare it, so there is no signature to generate
+    no wrapper: the caller supplies a struct whose layout only the custom op that registered the opaque type knows. Nothing on this side can declare it, so there is no signature to generate
 OrtApi.GetResizedStringTensorElementBuffer: input char** [wrapped by hand]
 OrtApi.GetStringTensorContent: output void* [wrapped by hand]
 OrtApi.GetStringTensorElement: output void* [wrapped by hand]
+OrtApi.GetTrainingApi: returns a table of further calls
+    no wrapper: the calls in it are wrapped, and those wrappers reach it
 OrtApi.ReleaseAvailableProviders: input char** [wrapped by hand]
 OrtApi.UseBlockSparseIndices: inout int32_t*, which is written back or kept [wrapped by hand]
 OrtApi.UseCooIndices: inout int64_t*, which is written back or kept [wrapped by hand]

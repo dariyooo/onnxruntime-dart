@@ -413,6 +413,16 @@ extension OrtApiMemoryApi on OrtApi {
         return out0.value;
       });
 
+  /// `MemoryInfoGetDeviceMemType`
+  int memoryInfoGetDeviceMemType(Pointer<OrtMemoryInfo> ptr) => this
+      .MemoryInfoGetDeviceMemType
+      .asFunction<int Function(Pointer<OrtMemoryInfo>)>()(ptr);
+
+  /// `MemoryInfoGetVendorId`
+  int memoryInfoGetVendorId(Pointer<OrtMemoryInfo> ptr) => this
+      .MemoryInfoGetVendorId
+      .asFunction<int Function(Pointer<OrtMemoryInfo>)>()(ptr);
+
   /// `MemoryInfoGetDeviceType`
   int memoryInfoGetDeviceType(Pointer<OrtMemoryInfo> ptr) => withArena((arena) {
         final out0 = arena<UnsignedInt>();

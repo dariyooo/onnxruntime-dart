@@ -374,5 +374,26 @@ extension ManualApi on OrtApi {
       });
 }
 
+/// The calls on an allocator itself rather than on `OrtApi`.
+extension ManualAllocator on Pointer<OrtAllocator> {
+  /// `Shrink`
+  ///
+  /// Gives unused arena memory back to the system. Returns false for an
+  /// allocator that has no way to, which the API allows.
+  ///
+  /// `allocatorGetStats` on `OrtApi` is the matching read, and is what stands
+  /// for `GetStats`.
+  bool shrink() {
+    if (ref.Shrink == nullptr) return false;
+    checkOrtStatus(
+      ref.Shrink.asFunction<
+          Pointer<OrtStatus> Function(Pointer<OrtAllocator>)>()(
+        this,
+      ),
+    );
+    return true;
+  }
+}
+
 /// A zero-length allocation is not meaningful, and a model can have no inputs.
 int _atLeastOne(int count) => count == 0 ? 1 : count;

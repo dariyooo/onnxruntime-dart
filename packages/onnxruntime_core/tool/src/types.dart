@@ -141,7 +141,7 @@ Mapping _mapInput(String type, CParameter parameter) {
   // is the caller's job: the runtime stores these and calls them later, so
   // there is no scope here that could own the lifetime.
   if (parameter.isFunctionPointer) {
-    return InputMapping(type, (n) => n);
+    return InputMapping(type == inlineCallback ? null : type, (n) => n);
   }
 
   // Paths are ORTCHAR_T, which is UTF-16 on Windows. An array of them needs

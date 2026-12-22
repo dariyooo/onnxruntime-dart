@@ -68,6 +68,13 @@ const retainedBuffers = <String, String>{
           'the graph',
 };
 
+/// Calls whose callback the runtime invokes from threads of its own.
+///
+/// A Dart function cannot be that callback: only the isolate that created a
+/// `NativeCallable.isolateLocal` may run it, and a `listener` returns before
+/// the work is done.
+const threadedCallbacks = {'KernelContext_ParallelFor'};
+
 /// The file a function belongs in.
 ///
 /// A release files with the type it releases, so `ReleaseGraph` sits next to
@@ -119,10 +126,14 @@ final class Wrapper {
 ///
 /// [signature] is the same function as ffigen typed it, which is what the
 /// emitted `asFunction` has to agree with.
-Wrapper? emit(CFunction function, Signature signature) {
+Wrapper? emit(
+  CFunction function,
+  Signature signature, {
+  String ffiReturn = 'Void',
+}) {
   final askThenFill = emitAskThenFill(function, signature);
   if (askThenFill != null) return askThenFill;
-  if (!isFullyMapped(function)) return null;
+  if (!function.isReadable || !isFullyMapped(function)) return null;
   if (signature.length != function.parameters.length) return null;
 
   final inputs = <(CParameter, InputMapping)>[];
@@ -165,8 +176,12 @@ Wrapper? emit(CFunction function, Signature signature) {
   };
   final returned = outputs.where((o) => !counts.contains(o.$1.name)).toList();
 
+  final result = _directReturn(function, ffiReturn);
+  if (function.returnType != null && result == null) return null;
+  if (result != null && outputs.isNotEmpty) return null;
+
   final returnType = switch (returned.length) {
-    0 => 'void',
+    0 => result?.dartType ?? 'void',
     1 => typeOf(returned.single.$1, returned.single.$2),
     _ => '(${returned.map((o) => '${typeOf(o.$1, o.$2)} '
         '${dartParam(o.$1.name)}').join(', ')})',
@@ -217,9 +232,20 @@ Wrapper? emit(CFunction function, Signature signature) {
       inputs.any((i) => i.$2.marshal(dartParam(i.$1.name)).contains('arena'));
 
   final call = 'this.${function.name}.asFunction<'
-      '${function.returnsStatus ? 'Pointer<OrtStatus>' : 'void'} '
+      '${function.returnsStatus ? 'Pointer<OrtStatus>' : result?.callType ?? 'void'} '
       'Function($callSignature)>()($arguments)';
   final statement = function.returnsStatus ? 'checkOrtStatus($call)' : call;
+
+  if (result?.read case final read?) {
+    final body = '        final result = $call;\n        return $read;\n';
+    return Wrapper(
+      code: '${docFor(function.name)}'
+          '  $returnType ${dartName(function.name)}($parameters) '
+          '${needsArena ? '=>\n      withArena((arena) {\n$body      });\n' : '{\n$body  }\n'}',
+      returns: returnType,
+      parameters: declared,
+    );
+  }
 
   if (!needsArena) {
     final body = outputs.isEmpty ? statement : throw StateError(function.name);
@@ -236,7 +262,7 @@ Wrapper? emit(CFunction function, Signature signature) {
     ..writeln('  $returnType ${dartName(function.name)}($parameters) =>')
     ..writeln('      withArena((arena) {')
     ..write(allocations)
-    ..writeln('        $statement;');
+    ..writeln('        ${result == null ? '' : 'return '}$statement;');
 
   // Which allocator this call was handed, for the reads that free with it.
   final allocator = function.parameters
@@ -293,6 +319,36 @@ Wrapper? emit(CFunction function, Signature signature) {
   );
 }
 
+/// How a value an `ORT_API_T` call returns directly appears in Dart.
+///
+/// Strings are nullable: these calls cannot fail, so null is how they say there
+/// is nothing there. They belong to the object that was asked and are not freed.
+({String dartType, String callType, String? read})? _directReturn(
+  CFunction function,
+  String ffiReturn,
+) {
+  final type = function.returnType;
+  if (type == null) return null;
+  const pointer = 'Pointer<Char>';
+  if (type.contains('ORTCHAR_T')) {
+    return (
+      dartType: 'String?',
+      callType: pointer,
+      read: 'result == nullptr ? null : readOrtPath(result)',
+    );
+  }
+  if (type == 'const char*') {
+    return (
+      dartType: 'String?',
+      callType: pointer,
+      read: 'result == nullptr ? null : result.cast<Utf8>().toDartString()',
+    );
+  }
+  // A function pointer typedef crosses under the name ffigen gave it.
+  final dart = ffiReturn.startsWith('Ort') ? ffiReturn : callType(ffiReturn);
+  return (dartType: dart, callType: dart, read: null);
+}
+
 /// Avoids colliding with Dart keywords and with our own locals.
 String dartParam(String name) {
   const reserved = {'in', 'out', 'is', 'default', 'this', 'new', 'var'};
@@ -311,6 +367,13 @@ String docFor(String name) {
   if (retainedBuffers[name] case final warning?) {
     buffer.writeln('  ///');
     for (final line in _wrap('Borrows, does not copy: $warning.')) {
+      buffer.writeln('  /// $line');
+    }
+  }
+  if (threadedCallbacks.contains(name)) {
+    buffer.writeln('  ///');
+    for (final line in _wrap('The callback runs on the threads of the runtime, '
+        'so it has to be a native function and cannot be a Dart one.')) {
       buffer.writeln('  /// $line');
     }
   }

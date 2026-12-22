@@ -457,6 +457,16 @@ extension OrtApiOptionsApi on OrtApi {
         return out0.value;
       });
 
+  /// `GetRunConfigEntry`
+  String? getRunConfigEntry(Pointer<OrtRunOptions> options, String configKey) =>
+      withArena((arena) {
+        final result = this.GetRunConfigEntry.asFunction<
+                Pointer<Char> Function(
+                    Pointer<OrtRunOptions>, Pointer<Char>)>()(
+            options, configKey.toNativeUtf8(allocator: arena).cast());
+        return result == nullptr ? null : result.cast<Utf8>().toDartString();
+      });
+
   /// `ReleaseEnv`
   void releaseEnv(Pointer<OrtEnv> input) =>
       this.ReleaseEnv.asFunction<void Function(Pointer<OrtEnv>)>()(input);

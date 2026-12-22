@@ -87,6 +87,7 @@ void main() {
         for (final function in api.value) {
           if (members[function.name] == null) continue;
           if (!isFullyMapped(function)) continue;
+          if (tables.contains(function.name)) continue;
           expect(
             emitted,
             contains(function.name),
@@ -103,6 +104,40 @@ void main() {
           .where((e) => signatures.containsKey(e.key))
           .fold(0, (n, e) => n + e.value.length);
       expect(generated.wrappers + generated.skipped.length, total);
+    });
+
+    test('no call is left without a wrapper or a reason', () {
+      // Entries are one line, with the reason indented under it.
+      final entries = generated.files['unmapped.txt']!
+          .split('\n\n')
+          .last
+          .trim()
+          .split(RegExp(r'\n(?=\S)'));
+      expect(entries, isNotEmpty);
+      expect(
+        entries.where(
+          (e) =>
+              !e.contains('[wrapped by hand]') && !e.contains('no wrapper: '),
+        ),
+        isEmpty,
+        reason: 'wrap these in manual.dart, teach the generator their shape, '
+            'or say in generate.dart why they have no wrapper',
+      );
+    });
+
+    test('every member of every API struct is accounted for', () {
+      // Read from the bindings, which ffigen parsed with a real C parser, so a
+      // declaration our own parser does not recognise cannot go missing.
+      final seen = {
+        for (final api in allApis().entries)
+          api.key: {for (final f in api.value) f.name},
+      };
+      for (final api in readApiSignatures(bindings).entries) {
+        if (seen[api.key] case final names?) {
+          expect(api.value.keys.toSet().difference(names), isEmpty,
+              reason: api.key);
+        }
+      }
     });
 
     test('leaves nothing generated behind', () {

@@ -168,6 +168,18 @@ extension OrtApiTensorApi on OrtApi {
         return List.generate(dimValuesLength, (i) => (out0 + i).value);
       });
 
+  /// `GetSymbolicDimensions`
+  List<String> getSymbolicDimensions(
+          Pointer<OrtTensorTypeAndShapeInfo> info, int dimParamsLength) =>
+      withArena((arena) {
+        final out0 = arena<Pointer<Char>>(dimParamsLength);
+        checkOrtStatus(this.GetSymbolicDimensions.asFunction<
+            Pointer<OrtStatus> Function(Pointer<OrtTensorTypeAndShapeInfo>,
+                Pointer<Pointer<Char>>, int)>()(info, out0, dimParamsLength));
+        return List.generate(dimParamsLength,
+            (i) => (out0 + i).value.cast<Utf8>().toDartString());
+      });
+
   /// `GetTensorShapeElementCount`
   int getTensorShapeElementCount(Pointer<OrtTensorTypeAndShapeInfo> info) =>
       withArena((arena) {
@@ -469,6 +481,16 @@ extension OrtApiTensorApi on OrtApi {
             cudaOptions, key.toNativeUtf8(allocator: arena).cast(), value));
       });
 
+  /// `SetSymbolicDimensions`
+  void setSymbolicDimensions(Pointer<OrtTensorTypeAndShapeInfo> info,
+          List<String> dimParams, int dimParamsLength) =>
+      withArena((arena) {
+        checkOrtStatus(this.SetSymbolicDimensions.asFunction<
+                Pointer<OrtStatus> Function(Pointer<OrtTensorTypeAndShapeInfo>,
+                    Pointer<Pointer<Char>>, int)>()(
+            info, nativeStrings(dimParams, arena), dimParamsLength));
+      });
+
   /// `CreateTensorWithDataAndDeleterAsOrtValue`
   Pointer<OrtValue> createTensorWithDataAndDeleterAsOrtValue(
           Pointer<OrtAllocator> deleter,
@@ -546,6 +568,13 @@ extension OrtApiTensorApi on OrtApi {
         return (out0.value, List.generate(out2.value, (i) => out1.value[i]));
       });
 
+  /// `TensorTypeAndShape_HasShape`
+  bool tensorTypeAndShape_HasShape(Pointer<OrtTensorTypeAndShapeInfo> info) =>
+      this
+              .TensorTypeAndShape_HasShape
+              .asFunction<bool Function(Pointer<OrtTensorTypeAndShapeInfo>)>()(
+          info);
+
   /// `ReleaseTensorRTProviderOptions`
   void releaseTensorRTProviderOptions(
           Pointer<OrtTensorRTProviderOptionsV2> input) =>
@@ -570,6 +599,16 @@ extension OrtApiTensorApi on OrtApi {
             kvps,
             key.toNativeUtf8(allocator: arena).cast(),
             value.toNativeUtf8(allocator: arena).cast());
+      });
+
+  /// `GetKeyValue`
+  String? getKeyValue(Pointer<OrtKeyValuePairs> kvps, String key) =>
+      withArena((arena) {
+        final result = this.GetKeyValue.asFunction<
+                Pointer<Char> Function(
+                    Pointer<OrtKeyValuePairs>, Pointer<Char>)>()(
+            kvps, key.toNativeUtf8(allocator: arena).cast());
+        return result == nullptr ? null : result.cast<Utf8>().toDartString();
       });
 
   /// `GetKeyValuePairs`

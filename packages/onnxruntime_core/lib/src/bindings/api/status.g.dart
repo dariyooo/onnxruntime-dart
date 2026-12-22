@@ -36,6 +36,26 @@ extension OrtApiStatusApi on OrtApi {
         return out0.value;
       });
 
+  /// `CreateStatus`
+  Pointer<OrtStatus> createStatus(int code, String msg) => withArena((arena) {
+        return this
+                .CreateStatus
+                .asFunction<Pointer<OrtStatus> Function(int, Pointer<Char>)>()(
+            code, msg.toNativeUtf8(allocator: arena).cast());
+      });
+
+  /// `GetErrorCode`
+  int getErrorCode(Pointer<OrtStatus> status) =>
+      this.GetErrorCode.asFunction<int Function(Pointer<OrtStatus>)>()(status);
+
+  /// `GetErrorMessage`
+  String? getErrorMessage(Pointer<OrtStatus> status) {
+    final result = this
+        .GetErrorMessage
+        .asFunction<Pointer<Char> Function(Pointer<OrtStatus>)>()(status);
+    return result == nullptr ? null : result.cast<Utf8>().toDartString();
+  }
+
   /// `ReleaseStatus`
   void releaseStatus(Pointer<OrtStatus> input) =>
       this.ReleaseStatus.asFunction<void Function(Pointer<OrtStatus>)>()(input);

@@ -493,6 +493,24 @@ extension OrtApiKernelApi on OrtApi {
         return out0.value;
       });
 
+  /// `KernelContext_ParallelFor`
+  ///
+  /// The callback runs on the threads of the runtime, so it has to be a native
+  /// function and cannot be a Dart one.
+  void kernelContext_ParallelFor(
+          Pointer<OrtKernelContext> context,
+          Pointer<NativeFunction<Void Function(Pointer<Void>, Size)>> fn,
+          int total,
+          int numBatch,
+          Pointer<Void> usrData) =>
+      checkOrtStatus(this.KernelContext_ParallelFor.asFunction<
+          Pointer<OrtStatus> Function(
+              Pointer<OrtKernelContext>,
+              Pointer<NativeFunction<Void Function(Pointer<Void>, Size)>>,
+              int,
+              int,
+              Pointer<Void>)>()(context, fn, total, numBatch, usrData));
+
   /// `KernelContext_GetScratchBuffer`
   Pointer<Void> kernelContext_GetScratchBuffer(
           Pointer<OrtKernelContext> context,

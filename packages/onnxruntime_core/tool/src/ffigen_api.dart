@@ -11,25 +11,46 @@ import 'dart:io';
 /// The FFI parameter types of one `OrtApi` member, in order.
 typedef Signature = List<String>;
 
+/// The FFI return type of every API struct member, laid out like
+/// [readApiSignatures].
+Map<String, Map<String, String>> readApiReturns(File file) => {
+      for (final struct in _structs(file.readAsStringSync()))
+        struct.name: {
+          for (final field in _fields(struct.body))
+            if (field.type.indexOf('Function(') case final open when open > 0)
+              field.name: _normalise(field.type.substring(0, open))
+                  .replaceFirst('Pointer<NativeFunction<', ''),
+        },
+    };
+
+Iterable<({String name, String body})> _structs(String source) sync* {
+  for (final struct in RegExp(r'final class (Ort\w+) extends ffi\.Struct \{')
+      .allMatches(source)) {
+    final end = source.indexOf('\n}', struct.end);
+    yield (
+      name: struct.group(1)!,
+      body: source.substring(struct.end, end < 0 ? source.length : end),
+    );
+  }
+}
+
+Iterable<({String name, String type})> _fields(String body) =>
+    RegExp(r'external\s+(.*?)\s+(\w+);', dotAll: true)
+        .allMatches(body)
+        .map((field) => (name: field.group(2)!, type: field.group(1)!));
+
 /// Parses every API struct in [file]: struct name to member name to signature.
 Map<String, Map<String, Signature>> readApiSignatures(File file) {
   final source = file.readAsStringSync();
   final apis = <String, Map<String, Signature>>{};
 
-  for (final struct in RegExp(r'final class (Ort\w+) extends ffi\.Struct \{')
-      .allMatches(source)) {
-    final end = source.indexOf('\n}', struct.end);
-    final body = source.substring(struct.end, end < 0 ? source.length : end);
-
+  for (final struct in _structs(source)) {
     final signatures = <String, Signature>{};
-    for (final field in RegExp(
-      r'external\s+(.*?)\s+(\w+);',
-      dotAll: true,
-    ).allMatches(body)) {
-      final parameters = _parameters(field.group(1)!);
-      if (parameters != null) signatures[field.group(2)!] = parameters;
+    for (final field in _fields(struct.body)) {
+      final parameters = _parameters(field.type);
+      if (parameters != null) signatures[field.name] = parameters;
     }
-    if (signatures.isNotEmpty) apis[struct.group(1)!] = signatures;
+    if (signatures.isNotEmpty) apis[struct.name] = signatures;
   }
 
   if (!apis.containsKey('OrtApi')) {
@@ -92,5 +113,6 @@ List<String> _split(String arguments) {
 /// Drops the `ffi.` prefix and spells `OrtStatusPtr` as what it is.
 String _normalise(String type) => type
     .replaceAll(RegExp(r'\s+'), '')
+    .replaceAllMapped(RegExp(r'([\w>])Function\('), (m) => '${m[1]} Function(')
     .replaceAll('ffi.', '')
     .replaceAll('OrtStatusPtr', 'Pointer<OrtStatus>');

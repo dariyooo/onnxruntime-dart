@@ -569,6 +569,30 @@ abstract interface class OrtRawCalls {
   List<OrtEpAssignedNodePtr> epAssignedSubgraph_GetNodes(
       OrtEpAssignedSubgraphPtr epSubgraph);
 
+  /// `EpDevice_Device`
+  @NativeOnly(_why)
+  OrtHardwareDevicePtr epDevice_Device(OrtEpDevicePtr epDevice);
+
+  /// `EpDevice_EpMetadata`
+  @NativeOnly(_why)
+  OrtKeyValuePairsPtr epDevice_EpMetadata(OrtEpDevicePtr epDevice);
+
+  /// `EpDevice_EpName`
+  @NativeOnly(_why)
+  String? epDevice_EpName(OrtEpDevicePtr epDevice);
+
+  /// `EpDevice_EpOptions`
+  @NativeOnly(_why)
+  OrtKeyValuePairsPtr epDevice_EpOptions(OrtEpDevicePtr epDevice);
+
+  /// `EpDevice_EpVendor`
+  @NativeOnly(_why)
+  String? epDevice_EpVendor(OrtEpDevicePtr epDevice);
+
+  /// `EpDevice_MemoryInfo`
+  @NativeOnly(_why)
+  OrtMemoryInfoPtr epDevice_MemoryInfo(OrtEpDevicePtr epDevice, int memoryType);
+
   /// `EvalStep`
   @NativeOnly(_why)
   void evalStep(
@@ -586,6 +610,19 @@ abstract interface class OrtRawCalls {
       String inferenceModelPath,
       int graphOutputsLen,
       List<String> graphOutputNames);
+
+  /// `ExternalInitializerInfo_GetByteSize`
+  @NativeOnly(_why)
+  int externalInitializerInfo_GetByteSize(OrtExternalInitializerInfoPtr info);
+
+  /// `ExternalInitializerInfo_GetFileOffset`
+  @NativeOnly(_why)
+  int externalInitializerInfo_GetFileOffset(OrtExternalInitializerInfoPtr info);
+
+  /// `ExternalInitializerInfo_GetFilePath`
+  @NativeOnly(_why)
+  String? externalInitializerInfo_GetFilePath(
+      OrtExternalInitializerInfoPtr info);
 
   /// `FillSparseTensorBlockSparse`
   @NativeOnly(_why)
@@ -641,6 +678,10 @@ abstract interface class OrtRawCalls {
   /// `GetAllocatorWithDefaultOptions`
   @NativeOnly(_why)
   OrtAllocatorPtr getAllocatorWithDefaultOptions();
+
+  /// `GetBuildInfoString`
+  @NativeOnly(_why)
+  String? getBuildInfoString();
 
   /// `GetCANNProviderOptionsAsString`
   @NativeOnly(_why)
@@ -698,6 +739,10 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   OrtPtr getExecutionProviderApi(String providerName, int version);
 
+  /// `GetExperimentalFunction`
+  @NativeOnly(_why)
+  OrtPtr getExperimentalFunction(String name);
+
   /// `GetHardwareDeviceEpIncompatibilityDetails`
   @NativeOnly(_why)
   OrtDeviceEpIncompatibilityDetailsPtr
@@ -707,6 +752,10 @@ abstract interface class OrtRawCalls {
   /// `GetHardwareDevices`
   @NativeOnly(_why)
   List<OrtHardwareDevicePtr> getHardwareDevices(OrtEnvPtr env, int numDevices);
+
+  /// `GetKeyValue`
+  @NativeOnly(_why)
+  String? getKeyValue(OrtKeyValuePairsPtr kvps, String key);
 
   /// `GetKeyValuePairs`
   @NativeOnly(_why)
@@ -773,6 +822,10 @@ abstract interface class OrtRawCalls {
   String getROCMProviderOptionsAsString(
       OrtROCMProviderOptionsPtr rocmOptions, OrtAllocatorPtr allocator);
 
+  /// `GetRunConfigEntry`
+  @NativeOnly(_why)
+  String? getRunConfigEntry(OrtRunOptionsPtr options, String configKey);
+
   /// `GetSequenceElementType`
   @NativeOnly(_why)
   OrtTypeInfoPtr getSequenceElementType(
@@ -825,6 +878,11 @@ abstract interface class OrtRawCalls {
   /// `GetStringTensorElementLength`
   @NativeOnly(_why)
   int getStringTensorElementLength(OrtValuePtr value, int index);
+
+  /// `GetSymbolicDimensions`
+  @NativeOnly(_why)
+  List<String> getSymbolicDimensions(
+      OrtTensorTypeAndShapeInfoPtr info, int dimParamsLength);
 
   /// `GetTensorData`
   @NativeOnly(_why)
@@ -961,6 +1019,26 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   OrtNodePtr graph_GetParentNode(OrtGraphPtr graph);
 
+  /// `HardwareDevice_DeviceId`
+  @NativeOnly(_why)
+  int hardwareDevice_DeviceId(OrtHardwareDevicePtr device);
+
+  /// `HardwareDevice_Metadata`
+  @NativeOnly(_why)
+  OrtKeyValuePairsPtr hardwareDevice_Metadata(OrtHardwareDevicePtr device);
+
+  /// `HardwareDevice_Type`
+  @NativeOnly(_why)
+  int hardwareDevice_Type(OrtHardwareDevicePtr device);
+
+  /// `HardwareDevice_Vendor`
+  @NativeOnly(_why)
+  String? hardwareDevice_Vendor(OrtHardwareDevicePtr device);
+
+  /// `HardwareDevice_VendorId`
+  @NativeOnly(_why)
+  int hardwareDevice_VendorId(OrtHardwareDevicePtr device);
+
   /// `HasSessionConfigEntry`
   @NativeOnly(_why)
   int hasSessionConfigEntry(OrtSessionOptionsPtr options, String configKey);
@@ -1047,6 +1125,11 @@ abstract interface class OrtRawCalls {
   /// `KernelContext_GetSyncStream`
   @NativeOnly(_why)
   OrtSyncStreamPtr kernelContext_GetSyncStream(OrtKernelContextPtr context);
+
+  /// `KernelContext_ParallelFor`
+  @NativeOnly(_why)
+  void kernelContext_ParallelFor(OrtKernelContextPtr context, OrtPtr fn,
+      int total, int numBatch, OrtPtr usrData);
 
   /// `KernelInfoGetAllocator`
   @NativeOnly(_why)
@@ -1159,6 +1242,10 @@ abstract interface class OrtRawCalls {
   void logger_LogMessage(OrtLoggerPtr logger, int logSeverityLevel,
       String message, String filePath, int lineNumber, String funcName);
 
+  /// `MemoryInfoGetDeviceMemType`
+  @NativeOnly(_why)
+  int memoryInfoGetDeviceMemType(OrtMemoryInfoPtr ptr);
+
   /// `MemoryInfoGetDeviceType`
   @NativeOnly(_why)
   int memoryInfoGetDeviceType(OrtMemoryInfoPtr ptr);
@@ -1178,6 +1265,10 @@ abstract interface class OrtRawCalls {
   /// `MemoryInfoGetType`
   @NativeOnly(_why)
   int memoryInfoGetType(OrtMemoryInfoPtr ptr);
+
+  /// `MemoryInfoGetVendorId`
+  @NativeOnly(_why)
+  int memoryInfoGetVendorId(OrtMemoryInfoPtr ptr);
 
   /// `ModelCompilationOptions_SetEpContextBinaryInformation`
   @NativeOnly(_why)
@@ -1618,6 +1709,11 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   void runOptionsSetRunTag(OrtRunOptionsPtr options, String runTag);
 
+  /// `RunOptionsSetSyncStream`
+  @NativeOnly(_why)
+  void runOptionsSetSyncStream(
+      OrtRunOptionsPtr options, OrtSyncStreamPtr syncStream);
+
   /// `RunOptionsSetTerminate`
   @NativeOnly(_why)
   void runOptionsSetTerminate(OrtRunOptionsPtr options);
@@ -1953,6 +2049,11 @@ abstract interface class OrtRawCalls {
   void setSessionLogVerbosityLevel(
       OrtSessionOptionsPtr options, int sessionLogVerbosityLevel);
 
+  /// `SetSymbolicDimensions`
+  @NativeOnly(_why)
+  void setSymbolicDimensions(OrtTensorTypeAndShapeInfoPtr info,
+      List<String> dimParams, int dimParamsLength);
+
   /// `SetTensorElementType`
   @NativeOnly(_why)
   void setTensorElementType(OrtTensorTypeAndShapeInfoPtr info, int type);
@@ -1989,6 +2090,10 @@ abstract interface class OrtRawCalls {
       OrtSyncStreamPtr stream,
       int value);
 
+  /// `SyncStream_GetHandle`
+  @NativeOnly(_why)
+  OrtPtr syncStream_GetHandle(OrtSyncStreamPtr stream);
+
   /// `SynchronizeBoundInputs`
   @NativeOnly(_why)
   void synchronizeBoundInputs(OrtIoBindingPtr bindingPtr);
@@ -2001,6 +2106,10 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   OrtPtr tensorAt(
       OrtValuePtr value, List<int> locationValues, int locationValuesCount);
+
+  /// `TensorTypeAndShape_HasShape`
+  @NativeOnly(_why)
+  bool tensorTypeAndShape_HasShape(OrtTensorTypeAndShapeInfoPtr info);
 
   /// `TrainStep`
   @NativeOnly(_why)

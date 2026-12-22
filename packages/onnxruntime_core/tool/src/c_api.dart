@@ -72,12 +72,14 @@ final class CParameter {
       '${arrayLengthParameter == null ? '' : ' [len: $arrayLengthParameter]'}';
 }
 
-/// One `ORT_API2_STATUS` entry.
+/// One call declared in an API struct.
 final class CFunction {
   CFunction({
     required this.name,
     required this.parameters,
     this.returnsStatus = true,
+    this.returnType,
+    this.isReadable = true,
   });
 
   final String name;
@@ -86,6 +88,13 @@ final class CFunction {
   /// Whether the call returns an `OrtStatus` that has to be checked and
   /// released. Release functions return void and cannot fail.
   final bool returnsStatus;
+
+  /// The C type an `ORT_API_T` call returns directly, null for the others.
+  final String? returnType;
+
+  /// False when a parameter could not be parsed. Kept rather than dropped, so
+  /// that the generator reports the call instead of losing it.
+  final bool isReadable;
 
   Iterable<CParameter> get inputs =>
       parameters.where((p) => p.direction != Direction.output);
@@ -99,13 +108,16 @@ final class CFunction {
 
 /// Reads every API struct in [header], keyed by struct name.
 ///
-/// Three declaration forms are collected: `ORT_API2_STATUS`, which returns a
-/// status; `ORT_CLASS_RELEASE(X)`, which declares `void ReleaseX(OrtX*)`; and
-/// plain `void(ORT_API_CALL* Name)(params)` members, which are how the header
-/// spells a call that cannot fail but still takes parameters.
-Map<String, List<CFunction>> parseApis(String header) {
+/// Four declaration forms are collected: `ORT_API2_STATUS`, which returns a
+/// status; `ORT_API_T`, which returns a value and cannot fail;
+/// `ORT_CLASS_RELEASE(X)`, which declares `void ReleaseX(OrtX*)`; and plain
+/// `T(ORT_API_CALL* Name)(params)` members, which mean the same as `ORT_API_T`
+/// and predate it.
+///
+/// [included] is the text of a header it includes, read for its enums alone.
+Map<String, List<CFunction>> parseApis(String header, {String included = ''}) {
   final structs = _structSpans(header);
-  final enums = parseEnums(header);
+  final enums = {...parseEnums(header), ...parseEnums(included)};
   final callbacks = parseFunctionPointers(header);
   final apis = <String, List<CFunction>>{};
 
@@ -120,26 +132,53 @@ Map<String, List<CFunction>> parseApis(String header) {
   ).allMatches(header)) {
     final name = match.group(1)!;
     final parsed = _parseParameters(match.group(2)!, enums, callbacks);
-    if (parsed == null) continue;
     add(
       match.start,
-      CFunction(name: name, parameters: _withOverrides(name, parsed)),
+      CFunction(
+        name: name,
+        parameters: _withOverrides(name, parsed ?? const []),
+        isReadable: parsed != null,
+      ),
     );
   }
 
   for (final match in RegExp(
-    r'void\s*\(\s*ORT_API_CALL\s*\*\s*(\w+)\s*\)\s*\(([^;]*?)\)'
-    r'(?:\s*NO_EXCEPTION)?(?:\s*ORT_ALL_ARGS_NONNULL)?\s*;',
+    r'ORT_API_T\(\s*([^,;]+?)\s*,\s*(\w+)\s*,([^;]*)\)\s*;',
     multiLine: true,
   ).allMatches(header)) {
-    final parameters = _parseParameters(match.group(2)!, enums, callbacks);
-    if (parameters == null) continue;
+    final returns = match.group(1)!;
+    final parsed = _parseParameters(match.group(3)!, enums, callbacks);
     add(
       match.start,
       CFunction(
-        name: match.group(1)!,
-        parameters: parameters,
+        name: match.group(2)!,
+        parameters: parsed ?? const [],
         returnsStatus: false,
+        returnType: returns == 'void' ? null : returns,
+        isReadable: parsed != null,
+      ),
+    );
+  }
+
+  for (final match in RegExp(
+    r'\n([\w\s*]+?)\(\s*ORT_API_CALL\s*\*\s*(\w+)\s*\)\s*\(([^;]*?)\)'
+    r'(?:\s*NO_EXCEPTION)?(?:\s*ORT_ALL_ARGS_NONNULL)?\s*;',
+    multiLine: true,
+  ).allMatches(header)) {
+    final returns = match
+        .group(1)!
+        .replaceAll(RegExp(r'\b_\w+_\b'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    final parameters = _parseParameters(match.group(3)!, enums, callbacks);
+    add(
+      match.start,
+      CFunction(
+        name: match.group(2)!,
+        parameters: parameters ?? const [],
+        returnsStatus: false,
+        returnType: returns == 'void' ? null : returns,
+        isReadable: parameters != null,
       ),
     );
   }
@@ -166,10 +205,12 @@ Map<String, List<CFunction>> parseApis(String header) {
 }
 
 /// The half-open span of each `struct OrtXxx { ... }`, by brace depth.
+///
+/// Not `OrtApiBase`. It holds two calls, and `runtime.dart` makes both.
 Map<String, (int, int)> _structSpans(String header) {
   final spans = <String, (int, int)>{};
   for (final match
-      in RegExp(r'\bstruct\s+(Ort\w*Api\w*)\s*\{').allMatches(header)) {
+      in RegExp(r'\bstruct\s+(Ort\w*Api)\s*\{').allMatches(header)) {
     final open = header.indexOf('{', match.start);
     var depth = 0;
     for (var i = open; i < header.length; i++) {
@@ -262,6 +303,7 @@ List<CParameter>? _parseParameters(
   Set<String> callbacks,
 ) {
   if (text.contains('...')) return null;
+  if (text.trim() == 'void') return const [];
 
   final parameters = <CParameter>[];
   for (final raw in _splitParameters(text)) {
@@ -377,6 +419,9 @@ String? _lengthOf(String name, Set<String> names) {
   return null;
 }
 
+/// The type given to a callback parameter that has no typedef.
+const inlineCallback = 'callback';
+
 /// `_Frees_ptr_opt_` marks a release parameter, which goes in like any other.
 final _sal = RegExp(r'_(In|Out|Inout|Outptr|Frees_ptr)\w*_(?:\(([^)]*)\))?');
 
@@ -409,6 +454,25 @@ CParameter? _parseParameter(
     }
   }
   text = text.replaceAll(_sal, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  // A callback written in place, `void (*fn)(void*, size_t)`. Its type is
+  // whatever ffigen made of it, there being no typedef to name.
+  final callback = RegExp(r'^[\w\s*]+\(\s*\*\s*(\w+)\s*\)\s*\(.*\)$')
+      .firstMatch(text)
+      ?.group(1);
+  if (callback != null) {
+    return CParameter(
+      name: callback,
+      type: inlineCallback,
+      direction: direction,
+      isFunctionPointer: true,
+    );
+  }
+
+  // `const char* names[]` is `const char** names`.
+  if (RegExp(r'^(.*?)(\w+)\s*\[\s*\]$').firstMatch(text) case final array?) {
+    text = '${array.group(1)!.trim()}* ${array.group(2)}';
+  }
 
   // The name is the trailing identifier; the rest is the type.
   final name = RegExp(r'(\w+)\s*$').firstMatch(text)?.group(1);

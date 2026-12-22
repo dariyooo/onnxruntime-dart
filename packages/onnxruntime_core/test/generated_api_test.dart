@@ -362,6 +362,56 @@ void main() {
       );
     });
 
+    test('a value returned directly comes back as one', () {
+      final info = api.createMemoryInfo(
+        'Cpu',
+        OrtAllocatorType.OrtArenaAllocator.value,
+        0,
+        OrtMemType.OrtMemTypeDefault.value,
+      );
+      addTearDown(() => api.releaseMemoryInfo(info));
+      expect(api.memoryInfoGetVendorId(info), 0);
+      expect(
+        api.memoryInfoGetDeviceMemType(info),
+        OrtDeviceMemoryType.OrtDeviceMemoryType_DEFAULT.value,
+      );
+      expect(api.getBuildInfoString(), contains('ORT Build Info'));
+    });
+
+    test('a string that is not there is null', () {
+      final options = api.createRunOptions();
+      addTearDown(() => api.releaseRunOptions(options));
+      expect(api.getRunConfigEntry(options, 'some.key'), isNull);
+      api.addRunConfigEntry(options, 'some.key', 'value');
+      expect(api.getRunConfigEntry(options, 'some.key'), 'value');
+      expect(api.getExperimentalFunction('NoSuchFunction'), nullptr);
+    });
+
+    test('symbolic dimensions read back what was set', () {
+      final info = api.createTensorTypeAndShapeInfo();
+      addTearDown(() => api.releaseTensorTypeAndShapeInfo(info));
+      api.setDimensions(info, [-1, 3], 2);
+      api.setSymbolicDimensions(info, ['batch', ''], 2);
+      expect(api.getSymbolicDimensions(info, 2), ['batch', '']);
+      expect(api.tensorTypeAndShape_HasShape(info), isTrue);
+    });
+
+    test('every device names its provider and its hardware', () {
+      final devices = api.getEpDevices(OrtEnvironment.instance().handle);
+      expect(devices, isNotEmpty);
+      for (final device in devices) {
+        expect(api.epDevice_EpName(device), isNotEmpty);
+        final hardware = api.epDevice_Device(device);
+        expect(api.hardwareDevice_Vendor(hardware), isNotNull);
+        expect(api.hardwareDevice_Type(hardware), isNonNegative);
+      }
+    });
+
+    test('an allocator can be asked to shrink', () {
+      final allocator = api.getAllocatorWithDefaultOptions();
+      expect(allocator.shrink, returnsNormally);
+    });
+
     test('a type info reports the ONNX type it holds', () {
       final info = api.sessionGetInputTypeInfo(session, 0);
       addTearDown(() => api.releaseTypeInfo(info));

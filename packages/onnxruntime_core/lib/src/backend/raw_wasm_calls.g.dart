@@ -706,6 +706,37 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  OrtHardwareDevicePtr epDevice_Device(OrtEpDevicePtr epDevice) =>
+      unsupportedOnWeb('EpDevice_Device', _why);
+
+  @override
+  @NativeOnly(_why)
+  OrtKeyValuePairsPtr epDevice_EpMetadata(OrtEpDevicePtr epDevice) =>
+      unsupportedOnWeb('EpDevice_EpMetadata', _why);
+
+  @override
+  @NativeOnly(_why)
+  String? epDevice_EpName(OrtEpDevicePtr epDevice) =>
+      unsupportedOnWeb('EpDevice_EpName', _why);
+
+  @override
+  @NativeOnly(_why)
+  OrtKeyValuePairsPtr epDevice_EpOptions(OrtEpDevicePtr epDevice) =>
+      unsupportedOnWeb('EpDevice_EpOptions', _why);
+
+  @override
+  @NativeOnly(_why)
+  String? epDevice_EpVendor(OrtEpDevicePtr epDevice) =>
+      unsupportedOnWeb('EpDevice_EpVendor', _why);
+
+  @override
+  @NativeOnly(_why)
+  OrtMemoryInfoPtr epDevice_MemoryInfo(
+          OrtEpDevicePtr epDevice, int memoryType) =>
+      unsupportedOnWeb('EpDevice_MemoryInfo', _why);
+
+  @override
+  @NativeOnly(_why)
   void evalStep(
           OrtTrainingSessionPtr sess,
           OrtRunOptionsPtr runOptions,
@@ -723,6 +754,23 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
           int graphOutputsLen,
           List<String> graphOutputNames) =>
       unsupportedOnWeb('ExportModelForInferencing', _why);
+
+  @override
+  @NativeOnly(_why)
+  int externalInitializerInfo_GetByteSize(OrtExternalInitializerInfoPtr info) =>
+      unsupportedOnWeb('ExternalInitializerInfo_GetByteSize', _why);
+
+  @override
+  @NativeOnly(_why)
+  int externalInitializerInfo_GetFileOffset(
+          OrtExternalInitializerInfoPtr info) =>
+      unsupportedOnWeb('ExternalInitializerInfo_GetFileOffset', _why);
+
+  @override
+  @NativeOnly(_why)
+  String? externalInitializerInfo_GetFilePath(
+          OrtExternalInitializerInfoPtr info) =>
+      unsupportedOnWeb('ExternalInitializerInfo_GetFilePath', _why);
 
   @override
   @NativeOnly(_why)
@@ -785,6 +833,10 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   @NativeOnly(_why)
   OrtAllocatorPtr getAllocatorWithDefaultOptions() =>
       unsupportedOnWeb('GetAllocatorWithDefaultOptions', _why);
+
+  @override
+  @NativeOnly(_why)
+  String? getBuildInfoString() => unsupportedOnWeb('GetBuildInfoString', _why);
 
   @override
   @NativeOnly(_why)
@@ -856,6 +908,11 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  OrtPtr getExperimentalFunction(String name) =>
+      unsupportedOnWeb('GetExperimentalFunction', _why);
+
+  @override
+  @NativeOnly(_why)
   OrtDeviceEpIncompatibilityDetailsPtr
       getHardwareDeviceEpIncompatibilityDetails(
               OrtEnvPtr env, String epName, OrtHardwareDevicePtr hw) =>
@@ -866,6 +923,11 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   List<OrtHardwareDevicePtr> getHardwareDevices(
           OrtEnvPtr env, int numDevices) =>
       unsupportedOnWeb('GetHardwareDevices', _why);
+
+  @override
+  @NativeOnly(_why)
+  String? getKeyValue(OrtKeyValuePairsPtr kvps, String key) =>
+      unsupportedOnWeb('GetKeyValue', _why);
 
   @override
   @NativeOnly(_why)
@@ -948,6 +1010,11 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  String? getRunConfigEntry(OrtRunOptionsPtr options, String configKey) =>
+      unsupportedOnWeb('GetRunConfigEntry', _why);
+
+  @override
+  @NativeOnly(_why)
   OrtTypeInfoPtr getSequenceElementType(
           OrtSequenceTypeInfoPtr sequenceTypeInfo) =>
       unsupportedOnWeb('GetSequenceElementType', _why);
@@ -1011,6 +1078,12 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   @NativeOnly(_why)
   int getStringTensorElementLength(OrtValuePtr value, int index) =>
       unsupportedOnWeb('GetStringTensorElementLength', _why);
+
+  @override
+  @NativeOnly(_why)
+  List<String> getSymbolicDimensions(
+          OrtTensorTypeAndShapeInfoPtr info, int dimParamsLength) =>
+      unsupportedOnWeb('GetSymbolicDimensions', _why);
 
   @override
   @NativeOnly(_why)
@@ -1181,6 +1254,31 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  int hardwareDevice_DeviceId(OrtHardwareDevicePtr device) =>
+      unsupportedOnWeb('HardwareDevice_DeviceId', _why);
+
+  @override
+  @NativeOnly(_why)
+  OrtKeyValuePairsPtr hardwareDevice_Metadata(OrtHardwareDevicePtr device) =>
+      unsupportedOnWeb('HardwareDevice_Metadata', _why);
+
+  @override
+  @NativeOnly(_why)
+  int hardwareDevice_Type(OrtHardwareDevicePtr device) =>
+      unsupportedOnWeb('HardwareDevice_Type', _why);
+
+  @override
+  @NativeOnly(_why)
+  String? hardwareDevice_Vendor(OrtHardwareDevicePtr device) =>
+      unsupportedOnWeb('HardwareDevice_Vendor', _why);
+
+  @override
+  @NativeOnly(_why)
+  int hardwareDevice_VendorId(OrtHardwareDevicePtr device) =>
+      unsupportedOnWeb('HardwareDevice_VendorId', _why);
+
+  @override
+  @NativeOnly(_why)
   int hasSessionConfigEntry(OrtSessionOptionsPtr options, String configKey) =>
       unsupportedOnWeb('HasSessionConfigEntry', _why);
 
@@ -1281,6 +1379,12 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   @NativeOnly(_why)
   OrtSyncStreamPtr kernelContext_GetSyncStream(OrtKernelContextPtr context) =>
       unsupportedOnWeb('KernelContext_GetSyncStream', _why);
+
+  @override
+  @NativeOnly(_why)
+  void kernelContext_ParallelFor(OrtKernelContextPtr context, OrtPtr fn,
+          int total, int numBatch, OrtPtr usrData) =>
+      unsupportedOnWeb('KernelContext_ParallelFor', _why);
 
   @override
   @NativeOnly(_why)
@@ -1423,6 +1527,11 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  int memoryInfoGetDeviceMemType(OrtMemoryInfoPtr ptr) =>
+      unsupportedOnWeb('MemoryInfoGetDeviceMemType', _why);
+
+  @override
+  @NativeOnly(_why)
   int memoryInfoGetDeviceType(OrtMemoryInfoPtr ptr) =>
       unsupportedOnWeb('MemoryInfoGetDeviceType', _why);
 
@@ -1445,6 +1554,11 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   @NativeOnly(_why)
   int memoryInfoGetType(OrtMemoryInfoPtr ptr) =>
       unsupportedOnWeb('MemoryInfoGetType', _why);
+
+  @override
+  @NativeOnly(_why)
+  int memoryInfoGetVendorId(OrtMemoryInfoPtr ptr) =>
+      unsupportedOnWeb('MemoryInfoGetVendorId', _why);
 
   @override
   @NativeOnly(_why)
@@ -1991,6 +2105,12 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  void runOptionsSetSyncStream(
+          OrtRunOptionsPtr options, OrtSyncStreamPtr syncStream) =>
+      unsupportedOnWeb('RunOptionsSetSyncStream', _why);
+
+  @override
+  @NativeOnly(_why)
   void runOptionsSetTerminate(OrtRunOptionsPtr options) =>
       unsupportedOnWeb('RunOptionsSetTerminate', _why);
 
@@ -2397,6 +2517,12 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  void setSymbolicDimensions(OrtTensorTypeAndShapeInfoPtr info,
+          List<String> dimParams, int dimParamsLength) =>
+      unsupportedOnWeb('SetSymbolicDimensions', _why);
+
+  @override
+  @NativeOnly(_why)
   void setTensorElementType(OrtTensorTypeAndShapeInfoPtr info, int type) =>
       unsupportedOnWeb('SetTensorElementType', _why);
 
@@ -2440,6 +2566,11 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  OrtPtr syncStream_GetHandle(OrtSyncStreamPtr stream) =>
+      unsupportedOnWeb('SyncStream_GetHandle', _why);
+
+  @override
+  @NativeOnly(_why)
   void synchronizeBoundInputs(OrtIoBindingPtr bindingPtr) =>
       unsupportedOnWeb('SynchronizeBoundInputs', _why);
 
@@ -2453,6 +2584,11 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   OrtPtr tensorAt(OrtValuePtr value, List<int> locationValues,
           int locationValuesCount) =>
       unsupportedOnWeb('TensorAt', _why);
+
+  @override
+  @NativeOnly(_why)
+  bool tensorTypeAndShape_HasShape(OrtTensorTypeAndShapeInfoPtr info) =>
+      unsupportedOnWeb('TensorTypeAndShape_HasShape', _why);
 
   @override
   @NativeOnly(_why)

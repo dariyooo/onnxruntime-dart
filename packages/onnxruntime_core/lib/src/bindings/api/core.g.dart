@@ -73,4 +73,20 @@ extension OrtApiCoreApi on OrtApi {
               Pointer<OrtStatus> Function(Pointer<OrtSessionOptions>,
                   OrtLoggingFunction, Pointer<Void>)>()(
           options, userLoggingFunction, userLoggingParam));
+
+  /// `GetExperimentalFunction`
+  OrtExperimentalFnPtr getExperimentalFunction(String name) =>
+      withArena((arena) {
+        return this
+                .GetExperimentalFunction
+                .asFunction<OrtExperimentalFnPtr Function(Pointer<Char>)>()(
+            name.toNativeUtf8(allocator: arena).cast());
+      });
+
+  /// `GetBuildInfoString`
+  String? getBuildInfoString() {
+    final result =
+        this.GetBuildInfoString.asFunction<Pointer<Char> Function()>()();
+    return result == nullptr ? null : result.cast<Utf8>().toDartString();
+  }
 }

@@ -982,6 +982,42 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
       ];
 
   @override
+  OrtHardwareDevicePtr epDevice_Device(OrtEpDevicePtr epDevice) =>
+      OrtHardwareDevicePtr(ortApiForStatus
+          .epDevice_Device(Pointer<OrtEpDevice>.fromAddress(epDevice.address))
+          .address);
+
+  @override
+  OrtKeyValuePairsPtr epDevice_EpMetadata(OrtEpDevicePtr epDevice) =>
+      OrtKeyValuePairsPtr(ortApiForStatus
+          .epDevice_EpMetadata(
+              Pointer<OrtEpDevice>.fromAddress(epDevice.address))
+          .address);
+
+  @override
+  String? epDevice_EpName(OrtEpDevicePtr epDevice) => ortApiForStatus
+      .epDevice_EpName(Pointer<OrtEpDevice>.fromAddress(epDevice.address));
+
+  @override
+  OrtKeyValuePairsPtr epDevice_EpOptions(OrtEpDevicePtr epDevice) =>
+      OrtKeyValuePairsPtr(ortApiForStatus
+          .epDevice_EpOptions(
+              Pointer<OrtEpDevice>.fromAddress(epDevice.address))
+          .address);
+
+  @override
+  String? epDevice_EpVendor(OrtEpDevicePtr epDevice) => ortApiForStatus
+      .epDevice_EpVendor(Pointer<OrtEpDevice>.fromAddress(epDevice.address));
+
+  @override
+  OrtMemoryInfoPtr epDevice_MemoryInfo(
+          OrtEpDevicePtr epDevice, int memoryType) =>
+      OrtMemoryInfoPtr(ortApiForStatus
+          .epDevice_MemoryInfo(
+              Pointer<OrtEpDevice>.fromAddress(epDevice.address), memoryType)
+          .address);
+
+  @override
   void evalStep(
           OrtTrainingSessionPtr sess,
           OrtRunOptionsPtr runOptions,
@@ -1008,6 +1044,23 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           inferenceModelPath,
           graphOutputsLen,
           graphOutputNames);
+
+  @override
+  int externalInitializerInfo_GetByteSize(OrtExternalInitializerInfoPtr info) =>
+      ortApiForStatus.externalInitializerInfo_GetByteSize(
+          Pointer<OrtExternalInitializerInfo>.fromAddress(info.address));
+
+  @override
+  int externalInitializerInfo_GetFileOffset(
+          OrtExternalInitializerInfoPtr info) =>
+      ortApiForStatus.externalInitializerInfo_GetFileOffset(
+          Pointer<OrtExternalInitializerInfo>.fromAddress(info.address));
+
+  @override
+  String? externalInitializerInfo_GetFilePath(
+          OrtExternalInitializerInfoPtr info) =>
+      ortApiForStatus.externalInitializerInfo_GetFilePath(
+          Pointer<OrtExternalInitializerInfo>.fromAddress(info.address));
 
   @override
   void fillSparseTensorBlockSparse(
@@ -1095,6 +1148,9 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
       OrtAllocatorPtr(ortApiForStatus.getAllocatorWithDefaultOptions().address);
 
   @override
+  String? getBuildInfoString() => ortApiForStatus.getBuildInfoString();
+
+  @override
   String getCANNProviderOptionsAsString(
           OrtCANNProviderOptionsPtr cannOptions, OrtAllocatorPtr allocator) =>
       ortApiForStatus.getCANNProviderOptionsAsString(
@@ -1173,6 +1229,10 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
       ortApiForStatus.getExecutionProviderApi(providerName, version).address);
 
   @override
+  OrtPtr getExperimentalFunction(String name) =>
+      OrtPtr(ortApiForStatus.getExperimentalFunction(name).address);
+
+  @override
   OrtDeviceEpIncompatibilityDetailsPtr
       getHardwareDeviceEpIncompatibilityDetails(
               OrtEnvPtr env, String epName, OrtHardwareDevicePtr hw) =>
@@ -1191,6 +1251,10 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
             Pointer<OrtEnv>.fromAddress(env.address), numDevices))
           OrtHardwareDevicePtr(p.address)
       ];
+
+  @override
+  String? getKeyValue(OrtKeyValuePairsPtr kvps, String key) => ortApiForStatus
+      .getKeyValue(Pointer<OrtKeyValuePairs>.fromAddress(kvps.address), key);
 
   @override
   (List<String> keys, List<String> values) getKeyValuePairs(
@@ -1290,6 +1354,11 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           Pointer<OrtAllocator>.fromAddress(allocator.address));
 
   @override
+  String? getRunConfigEntry(OrtRunOptionsPtr options, String configKey) =>
+      ortApiForStatus.getRunConfigEntry(
+          Pointer<OrtRunOptions>.fromAddress(options.address), configKey);
+
+  @override
   OrtTypeInfoPtr getSequenceElementType(
           OrtSequenceTypeInfoPtr sequenceTypeInfo) =>
       OrtTypeInfoPtr(ortApiForStatus
@@ -1364,6 +1433,13 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
   int getStringTensorElementLength(OrtValuePtr value, int index) =>
       ortApiForStatus.getStringTensorElementLength(
           Pointer<OrtValue>.fromAddress(value.address), index);
+
+  @override
+  List<String> getSymbolicDimensions(
+          OrtTensorTypeAndShapeInfoPtr info, int dimParamsLength) =>
+      ortApiForStatus.getSymbolicDimensions(
+          Pointer<OrtTensorTypeAndShapeInfo>.fromAddress(info.address),
+          dimParamsLength);
 
   @override
   OrtPtr getTensorData(OrtValuePtr value) => OrtPtr(ortApiForStatus
@@ -1550,6 +1626,33 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           .address);
 
   @override
+  int hardwareDevice_DeviceId(OrtHardwareDevicePtr device) =>
+      ortApiForStatus.hardwareDevice_DeviceId(
+          Pointer<OrtHardwareDevice>.fromAddress(device.address));
+
+  @override
+  OrtKeyValuePairsPtr hardwareDevice_Metadata(OrtHardwareDevicePtr device) =>
+      OrtKeyValuePairsPtr(ortApiForStatus
+          .hardwareDevice_Metadata(
+              Pointer<OrtHardwareDevice>.fromAddress(device.address))
+          .address);
+
+  @override
+  int hardwareDevice_Type(OrtHardwareDevicePtr device) =>
+      ortApiForStatus.hardwareDevice_Type(
+          Pointer<OrtHardwareDevice>.fromAddress(device.address));
+
+  @override
+  String? hardwareDevice_Vendor(OrtHardwareDevicePtr device) =>
+      ortApiForStatus.hardwareDevice_Vendor(
+          Pointer<OrtHardwareDevice>.fromAddress(device.address));
+
+  @override
+  int hardwareDevice_VendorId(OrtHardwareDevicePtr device) =>
+      ortApiForStatus.hardwareDevice_VendorId(
+          Pointer<OrtHardwareDevice>.fromAddress(device.address));
+
+  @override
   int hasSessionConfigEntry(OrtSessionOptionsPtr options, String configKey) =>
       ortApiForStatus.hasSessionConfigEntry(
           Pointer<OrtSessionOptions>.fromAddress(options.address), configKey);
@@ -1694,6 +1797,16 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           .kernelContext_GetSyncStream(
               Pointer<OrtKernelContext>.fromAddress(context.address))
           .address);
+
+  @override
+  void kernelContext_ParallelFor(OrtKernelContextPtr context, OrtPtr fn,
+          int total, int numBatch, OrtPtr usrData) =>
+      ortApiForStatus.kernelContext_ParallelFor(
+          Pointer<OrtKernelContext>.fromAddress(context.address),
+          Pointer<Never>.fromAddress(fn.address).cast(),
+          total,
+          numBatch,
+          Pointer<Void>.fromAddress(usrData.address));
 
   @override
   OrtAllocatorPtr kernelInfoGetAllocator(OrtKernelInfoPtr info, int memType) =>
@@ -1860,6 +1973,11 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           funcName);
 
   @override
+  int memoryInfoGetDeviceMemType(OrtMemoryInfoPtr ptr) =>
+      ortApiForStatus.memoryInfoGetDeviceMemType(
+          Pointer<OrtMemoryInfo>.fromAddress(ptr.address));
+
+  @override
   int memoryInfoGetDeviceType(OrtMemoryInfoPtr ptr) => ortApiForStatus
       .memoryInfoGetDeviceType(Pointer<OrtMemoryInfo>.fromAddress(ptr.address));
 
@@ -1878,6 +1996,10 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
   @override
   int memoryInfoGetType(OrtMemoryInfoPtr ptr) => ortApiForStatus
       .memoryInfoGetType(Pointer<OrtMemoryInfo>.fromAddress(ptr.address));
+
+  @override
+  int memoryInfoGetVendorId(OrtMemoryInfoPtr ptr) => ortApiForStatus
+      .memoryInfoGetVendorId(Pointer<OrtMemoryInfo>.fromAddress(ptr.address));
 
   @override
   void modelCompilationOptions_SetEpContextBinaryInformation(
@@ -2467,6 +2589,13 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           Pointer<OrtRunOptions>.fromAddress(options.address), runTag);
 
   @override
+  void runOptionsSetSyncStream(
+          OrtRunOptionsPtr options, OrtSyncStreamPtr syncStream) =>
+      ortApiForStatus.runOptionsSetSyncStream(
+          Pointer<OrtRunOptions>.fromAddress(options.address),
+          Pointer<OrtSyncStream>.fromAddress(syncStream.address));
+
+  @override
   void runOptionsSetTerminate(OrtRunOptionsPtr options) =>
       ortApiForStatus.runOptionsSetTerminate(
           Pointer<OrtRunOptions>.fromAddress(options.address));
@@ -2963,6 +3092,14 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           sessionLogVerbosityLevel);
 
   @override
+  void setSymbolicDimensions(OrtTensorTypeAndShapeInfoPtr info,
+          List<String> dimParams, int dimParamsLength) =>
+      ortApiForStatus.setSymbolicDimensions(
+          Pointer<OrtTensorTypeAndShapeInfo>.fromAddress(info.address),
+          dimParams,
+          dimParamsLength);
+
+  @override
   void setTensorElementType(OrtTensorTypeAndShapeInfoPtr info, int type) =>
       ortApiForStatus.setTensorElementType(
           Pointer<OrtTensorTypeAndShapeInfo>.fromAddress(info.address), type);
@@ -3019,6 +3156,11 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           value);
 
   @override
+  OrtPtr syncStream_GetHandle(OrtSyncStreamPtr stream) => OrtPtr(ortApiForStatus
+      .syncStream_GetHandle(Pointer<OrtSyncStream>.fromAddress(stream.address))
+      .address);
+
+  @override
   void synchronizeBoundInputs(OrtIoBindingPtr bindingPtr) =>
       ortApiForStatus.synchronizeBoundInputs(
           Pointer<OrtIoBinding>.fromAddress(bindingPtr.address));
@@ -3035,6 +3177,11 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           .tensorAt(Pointer<OrtValue>.fromAddress(value.address),
               locationValues, locationValuesCount)
           .address);
+
+  @override
+  bool tensorTypeAndShape_HasShape(OrtTensorTypeAndShapeInfoPtr info) =>
+      ortApiForStatus.tensorTypeAndShape_HasShape(
+          Pointer<OrtTensorTypeAndShapeInfo>.fromAddress(info.address));
 
   @override
   void trainStep(

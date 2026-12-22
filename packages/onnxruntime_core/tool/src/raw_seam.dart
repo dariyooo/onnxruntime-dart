@@ -26,12 +26,16 @@ String seamType(String dart, Set<String> callbacks) {
   // A callback crosses as its address. ffigen types one as a `dart:ffi`
   // typedef, which does not exist on the web, and the runtime stores it and
   // calls it later, so only the caller can own the lifetime either way.
-  if (callbacks.contains(dart)) return 'OrtPtr';
+  if (_isCallback(dart, callbacks)) return 'OrtPtr';
   return dart.replaceAllMapped(RegExp(r'Pointer<(\w+)>'), (match) {
     final name = match.group(1)!;
     return name.startsWith('Ort') ? '${name}Ptr' : 'OrtPtr';
   });
 }
+
+/// Whether [dart] is a function pointer, by typedef or spelled out.
+bool _isCallback(String dart, Set<String> callbacks) =>
+    callbacks.contains(dart) || dart.startsWith('Pointer<NativeFunction<');
 
 /// Every opaque handle named across [wrappers].
 /// Types that look like a handle and are not.
@@ -54,7 +58,7 @@ Set<String> handlesIn(Iterable<Wrapper> wrappers) => {
 
 /// Turns a seam value into what the native wrapper takes.
 String toNative(String dartType, String name, Set<String> callbacks) {
-  if (callbacks.contains(dartType)) {
+  if (_isCallback(dartType, callbacks)) {
     // The target type is inferred from the parameter it is passed to.
     return 'Pointer<Never>.fromAddress($name.address).cast()';
   }
@@ -71,7 +75,8 @@ String toNative(String dartType, String name, Set<String> callbacks) {
 }
 
 /// Turns what the native wrapper returned into what the seam declares.
-String toSeam(String dartType, String value) {
+String toSeam(String dartType, String value, Set<String> callbacks) {
+  if (_isCallback(dartType, callbacks)) return 'OrtPtr($value.address)';
   String handleFor(String name) =>
       name.startsWith('Ort') ? '${name}Ptr' : 'OrtPtr';
 
@@ -292,15 +297,17 @@ String _ffiMethod(RawOperation operation, Set<String> callbacks) {
   if (fields != null && fields.any(crosses)) {
     final read = [
       for (final (index, field) in fields.indexed)
-        toSeam(field, 'result.\$${index + 1}'),
+        toSeam(field, 'result.\$${index + 1}', callbacks),
     ].join(', ');
     return '$head {\n'
         '    final result = $call;\n'
         '    return ($read);\n'
         '  }\n';
   }
-  if (!crosses(wrapper.returns)) return '$head => $call;\n';
-  return '$head => ${toSeam(wrapper.returns, call)};\n';
+  if (!crosses(wrapper.returns) && !_isCallback(wrapper.returns, callbacks)) {
+    return '$head => $call;\n';
+  }
+  return '$head => ${toSeam(wrapper.returns, call, callbacks)};\n';
 }
 
 /// The web half: refuse, by name, with the reason.
