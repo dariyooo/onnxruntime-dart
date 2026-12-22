@@ -74,6 +74,14 @@ Future<void> installRuntime(List<String> args) async {
 String releaseTagFor(String version, {String component = 'runtime'}) =>
     '$component-v${version.split('+').first}';
 
+/// The folder a package version caches its download in.
+///
+/// The full version, unlike [releaseTagFor]. A repackage exists because the
+/// binaries changed under the same tag, so reusing the folder of the version
+/// before it would keep the library it was published to replace.
+String cacheFolderFor(String version, {String component = 'runtime'}) =>
+    '$component-v${version.replaceFirst('+', '-')}';
+
 /// The release this package installs from, named for its own version.
 ///
 /// Every package here is versioned as the thing it contains, and the release it
@@ -81,7 +89,13 @@ String releaseTagFor(String version, {String component = 'runtime'}) =>
 /// Runtime version; each provider carries its own, because ONNX Runtime
 /// versions its plugins separately and they outlive a runtime release. Nothing
 /// is generated, and there is no second copy to drift.
-String releaseTag(BuildInput input, {String component = 'runtime'}) {
+String releaseTag(BuildInput input, {String component = 'runtime'}) =>
+    releaseTagFor(_version(input), component: component);
+
+String _cacheFolder(BuildInput input, {String component = 'runtime'}) =>
+    cacheFolderFor(_version(input), component: component);
+
+String _version(BuildInput input) {
   final pubspec = File.fromUri(input.packageRoot.resolve('pubspec.yaml'));
   final match = RegExp(
     r'^version:\s*(\d+\.\d+\.\d+\S*)\s*$',
@@ -94,7 +108,7 @@ String releaseTag(BuildInput input, {String component = 'runtime'}) {
       'way to tell which ONNX Runtime release to install.',
     );
   }
-  return releaseTagFor(match.group(1)!, component: component);
+  return match.group(1)!;
 }
 
 /// Finds the library: a local build if one was configured, then a previous
@@ -119,11 +133,12 @@ Future<File?> _resolve(BuildInput input, String target, OS os) async {
   }
 
   final tag = releaseTag(input);
+  final folder = _cacheFolder(input);
 
   // Keyed by release, so bumping the package downloads that runtime rather
   // than reusing whatever the last one left here.
   final cached = File.fromUri(
-    input.outputDirectoryShared.resolve('$tag/$target/$fileName'),
+    input.outputDirectoryShared.resolve('$folder/$target/$fileName'),
   );
   if (cached.existsSync()) return cached;
 
@@ -669,8 +684,9 @@ Future<File?> _resolveGenAi(BuildInput input, String target, OS os) async {
   }
 
   final tag = releaseTag(input, component: 'genai');
+  final folder = _cacheFolder(input, component: 'genai');
   final cached = File.fromUri(
-    input.outputDirectoryShared.resolve('$tag/$target/$fileName'),
+    input.outputDirectoryShared.resolve('$folder/$target/$fileName'),
   );
   // The companions have to be there too, not just the library. A cache
   // written before they were extracted holds the library alone, and taking it
@@ -708,8 +724,9 @@ Future<File?> _resolveExtensions(BuildInput input, String target, OS os) async {
   }
 
   final tag = releaseTag(input, component: 'extensions');
+  final folder = _cacheFolder(input, component: 'extensions');
   final cached = File.fromUri(
-    input.outputDirectoryShared.resolve('$tag/$target/$fileName'),
+    input.outputDirectoryShared.resolve('$folder/$target/$fileName'),
   );
   if (cached.existsSync()) return cached;
 
@@ -743,9 +760,10 @@ Future<File?> _resolveProvider(
   }
 
   final tag = releaseTag(input, component: 'ep-${provider.name}');
+  final folder = _cacheFolder(input, component: 'ep-${provider.name}');
   final cached = File.fromUri(
     input.outputDirectoryShared.resolve(
-      '$tag/${build ?? 'default'}/$target/$fileName',
+      '$folder/${build ?? 'default'}/$target/$fileName',
     ),
   );
   if (cached.existsSync()) return cached;

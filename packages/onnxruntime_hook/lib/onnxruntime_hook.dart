@@ -16,6 +16,7 @@ export 'src/install.dart'
         extractLibraryForTesting,
         installRuntime,
         isLibraryFileName,
+        cacheFolderFor,
         releaseTagFor;
 export 'src/target.dart'
     show

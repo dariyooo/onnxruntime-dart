@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- A repackaged version downloads its own binaries. It used to reuse the ones an
+  earlier version had already downloaded.
+
 ## 0.1.0+1
 
 - Repackaged. The Dart API package was renamed from

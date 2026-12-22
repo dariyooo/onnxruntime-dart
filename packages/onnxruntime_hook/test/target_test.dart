@@ -141,6 +141,14 @@ void main() {
           'ep-webgpu-v0.3.0',
         );
       });
+
+      test('a repackaged version does not reuse the previous download', () {
+        final folders = {
+          for (final version in ['1.29.0', '1.29.0+1', '1.29.0+2'])
+            cacheFolderFor(version),
+        };
+        expect(folders, hasLength(3));
+      });
     });
   });
 
