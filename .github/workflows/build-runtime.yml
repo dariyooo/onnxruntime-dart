@@ -168,15 +168,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build libgles2-mesa-dev
 
-      # cmake/deps.txt vendors ~40 dependencies. Caching them is for latency, not
-      # cost -- a cold fetch adds several minutes to every job in the matrix.
-      - name: Cache ORT dependencies
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.os == 'Windows' && 'C:\deps' || '~/.onnxruntime_deps' }}
-          key: ortdeps-${{ matrix.id }}-${{ hashFiles('third_party/onnxruntime/cmake/deps.txt') }}
-          restore-keys: ortdeps-${{ matrix.id }}-
-
+      # Only the finished archive is cached, not ONNX Runtime's dependencies.
+      # Those reach 5 GB for one configuration, and GitHub evicts the oldest
+      # entries above 10 GB in total, so they pushed out the 11 MB archives that
+      # let a build be skipped altogether.
+      #
       # The runner too, because a Linux build inherits its glibc. Without it a
       # changed image restores the old binary and ships it.
       - name: Key the artifact cache on the exact source, flags and runner
