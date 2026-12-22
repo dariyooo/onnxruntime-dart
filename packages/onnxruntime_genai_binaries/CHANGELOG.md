@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.2+2
+
+- The iOS simulator library holds only arm64, because Flutter rejects one that
+  holds two architectures.
+
 ## 0.15.2+1
 
 - Repackaged. The Dart API package was renamed from

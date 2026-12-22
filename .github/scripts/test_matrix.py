@@ -256,7 +256,7 @@ class PackageVersions(unittest.TestCase):
 
     def test_the_extensions_package_carries_the_extensions_version(self):
         self.assertEqual(
-            self._version("onnxruntime_extensions_binaries"),
+            released_version(self._version("onnxruntime_extensions_binaries")),
             extensions_matrix.version(),
         )
 
@@ -380,7 +380,7 @@ class ProviderTargets(unittest.TestCase):
             r"^version:\s*(\S+)\s*$", pubspec, re.MULTILINE
         ).group(1)
         self.assertEqual(
-            f"extensions-v{installed}",
+            f"extensions-v{released_version(installed)}",
             extensions_matrix.release_tag(),
             f"the hook would look for extensions-v{installed}",
         )
