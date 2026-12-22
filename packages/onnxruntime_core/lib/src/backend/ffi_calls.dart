@@ -529,6 +529,49 @@ final class FfiCalls
       _api.clearBoundInputs(_as<OrtIoBinding>(binding));
 
   @override
+  List<String> boundOutputNames(OrtPtr binding) =>
+      _api.boundOutputNames(_as<OrtIoBinding>(binding), _allocator);
+
+  @override
+  List<OrtPtr> boundOutputValues(OrtPtr binding) => [
+        for (final value
+            in _api.boundOutputValues(_as<OrtIoBinding>(binding), _allocator))
+          OrtPtr(value.address)
+      ];
+
+  @override
+  String stringTensorElement(OrtPtr tensor, int index) =>
+      _api.stringTensorElement(_as<OrtValue>(tensor), index);
+
+  @override
+  OrtPtr resizedStringTensorElementBuffer(
+          OrtPtr tensor, int index, int lengthInBytes) =>
+      OrtPtr(_api
+          .resizedStringTensorElementBuffer(
+              _as<OrtValue>(tensor), index, lengthInBytes)
+          .address);
+
+  @override
+  void useCooIndices(OrtPtr tensor, OrtPtr indices, int count) =>
+      _api.useCooIndices(_as<OrtValue>(tensor), _as<Int64>(indices), count);
+
+  @override
+  void useCsrIndices(OrtPtr tensor, OrtPtr inner, int innerCount, OrtPtr outer,
+          int outerCount) =>
+      _api.useCsrIndices(_as<OrtValue>(tensor), _as<Int64>(inner), innerCount,
+          _as<Int64>(outer), outerCount);
+
+  @override
+  void useBlockSparseIndices(
+          OrtPtr tensor, List<int> indicesShape, OrtPtr indices) =>
+      _api.useBlockSparseIndices(
+          _as<OrtValue>(tensor), indicesShape, _as<Int32>(indices));
+
+  @override
+  bool allocatorShrink(OrtPtr allocator) =>
+      _as<OrtAllocator>(allocator).shrink();
+
+  @override
   void clearBoundOutputs(OrtPtr binding) =>
       _api.clearBoundOutputs(_as<OrtIoBinding>(binding));
 

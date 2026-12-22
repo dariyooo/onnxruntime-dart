@@ -82,12 +82,12 @@ binds the headers whole. Most also have a generated wrapper that takes and
 returns Dart values, allocates what the call needs, and turns a failed
 `OrtStatus` into an `OrtException`.
 
-Eleven functions have no generated wrapper, because their signatures are shapes
-the generator cannot express. Ten of those are wrapped by hand instead and work
-the same way. The eleventh, `GetOpaqueValue`, is not exposed at all: the caller
-has to supply a struct whose layout only the custom operator that registered the
-type knows, so there is no signature to write. All eleven are listed in
-`lib/src/bindings/api/unmapped.txt`.
+A few functions have no generated wrapper, because their signatures are shapes
+the generator cannot express. Most of those are wrapped by hand instead and work
+the same way. The rest have no wrapper for a reason. `GetOpaqueValue`, for
+example, needs a struct whose layout only the custom operator that registered
+the type knows. Every one is listed in `lib/src/bindings/api/unmapped.txt` with
+its reason, and a test fails if a function is in neither place.
 
 The raw function pointer is always available, which is also how you reach a call
 a wrapper cannot express, such as one taking a callback.

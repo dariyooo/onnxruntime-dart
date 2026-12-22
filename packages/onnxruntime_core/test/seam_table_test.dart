@@ -82,4 +82,30 @@ void main() {
       );
     }
   });
+
+  test('every call wrapped by hand can be reached from shared code', () {
+    // The generator puts what it wraps on the seam. A call in manual.dart has
+    // to be put there by hand, and without it an application that also builds
+    // for the web has no way to make the call.
+    final wrapped = RegExp(r'^  /// `(\w+)`$', multiLine: true)
+        .allMatches(
+          File(ortManualWrappers).readAsStringSync(),
+        )
+        .map((m) => m.group(1)!);
+    final interface = File(ortInterface);
+    final seam = interface.readAsStringSync() +
+        File('${interface.parent.path}/raw_interface.g.dart')
+            .readAsStringSync();
+
+    final reachable = {
+      for (final match in RegExp(r'/// `(\w+)`').allMatches(seam))
+        match.group(1)!,
+      for (final operation in correspondence) ...[
+        if (operation.native != null) operation.native!,
+        ...operation.nativeAlso,
+      ],
+    };
+    expect(wrapped, isNotEmpty);
+    expect(wrapped.toSet().difference(reachable), isEmpty);
+  });
 }

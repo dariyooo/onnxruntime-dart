@@ -21,6 +21,9 @@ library;
 import 'dart:typed_data';
 
 import 'package:onnxruntime_core/onnxruntime_core.dart';
+import 'package:onnxruntime_core/src/backend/calls.dart';
+import 'package:onnxruntime_core/src/backend/handles.g.dart';
+import 'package:onnxruntime_core/src/backend/types.dart';
 import 'package:test/test.dart';
 
 import 'src/embedded_model.dart';
@@ -259,6 +262,30 @@ Future<void> main() async {
 
       expect(tensor.strings, values);
     });
+
+    test('one string can be read without the rest', () {
+      final calls = createCalls();
+      final tensor = calls.createStringTensor(['alpha', 'β', ''], [3]);
+      addTearDown(() => calls.releaseTensor(tensor));
+
+      expect(calls.stringTensorElement(tensor, 1), 'β');
+      expect(calls.stringTensorElement(tensor, 2), '');
+    });
+
+    test('a call only native has refuses by name on the web', () {
+      // One the generator wrote and one written by hand.
+      final calls = createCalls();
+      Matcher refuses(String name) => throwsA(
+            isA<UnsupportedError>()
+                .having((e) => e.message, 'message', contains(name)),
+          );
+      expect(
+        () => calls
+            .tensorTypeAndShape_HasShape(const OrtTensorTypeAndShapeInfoPtr(0)),
+        refuses('TensorTypeAndShape_HasShape'),
+      );
+      expect(() => calls.allocatorShrink(const OrtPtr(0)), refuses('Shrink'));
+    }, testOn: 'browser');
 
     test('a multidimensional string tensor reads back in order', () {
       // Row major, the same as every other element type. `view` is not asked

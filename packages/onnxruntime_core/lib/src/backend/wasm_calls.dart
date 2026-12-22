@@ -681,6 +681,52 @@ base class WasmCalls with GeneratedWasmRawCalls implements OrtCalls {
       'the WebAssembly build exports no way to clear bound inputs');
 
   @override
+  @NativeOnly('the WebAssembly build exports no such call')
+  List<String> boundOutputNames(OrtPtr binding) => unsupportedOnWeb(
+      'GetBoundOutputNames', 'the WebAssembly build exports no such call');
+
+  @override
+  @NativeOnly('the WebAssembly build exports no such call')
+  List<OrtPtr> boundOutputValues(OrtPtr binding) => unsupportedOnWeb(
+      'GetBoundOutputValues', 'the WebAssembly build exports no such call');
+
+  @override
+  String stringTensorElement(OrtPtr tensor, int index) =>
+      stringTensorData(tensor)[index];
+
+  @override
+  @NativeOnly('the WebAssembly build exports no such call')
+  OrtPtr resizedStringTensorElementBuffer(
+          OrtPtr tensor, int index, int lengthInBytes) =>
+      unsupportedOnWeb('GetResizedStringTensorElementBuffer',
+          'the WebAssembly build exports no such call');
+
+  @override
+  @NativeOnly('the WebAssembly build exports no such call')
+  void useCooIndices(OrtPtr tensor, OrtPtr indices, int count) =>
+      unsupportedOnWeb(
+          'UseCooIndices', 'the WebAssembly build exports no such call');
+
+  @override
+  @NativeOnly('the WebAssembly build exports no such call')
+  void useCsrIndices(OrtPtr tensor, OrtPtr inner, int innerCount, OrtPtr outer,
+          int outerCount) =>
+      unsupportedOnWeb(
+          'UseCsrIndices', 'the WebAssembly build exports no such call');
+
+  @override
+  @NativeOnly('the WebAssembly build exports no such call')
+  void useBlockSparseIndices(
+          OrtPtr tensor, List<int> indicesShape, OrtPtr indices) =>
+      unsupportedOnWeb('UseBlockSparseIndices',
+          'the WebAssembly build exports no such call');
+
+  @override
+  @NativeOnly('the WebAssembly build exports no such call')
+  bool allocatorShrink(OrtPtr allocator) =>
+      unsupportedOnWeb('Shrink', 'the WebAssembly build exports no such call');
+
+  @override
   void clearBoundOutputs(OrtPtr binding) => check(
         module,
         module.ortClearBoundOutputs(binding.address.toJS).toDartInt,

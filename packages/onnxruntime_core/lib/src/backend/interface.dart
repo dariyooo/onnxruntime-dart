@@ -16,6 +16,7 @@ library;
 
 import 'dart:typed_data';
 
+import '../annotations.dart';
 import 'raw_interface.g.dart';
 import 'types.dart';
 
@@ -161,6 +162,68 @@ abstract interface class OrtCalls implements OrtRawCalls {
 
   /// Stops profiling and returns the file it was written to.
   String? endProfiling(OrtPtr session);
+
+  // Wrapped by hand in manual.dart, so the generator cannot declare them.
+
+  /// `GetBoundOutputNames`
+  ///
+  /// The names bound to [binding] as outputs, in the order they were bound.
+  @NativeOnly('the WebAssembly build exports no such call')
+  List<String> boundOutputNames(OrtPtr binding);
+
+  /// `GetBoundOutputValues`
+  ///
+  /// The values bound to [binding] as outputs. Each is the caller's to release.
+  @NativeOnly('the WebAssembly build exports no such call')
+  List<OrtPtr> boundOutputValues(OrtPtr binding);
+
+  /// `GetStringTensorElement`
+  ///
+  /// One string out of a string tensor.
+  String stringTensorElement(OrtPtr tensor, int index);
+
+  /// `GetResizedStringTensorElementBuffer`
+  ///
+  /// Resizes one element of a string tensor and returns where to write it.
+  ///
+  /// Valid until the tensor is released or the element is resized again.
+  @NativeOnly('the WebAssembly build exports no such call')
+  OrtPtr resizedStringTensorElementBuffer(
+      OrtPtr tensor, int index, int lengthInBytes);
+
+  /// `UseCooIndices`
+  ///
+  /// Gives a sparse tensor its COO indices without copying them.
+  ///
+  /// [indices] has to outlive the tensor.
+  @NativeOnly('the WebAssembly build exports no such call')
+  void useCooIndices(OrtPtr tensor, OrtPtr indices, int count);
+
+  /// `UseCsrIndices`
+  ///
+  /// Gives a sparse tensor its CSR indices without copying them.
+  ///
+  /// [inner] and [outer] have to outlive the tensor.
+  @NativeOnly('the WebAssembly build exports no such call')
+  void useCsrIndices(OrtPtr tensor, OrtPtr inner, int innerCount, OrtPtr outer,
+      int outerCount);
+
+  /// `UseBlockSparseIndices`
+  ///
+  /// Gives a sparse tensor its block-sparse indices without copying them.
+  ///
+  /// [indices] has to outlive the tensor.
+  @NativeOnly('the WebAssembly build exports no such call')
+  void useBlockSparseIndices(
+      OrtPtr tensor, List<int> indicesShape, OrtPtr indices);
+
+  /// `Shrink`
+  ///
+  /// Gives unused arena memory back to the system.
+  ///
+  /// False for an allocator that has no way to.
+  @NativeOnly('the WebAssembly build exports no such call')
+  bool allocatorShrink(OrtPtr allocator);
 }
 
 /// Creating a session on a backend where that can suspend.

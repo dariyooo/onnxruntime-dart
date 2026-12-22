@@ -270,6 +270,21 @@ const correspondence = <Operation>[
       native: 'ClearBoundOutputs', wasm: 'OrtClearBoundOutputs'),
   Operation('runWithBinding',
       native: 'RunWithBinding', wasm: 'OrtRunWithBinding'),
+
+  // Wrapped by hand on native, and exported by no WebAssembly build.
+  Operation('boundOutputNames', native: 'GetBoundOutputNames'),
+  Operation('boundOutputValues', native: 'GetBoundOutputValues'),
+  Operation('stringTensorElement',
+      native: 'GetStringTensorElement',
+      webDerived: true,
+      note: 'read out of the whole tensor, which OrtGetTensorData returns'),
+  Operation('resizedStringTensorElementBuffer',
+      native: 'GetResizedStringTensorElementBuffer'),
+  Operation('useCooIndices', native: 'UseCooIndices'),
+  Operation('useCsrIndices', native: 'UseCsrIndices'),
+  Operation('useBlockSparseIndices', native: 'UseBlockSparseIndices'),
+  Operation('allocatorShrink',
+      native: 'Shrink', note: 'a member of OrtAllocator rather than OrtApi'),
 ];
 
 /// Operations written by hand because their shape defeats the table.

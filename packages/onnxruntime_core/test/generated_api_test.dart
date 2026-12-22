@@ -13,6 +13,7 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 import 'package:onnxruntime_core/native.dart';
+import 'package:onnxruntime_core/src/backend/calls.dart';
 import 'package:onnxruntime_core/src/backend/types.dart';
 import 'package:test/test.dart';
 
@@ -405,6 +406,24 @@ void main() {
         expect(api.hardwareDevice_Vendor(hardware), isNotNull);
         expect(api.hardwareDevice_Type(hardware), isNonNegative);
       }
+    });
+
+    test('the calls wrapped by hand work through the shared interface', () {
+      final calls = createCalls();
+      final tensor = calls.createStringTensor(['a', 'bc'], [2]);
+      addTearDown(() => calls.releaseTensor(tensor));
+      expect(calls.stringTensorElement(tensor, 1), 'bc');
+
+      final binding = calls.createBinding(OrtPtr(session.address));
+      addTearDown(() => calls.releaseBinding(binding));
+      expect(calls.boundOutputNames(binding), isEmpty);
+      expect(calls.boundOutputValues(binding), isEmpty);
+
+      final allocator = api.getAllocatorWithDefaultOptions();
+      expect(
+        () => calls.allocatorShrink(OrtPtr(allocator.address)),
+        returnsNormally,
+      );
     });
 
     test('an allocator can be asked to shrink', () {
