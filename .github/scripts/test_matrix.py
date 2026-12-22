@@ -1779,6 +1779,12 @@ class UpstreamUpdates(unittest.TestCase):
                             (root / "packages" / f"{package}_binaries"
                              / "pubspec.yaml").read_text(encoding="utf-8"),
                         )
+                        if component != "extensions":
+                            self.assertIn(
+                                "onnxruntime_binaries: '>=1.25.0 <2.0.0'",
+                                (root / "packages" / f"{package}_binaries"
+                                 / "pubspec.yaml").read_text(encoding="utf-8"),
+                            )
             finally:
                 (
                     update_upstream.REPO_ROOT,

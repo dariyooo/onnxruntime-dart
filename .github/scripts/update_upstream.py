@@ -106,8 +106,11 @@ def minimum_runtime(component: str, version: str) -> str | None:
             "https://raw.githubusercontent.com/microsoft/onnxruntime/"
             f"plugin-ep-cuda/v{version}/plugin-ep-cuda/MIN_ONNXRUNTIME_VERSION"
         ).strip()
-    if component == "ep-qnn":
-        project = ep_matrix.by_name("qnn").pypi_project
+    if component in ("ep-qnn", "genai"):
+        project = (
+            "onnxruntime-genai" if component == "genai"
+            else ep_matrix.by_name("qnn").pypi_project
+        )
         info = json.loads(_fetch(f"https://pypi.org/pypi/{project}/{version}/json"))
         for requirement in info["info"]["requires_dist"] or []:
             if m := re.match(r"onnxruntime\s*>=\s*([\d.]+)", requirement):
@@ -139,6 +142,12 @@ def _release(package: str, version: str, note: str) -> None:
             f"# Changelog\n\n## {version}\n\n- {note}\n")
 
 
+def _minimum_runtime(package: str, minimum: str | None) -> None:
+    replace(PACKAGES / f"{package}_binaries" / "pubspec.yaml",
+            r"^  onnxruntime_binaries: '>=.* <2\.0\.0'$",
+            f"  onnxruntime_binaries: '>={minimum} <2.0.0'")
+
+
 def _checkout(submodule: str, version: str) -> None:
     path = str(REPO_ROOT / "third_party" / submodule)
     tag = f"refs/tags/v{version}"
@@ -160,6 +169,7 @@ def apply(component: str, version: str, minimum: str | None) -> None:
         replace(ffigen, r"^# [\d.]+\)\. The submodule",
                 f"# {version}). The submodule")
         replace(ffigen, r"C API bindings \([\d.]+\)", f"C API bindings ({version})")
+        _minimum_runtime(package, minimum)
     elif component == "extensions":
         _checkout("onnxruntime-extensions", version)
         replace(scripts / "extensions_matrix.py", r'^PINNED_VERSION = ".*"$',
@@ -175,9 +185,7 @@ def apply(component: str, version: str, minimum: str | None) -> None:
             replace(PACKAGES / package / "lib" / "src" / source,
                     r"^const minimumRuntime = '.*';$",
                     f"const minimumRuntime = '{minimum}';")
-        replace(PACKAGES / f"{package}_binaries" / "pubspec.yaml",
-                r"^  onnxruntime_binaries: '>=.* <2\.0\.0'$",
-                f"  onnxruntime_binaries: '>={minimum} <2.0.0'")
+        _minimum_runtime(package, minimum)
 
     api = re.search(
         r"^version: (\S+)$",
