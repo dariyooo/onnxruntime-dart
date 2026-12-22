@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- The CUDA execution provider 0.4.0.
+
 ## 0.1.0+1
 
 - Repackaged. The Dart API package was renamed from
