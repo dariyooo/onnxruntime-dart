@@ -66,6 +66,14 @@ on:
           it as "runtime,webgpu,genai,example".
         type: string
         default: ''
+      versions:
+        description: >-
+          Build and test other upstream versions than the pinned ones, as in
+          "runtime=1.30.1 webgpu=0.4.0 cuda=0.2.0 qnn=2.6.0 genai=0.17.1".
+          Whatever is not named stays pinned. The Dart packages are the ones in
+          this checkout either way, which is what is being tested.
+        type: string
+        default: ''
   schedule:
     # Weekly, against what is published, so a release that stops installing is
     # noticed without waiting for someone to push.
@@ -91,6 +99,12 @@ jobs:
       building: ${{ steps.pick.outputs.building }}
       release: ${{ steps.pick.outputs.release }}
       only: ${{ steps.area.outputs.only }}
+      runtime: ${{ steps.versions.outputs.runtime }}
+      runtime_ref: ${{ steps.versions.outputs.runtime_ref }}
+      webgpu_ref: ${{ steps.versions.outputs.webgpu_ref }}
+      cuda: ${{ steps.versions.outputs.cuda }}
+      qnn: ${{ steps.versions.outputs.qnn }}
+      genai: ${{ steps.versions.outputs.genai }}
     steps:
       - uses: actions/checkout@v5
         with: { submodules: true }
@@ -111,6 +125,15 @@ jobs:
           esac
           echo "only=$only" >> "$GITHUB_OUTPUT"
           echo "running ${only:-everything}"
+
+      - id: versions
+        env:
+          ASKED: ${{ inputs.versions }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/versions.py "$ASKED" --tag "$TAG" \
+            | tee -a "$GITHUB_OUTPUT"
 
       - id: pick
         run: |
@@ -179,7 +202,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
-      group: static-${{ github.ref }}
+      group: static-${{ github.ref }}-${{ inputs.versions }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -234,7 +257,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
-      group: analyze-flutter-${{ github.ref }}
+      group: analyze-flutter-${{ github.ref }}-${{ inputs.versions }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -268,7 +291,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     concurrency:
-      group: example-app-${{ github.ref }}
+      group: example-app-${{ github.ref }}-${{ inputs.versions }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -344,7 +367,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
-      group: compiles-for-web-${{ github.ref }}
+      group: compiles-for-web-${{ github.ref }}-${{ inputs.versions }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -400,7 +423,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
-      group: bindings-${{ github.ref }}
+      group: bindings-${{ github.ref }}-${{ inputs.versions }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -594,6 +617,7 @@ jobs:
     uses: ./.github/workflows/build-runtime.yml
     with:
       stream: base
+      source_ref: ${{ needs.mode.outputs.runtime_ref }}
     permissions:
       contents: write
 
@@ -606,6 +630,7 @@ jobs:
     uses: ./.github/workflows/build-runtime.yml
     with:
       stream: full
+      source_ref: ${{ needs.mode.outputs.runtime_ref }}
     permissions:
       contents: write
 
@@ -618,6 +643,7 @@ jobs:
     uses: ./.github/workflows/build-runtime.yml
     with:
       stream: webgpu
+      source_ref: ${{ needs.mode.outputs.webgpu_ref }}
     permissions:
       contents: write
 
@@ -628,6 +654,8 @@ jobs:
       ${{ needs.mode.outputs.building == 'true'
       && (needs.mode.outputs.only == '' || contains(needs.mode.outputs.only, 'qnn')) }}
     uses: ./.github/workflows/build-ep-qnn.yml
+    with:
+      version: ${{ needs.mode.outputs.qnn }}
     permissions:
       contents: write
 
@@ -663,6 +691,8 @@ jobs:
     permissions:
       contents: write
     uses: ./.github/workflows/build-genai.yml
+    with:
+      version: ${{ needs.mode.outputs.genai }}
 
   # Nothing is compiled: ONNX Runtime publishes this plugin itself and we
   # mirror it. Separate from the runtime build because it shares nothing with
@@ -674,6 +704,8 @@ jobs:
       ${{ needs.mode.outputs.building == 'true'
       && (needs.mode.outputs.only == '' || contains(needs.mode.outputs.only, 'cuda')) }}
     uses: ./.github/workflows/build-ep-cuda.yml
+    with:
+      version: ${{ needs.mode.outputs.cuda }}
     permissions:
       contents: write
 
@@ -1117,6 +1149,9 @@ jobs:
           || needs.build-runtime-full.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      # What the runtime has to report. Empty means the pinned version.
+      ORT_EXPECTED_VERSION: ${{ needs.mode.outputs.runtime }}
     steps:
       - uses: actions/checkout@v5
         with: { submodules: true }
@@ -1206,6 +1241,9 @@ jobs:
           - { name: macos-x64,     runner: macos-15-intel,   artifact: macos-x86_64 }
           - { name: windows-x64,   runner: windows-2025,     artifact: windows-x64 }
           - { name: windows-arm64, runner: windows-11-arm,   artifact: windows-arm64 }
+    env:
+      # What the runtime has to report. Empty means the pinned version.
+      ORT_EXPECTED_VERSION: ${{ needs.mode.outputs.runtime }}
     steps:
       - uses: actions/checkout@v5
         with: { submodules: true }

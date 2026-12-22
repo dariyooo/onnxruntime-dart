@@ -205,7 +205,7 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory() as scratch:
         staging = pathlib.Path(scratch)
-        for build, target, asset in provider.upstream_assets:
+        for build, target, asset in provider.assets:
             print(f"{build or provider.name} {target}: {asset}")
 
             # One flat archive per build and target, holding the library under
@@ -226,7 +226,7 @@ def main() -> None:
                     for path in sorted(files):
                         tar.add(path, arcname=path.name)
             else:
-                upstream = download(provider.upstream_tag, asset, staging)
+                upstream = download(provider.tag, asset, staging)
                 name, payload = library_in(upstream, provider.library_stem)
                 with tarfile.open(archive, "w:gz") as tar:
                     info = tarfile.TarInfo(name)

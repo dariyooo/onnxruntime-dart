@@ -14,12 +14,20 @@ on:
   # Called by ci.yml, which is the only entry point. Building on its own would
   # be building without testing what was built.
   workflow_call:
+    inputs:
+      version:
+        description: 'Upstream version to mirror instead of the pinned one'
+        type: string
+        default: ''
 permissions:
   contents: read
 
 concurrency:
-  group: build-genai-${{ github.ref }}
+  group: build-genai-${{ github.ref }}-${{ inputs.version }}
   cancel-in-progress: false
+
+env:
+  GENAI_VERSION: ${{ inputs.version }}
 
 jobs:
   mirror:

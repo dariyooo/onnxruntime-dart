@@ -9,7 +9,6 @@
 library;
 
 import 'dart:ffi';
-import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:onnxruntime_core/src/bindings/ort_bindings.g.dart';
@@ -34,15 +33,11 @@ void main() {
 
     test('GetVersionString dispatches correctly', () {
       // Calling through a function pointer at a generated struct offset. A wrong
-      // offset returns garbage or crashes, so matching the submodule's version
+      // offset returns garbage or crashes, so matching the expected version
       // proves the layout up to this field.
       final version =
           apiBase.ref.GetVersionString.asFunction<Pointer<Char> Function()>()();
-      final expected = File(fromRoot('third_party/onnxruntime/VERSION_NUMBER'))
-          .readAsStringSync()
-          .trim();
-
-      expect(version.cast<Utf8>().toDartString(), expected);
+      expect(version.cast<Utf8>().toDartString(), expectedRuntimeVersion);
     });
 
     test('the binary accepts our generated ORT_API_VERSION', () {

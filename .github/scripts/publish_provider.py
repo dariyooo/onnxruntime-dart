@@ -71,7 +71,7 @@ def main() -> None:
         raise SystemExit(f"nothing staged in {staged}")
 
     if provider.source == ep_matrix.FETCH:
-        source = f"mirrored from onnxruntime {provider.upstream_tag}"
+        source = f"mirrored from onnxruntime {provider.tag}"
     elif provider.source == ep_matrix.PYPI:
         source = (
             f"mirrored from the {provider.pypi_project} {provider.version} wheels"

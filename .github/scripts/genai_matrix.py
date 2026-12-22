@@ -71,9 +71,10 @@ def version() -> str:
     """The version upstream calls this, from the pinned tree.
 
     VERSION_INFO rather than a tag: the file is what the build reads, and it is
-    what the release archives are named for.
+    what the release archives are named for. The environment wins, which is how
+    a run mirrors a version other than the pinned one.
     """
-    return (
+    return os.environ.get("GENAI_VERSION") or (
         (REPO_ROOT / "third_party" / "onnxruntime-genai" / "VERSION_INFO")
         .read_text(encoding="utf-8")
         .strip()
