@@ -25,6 +25,7 @@ import extensions_matrix
 import glibc_floor
 import update_upstream
 import ort_matrix as m
+import retry
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 import package_artifact
@@ -1784,6 +1785,31 @@ class UpstreamUpdates(unittest.TestCase):
                     update_upstream.PACKAGES,
                     update_upstream._checkout,
                 ) = original
+
+
+class Retry(unittest.TestCase):
+    """That a download is retried, and a lasting failure still fails."""
+
+    def _script(self, succeeds_on: int, directory: str) -> list[str]:
+        count = pathlib.Path(directory) / "attempts"
+        return [
+            sys.executable, "-c",
+            "import pathlib, sys; p = pathlib.Path(sys.argv[1]); "
+            "n = len(p.read_text()) + 1 if p.exists() else 1; "
+            "p.write_text('x' * n); sys.exit(n < int(sys.argv[2]))",
+            str(count), str(succeeds_on),
+        ]
+
+    def test_a_passing_failure_is_retried(self):
+        waits = []
+        with tempfile.TemporaryDirectory() as tmp:
+            retry.run(self._script(3, tmp), sleep=waits.append)
+        self.assertEqual(waits, list(retry.DELAYS))
+
+    def test_a_lasting_failure_still_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(subprocess.CalledProcessError):
+                retry.run(self._script(9, tmp), sleep=lambda _: None)
 
 
 class GlibcFloor(unittest.TestCase):

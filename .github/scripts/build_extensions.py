@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import binary_arch  # noqa: E402
 import extensions_matrix  # noqa: E402
+import retry  # noqa: E402
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = REPO_ROOT / "third_party" / "onnxruntime-extensions"
@@ -52,9 +53,9 @@ def main() -> None:
     build = extensions_matrix.by_id(args.target)
     build_dir = REPO_ROOT / "build" / f"extensions-{build.id}"
 
-    subprocess.run(
+    # Configuring is what downloads the dependencies.
+    retry.run(
         ("cmake", "-S", str(SOURCE), "-B", str(build_dir), *build.cmake_args()),
-        check=True,
         cwd=SOURCE,
     )
     subprocess.run(

@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import ort_matrix  # noqa: E402
+import retry  # noqa: E402
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORT_ROOT = REPO_ROOT / "third_party" / "onnxruntime"
@@ -121,7 +122,10 @@ def build(config: ort_matrix.Config) -> None:
             command += ["--android_sdk_path", sdk]
 
     print(f"$ {' '.join(command)}", flush=True)
-    result = subprocess.run(command, cwd=ORT_ROOT, check=False)
+    # Split in two because configuring is what downloads the dependencies, so
+    # it is worth retrying and the compile is not.
+    retry.run([*command, "--update"], cwd=ORT_ROOT)
+    result = subprocess.run([*command, "--build"], cwd=ORT_ROOT, check=False)
     if result.returncode != 0:
         note = (
             "\nThis configuration is marked unproven in ort_matrix.py. Failures "
