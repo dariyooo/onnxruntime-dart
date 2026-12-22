@@ -112,6 +112,13 @@ def _android(abi: str) -> Build:
             "$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake",
             f"-DANDROID_ABI={abi}",
             "-DANDROID_PLATFORM=android-24",
+            # The same file upstream takes from repo1.maven.org, which answers
+            # hosted runners with 429 for minutes at a time.
+            "-DOCOS_ONNXRUNTIME_VERSION=1.19.2",
+            "-DOCOS_ONNXRUNTIME_PKG_URI=https://"
+            "maven-central.storage-download.googleapis.com/maven2/com/"
+            "microsoft/onnxruntime/onnxruntime-android/1.19.2/"
+            "onnxruntime-android-1.19.2.aar",
         ),
     )
 
