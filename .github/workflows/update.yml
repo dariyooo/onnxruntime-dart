@@ -1,0 +1,160 @@
+# Looks for new releases of the libraries we mirror or wrap, once a week.
+#
+# Each one gets its own pull request with the whole pipeline running on it, so
+# merging is the only step left to a person. Publishing still takes a tag.
+#
+# The runtime gets an issue instead. A new one changes the C API the core
+# package wraps, so somebody has to do that work.
+name: update
+
+on:
+  schedule:
+    # The day after ci's weekly run, so the two do not share runners.
+    - cron: '0 6 * * 2'
+  workflow_dispatch:
+    inputs:
+      component:
+        description: 'One of genai, extensions, ep-cuda, ep-qnn. Empty checks all.'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update
+
+jobs:
+  runtime:
+    name: runtime
+    if: inputs.component == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { submodules: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Look for a newer runtime
+        id: update
+        run: python3 .github/scripts/update_upstream.py runtime >> "$GITHUB_OUTPUT"
+      - name: Open an issue
+        if: steps.update.outputs.version != ''
+        env:
+          CURRENT: ${{ steps.update.outputs.current }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          set -euo pipefail
+          title="update ONNX Runtime to $VERSION"
+          # Closed ones count too, so closing an issue settles that version.
+          issues=$(gh issue list --state all --limit 500 --json number,title,state)
+          if jq -e --arg t "$title" 'any(.[]; .title == $t)' <<< "$issues"; then
+            echo "there is an issue for $VERSION already"
+            exit 0
+          fi
+          releases=https://github.com/microsoft/onnxruntime/releases
+          body="We are on $CURRENT. Release notes: $releases/tag/v$VERSION"
+          body="$body"$'\n\n'"This moves the submodule, the generated bindings,"
+          body="$body the core package, the runtime and web binaries, and the"
+          body="$body WebGPU provider, which is built from the same source."
+          url=$(gh issue create --title "$title" --body "$body")
+          jq -r '.[] | select(.state == "OPEN")
+                 | select(.title | startswith("update ONNX Runtime to "))
+                 | .number' <<< "$issues" |
+            while read -r old; do
+              gh issue close "$old" --comment "Replaced by $url"
+            done
+
+  update:
+    name: ${{ matrix.component }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      # To start ci on the branch. A pull request opened with this token does
+      # not start it by itself.
+      actions: write
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJSON(inputs.component && format('["{0}"]', inputs.component) || '["genai","extensions","ep-cuda","ep-qnn"]') }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMPONENT: ${{ matrix.component }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { submodules: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+
+      - name: Move to the newest release
+        id: update
+        run: python3 .github/scripts/update_upstream.py "$COMPONENT" >> "$GITHUB_OUTPUT"
+
+      # A branch that exists has been proposed already. Leaving it alone is what
+      # keeps a pull request someone closed from coming back every week.
+      - name: Is it proposed already
+        id: branch
+        if: steps.update.outputs.version != ''
+        run: |
+          set -euo pipefail
+          name="update/$COMPONENT-${{ steps.update.outputs.version }}"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git ls-remote --heads origin "$name")" ]; then
+            echo "$name exists already"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: dart-lang/setup-dart@v1
+        if: steps.branch.outputs.new == 'true' && matrix.component == 'genai'
+        with: { sdk: stable }
+      - name: Regenerate the GenAI bindings
+        if: steps.branch.outputs.new == 'true' && matrix.component == 'genai'
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y libclang-dev
+          dart pub get
+          cd packages/onnxruntime_genai
+          dart run ffigen --config ffigen.yaml
+          dart run tool/generate_bindings.dart
+
+      - name: Open a pull request and test it
+        if: steps.branch.outputs.new == 'true'
+        env:
+          BRANCH: ${{ steps.branch.outputs.name }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          set -euo pipefail
+          title="update $COMPONENT to $VERSION"
+          git config user.name 'github-actions[bot]'
+          git config user.email \
+            '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add packages third_party .github/scripts
+          git commit -m "$title"
+          git push origin "$BRANCH"
+          gh workflow run ci.yml --ref "$BRANCH"
+
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/ci.yml"
+          body="Upstream released $VERSION. The full pipeline is running on this"
+          body="$body branch: $run?query=branch%3A$BRANCH"
+          body="$body"$'\n\n'"Once it is merged, push the tag"
+          body="$body \`$COMPONENT-v$VERSION\` to publish the binaries, then"
+          body="$body publish the two packages to pub.dev."
+          url=$(gh pr create --base main --head "$BRANCH" --title "$title" \
+            --body "$body")
+
+          # An older proposal for the same library is out of date now.
+          gh pr list --state open --json number,headRefName --jq \
+            ".[] | select(.headRefName | startswith(\"update/$COMPONENT-\"))
+                 | select(.headRefName != \"$BRANCH\") | .number" |
+            while read -r old; do
+              gh pr close "$old" --comment "Replaced by $url"
+            done

@@ -75,7 +75,9 @@ void main() {
       });
     }
 
-    for (final ep in ['webgpu', 'cuda']) {
+    // Only what is built from the pinned tree. The mirrored providers move on
+    // their own, and test_matrix.py checks those.
+    for (final ep in ['webgpu']) {
       test('onnxruntime_ep_${ep}_binaries is versioned as its plugin', () {
         // ONNX Runtime versions each plugin separately from the runtime and
         // from each other, which is why they are separate packages: they
@@ -118,9 +120,7 @@ void main() {
           .whereType<Directory>()
           // The API packages, not the binaries beside them: the minimum is
           // declared where it is reported from, which is the Dart side.
-          .where((d) =>
-              d.path.contains('onnxruntime_ep_') &&
-              !d.path.endsWith('_binaries'));
+          .where((d) => d.path.endsWith('onnxruntime_ep_webgpu'));
 
       var checked = 0;
       for (final package in packages) {

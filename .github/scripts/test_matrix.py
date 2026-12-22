@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ep_matrix
 import extensions_matrix
 import glibc_floor
+import update_upstream
 import ort_matrix as m
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -495,6 +496,22 @@ class Providers(unittest.TestCase):
                         f"{provider.name}-{target}.tar.gz is not what publishing "
                         f"would leave behind",
                     )
+
+    def test_each_package_declares_its_provider_s_minimum_runtime(self):
+        for provider in ep_matrix.PROVIDERS:
+            library = REPO_ROOT / "packages" / f"onnxruntime_ep_{provider.name}" / "lib"
+            declared = [
+                version
+                for source in library.rglob("*.dart")
+                for version in re.findall(
+                    r"^const minimumRuntime = '(.*)';$",
+                    source.read_text(encoding="utf-8"),
+                    re.M,
+                )
+            ]
+            self.assertEqual(
+                set(declared), {provider.minimum_runtime}, provider.name
+            )
 
     def test_every_provider_outlives_the_runtime_we_ship(self):
         ours = (
@@ -1712,6 +1729,61 @@ class PublishingMetadata(unittest.TestCase):
             self.assertTrue(
                 (package / "LICENSE").is_file(), f"{package.name} has no LICENSE"
             )
+
+
+class UpstreamUpdates(unittest.TestCase):
+    """That the weekly update finds the right release and edits every file."""
+
+    def test_the_newest_is_by_number_and_plain_versions_only(self):
+        tags = ["v0.9.0", "v0.20.0", "v0.21.0-rc1", "plugin-ep-cuda/v9.0.0"]
+        self.assertEqual(update_upstream.newest(tags, "v"), "0.20.0")
+        self.assertEqual(
+            update_upstream.newest(tags, "plugin-ep-cuda/v"), "9.0.0"
+        )
+
+    def test_an_api_package_gets_a_new_patch(self):
+        self.assertEqual(
+            update_upstream.next_api_version("0.1.0+genai-0.15.2", "genai", "0.20.0"),
+            "0.1.1+genai-0.20.0",
+        )
+
+    def test_every_component_can_still_be_edited(self):
+        # The edits match text in files other people change, so a rewording
+        # there has to fail here and not in a scheduled run nobody watches.
+        import shutil
+
+        original = (
+            update_upstream.REPO_ROOT,
+            update_upstream.PACKAGES,
+            update_upstream._checkout,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            ignore = shutil.ignore_patterns(".dart_tool", "assets", "test", "build")
+            shutil.copytree(REPO_ROOT / "packages", root / "packages", ignore=ignore)
+            shutil.copytree(
+                REPO_ROOT / ".github" / "scripts", root / ".github" / "scripts",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            update_upstream.REPO_ROOT = root
+            update_upstream.PACKAGES = root / "packages"
+            update_upstream._checkout = lambda *_: None
+            try:
+                for component in update_upstream.COMPONENTS:
+                    with self.subTest(component):
+                        update_upstream.apply(component, "99.0.0", "1.25.0")
+                        package = "onnxruntime_" + component.replace("-", "_")
+                        self.assertIn(
+                            "\nversion: 99.0.0\n",
+                            (root / "packages" / f"{package}_binaries"
+                             / "pubspec.yaml").read_text(encoding="utf-8"),
+                        )
+            finally:
+                (
+                    update_upstream.REPO_ROOT,
+                    update_upstream.PACKAGES,
+                    update_upstream._checkout,
+                ) = original
 
 
 class GlibcFloor(unittest.TestCase):

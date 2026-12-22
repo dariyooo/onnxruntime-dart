@@ -32,6 +32,13 @@ BUILD = "build"
 FETCH = "fetch"
 PYPI = "pypi"
 
+# The mirrored plugins, moved by update_upstream.py. The minimum runtime is
+# upstream's: MIN_ONNXRUNTIME_VERSION for CUDA, the wheel's requirements for QNN.
+CUDA_VERSION = "0.1.0"
+CUDA_MINIMUM_RUNTIME = "1.24.4"
+QNN_VERSION = "2.5.0"
+QNN_MINIMUM_RUNTIME = "1.24.2"
+
 
 @dataclasses.dataclass(frozen=True)
 class Provider:
@@ -134,7 +141,9 @@ PROVIDERS: tuple[Provider, ...] = (
         name="cuda",
         source=FETCH,
         targets=("linux-x64", "linux-arm64", "windows-x64", "windows-arm64"),
-        upstream_tag="plugin-ep-cuda/v0.1.0",
+        upstream_tag=f"plugin-ep-cuda/v{CUDA_VERSION}",
+        pinned_version=CUDA_VERSION,
+        pinned_minimum_runtime=CUDA_MINIMUM_RUNTIME,
         # Both toolkits, because the choice is real. CUDA 13 is less than half
         # the size, and needs an R580 driver: an old card runs it, an
         # un-updated machine does not, and plenty of managed fleets are years
@@ -142,12 +151,12 @@ PROVIDERS: tuple[Provider, ...] = (
         #
         # Only 13 exists for arm64 upstream, so that is not a choice there.
         upstream_assets=(
-            ("cuda12", "linux-x64", "cuda_ep_cuda12_0.1.0_linux-x64.tar.gz"),
-            ("cuda12", "windows-x64", "cuda_ep_cuda12_0.1.0_win-x64.zip"),
-            ("cuda13", "linux-x64", "cuda_ep_cuda13_0.1.0_linux-x64.tar.gz"),
-            ("cuda13", "linux-arm64", "cuda_ep_cuda13_0.1.0_linux-aarch64.tar.gz"),
-            ("cuda13", "windows-x64", "cuda_ep_cuda13_0.1.0_win-x64.zip"),
-            ("cuda13", "windows-arm64", "cuda_ep_cuda13_0.1.0_win-arm64.zip"),
+            ("cuda12", "linux-x64", f"cuda_ep_cuda12_{CUDA_VERSION}_linux-x64.tar.gz"),
+            ("cuda12", "windows-x64", f"cuda_ep_cuda12_{CUDA_VERSION}_win-x64.zip"),
+            ("cuda13", "linux-x64", f"cuda_ep_cuda13_{CUDA_VERSION}_linux-x64.tar.gz"),
+            ("cuda13", "linux-arm64", f"cuda_ep_cuda13_{CUDA_VERSION}_linux-aarch64.tar.gz"),
+            ("cuda13", "windows-x64", f"cuda_ep_cuda13_{CUDA_VERSION}_win-x64.zip"),
+            ("cuda13", "windows-arm64", f"cuda_ep_cuda13_{CUDA_VERSION}_win-arm64.zip"),
         ),
     ),
     Provider(
@@ -158,9 +167,8 @@ PROVIDERS: tuple[Provider, ...] = (
         # ours and is a runtime variant question instead.
         targets=("linux-x64", "linux-arm64", "windows-x64", "windows-arm64"),
         pypi_project="onnxruntime-qnn",
-        pinned_version="2.5.0",
-        # onnxruntime>=1.24.2, from the wheel's own requirements.
-        pinned_minimum_runtime="1.24.2",
+        pinned_version=QNN_VERSION,
+        pinned_minimum_runtime=QNN_MINIMUM_RUNTIME,
         # The plugin dlopens libQnnHtp and friends by bare name and carries
         # RUNPATH $ORIGIN, so the Qualcomm runtime has to sit beside it. That
         # is what the wheel ships and what we repackage, licence files and all.
