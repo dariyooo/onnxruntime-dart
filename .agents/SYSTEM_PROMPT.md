@@ -24,6 +24,22 @@ cd packages/onnxruntime_core && dart run ffigen --config ffigen.yaml
 Tests resolve paths through `test/src/paths.dart`, so they run from the root or
 from a package directory.
 
+## Publishing
+
+Never publish anything without the user's explicit consent, given for that
+specific release. Ask, naming exactly what goes out, and wait for a clear yes.
+An unclear answer is a no, and consent for one release does not cover the next.
+
+Publishing means anything that reaches people outside this repository:
+
+- `dart pub publish`
+- pushing or moving a release tag, which starts a run that publishes
+- creating, editing or deleting a GitHub release or its files
+- pushing to `main` when it touches `examples/gallery` or `packages`, which
+  deploys the gallery page
+
+Building, testing and dry runs are fine.
+
 ## Layout
 
 A pub workspace. The submodule and CI are shared, so they sit above the members.
