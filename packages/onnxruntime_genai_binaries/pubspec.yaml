@@ -23,4 +23,4 @@ dependencies:
   onnxruntime_hook: ^0.1.1
   # GenAI looks up OrtGetApiBase in an ONNX Runtime that is already loaded
   # rather than linking one, so the runtime has to be installed alongside.
-  onnxruntime_binaries: '>=1.24.4 <2.0.0'
+  onnxruntime_binaries: '>=1.28.0 <2.0.0'
