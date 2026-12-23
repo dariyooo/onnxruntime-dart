@@ -47,3 +47,6 @@ packages/onnxruntime_core/test/web_runtime/
 
 # Compiled by tool/fetch_web_runtime.sh so the worker test has a body to spawn.
 packages/onnxruntime_core/test/src/worker_entry.dart.js*
+
+# Compiled by Python when the scripts import each other.
+__pycache__/
