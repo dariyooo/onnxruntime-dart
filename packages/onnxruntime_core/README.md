@@ -23,19 +23,22 @@ opsets included. Nothing is removed to save size.
 
 ## Which ONNX Runtime it works with
 
-| `onnxruntime_core` | ONNX Runtime |
-| --- | --- |
-| 0.1 | 1.29 – 1.32 |
+| `onnxruntime_core` | 1.29 | 1.30 | 1.31 | 1.32 |
+| --- | --- | --- | --- | --- |
+| 0.1.2 | ✅ | ✅ | ✅ | ✅ |
+| 0.1.0, 0.1.1 | ✅ | ⚠️ | ⚠️ | ⚠️ |
 
-The first number is a hard limit. The last is the newest version our tests have
-run against, not a limit. ONNX Runtime keeps old functions working, so newer
-ones are expected to work too.
+✅ You can call every function that runtime has.
+⚠️ It runs, but you cannot call the functions added after 1.29.
 
-This means you choose the ONNX Runtime version with `onnxruntime_binaries`, or
-with `onnxruntime_web` on the web, and keep `onnxruntime_core` up to date
-whichever one you are on. A few functions need a newer runtime than 1.29. Their
-documentation says so, and calling one on an older runtime throws
-`OrtFunctionUnavailable`.
+You choose the ONNX Runtime version with `onnxruntime_binaries`, or with
+`onnxruntime_web` on the web. Older versions than the ones listed do not work. A
+newer one than listed is expected to work like ⚠️, because ONNX Runtime keeps
+old functions working, but we have not tested it.
+
+Keep `onnxruntime_core` up to date whichever runtime you are on. Functions that
+need a newer runtime than 1.29 say so in their documentation, and calling one on
+an older runtime throws `OrtFunctionUnavailable`.
 
 ## Contents
 

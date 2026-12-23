@@ -11,8 +11,7 @@
 
 ## 0.1.1+onnxruntime-1.29.0
 
-- Works with ONNX Runtime 1.29 to 1.32. The readme says which versions go
-  together.
+- Runs on ONNX Runtime 1.29 to 1.32, without the functions added after 1.29.
 - Thirty more functions of the C API have a wrapper, among them the names of
   devices and execution providers, symbolic dimensions and releasing unused
   memory. A test now fails if a function has neither a wrapper nor a reason.

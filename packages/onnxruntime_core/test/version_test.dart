@@ -47,19 +47,26 @@ void main() {
     });
 
     test('the readme says which runtimes this version works with', () {
-      final rows =
-          RegExp(r'^\| (\d+\.\d+) \| 1\.(\d+) – 1\.(\d+) \|$', multiLine: true)
-              .allMatches(File(fromPackage('README.md')).readAsStringSync())
-              .toList();
-      final mine = packageVersion.split('.').take(2).join('.');
-      final row = rows.where((r) => r.group(1) == mine).toList();
-      expect(row, hasLength(1), reason: 'the table has no row for $mine');
+      final lines = File(fromPackage('README.md')).readAsLinesSync();
+      List<String> cells(String line) => [
+            for (final cell in line.split('|').skip(1)) cell.trim(),
+          ]..removeLast();
 
-      expect(int.parse(row.single.group(2)!), minimumApiVersion);
-      expect(
-        int.parse(row.single.group(3)!),
-        greaterThanOrEqualTo(int.parse(ortVersion.split('.')[1])),
+      final header = cells(
+        lines.singleWhere((l) => l.startsWith('| `onnxruntime_core` | 1.')),
       );
+      final newest = int.parse(ortVersion.split('.')[1]);
+      expect(header.skip(1), [
+        for (var minor = minimumApiVersion; minor <= newest; minor++)
+          '1.$minor',
+      ]);
+
+      // This version was generated from the newest runtime, so it can call
+      // everything any of them has.
+      final mine = packageVersion.split('+').first;
+      final row = lines.where((l) => l.startsWith('| $mine')).toList();
+      expect(row, hasLength(1), reason: 'the table has no row for $mine');
+      expect(cells(row.single).skip(1), everyElement('✅'));
     });
 
     // Every package that delivers the runtime, not one package listed twice.
