@@ -921,6 +921,32 @@ jobs:
         uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
 
+      # repo.maven.apache.org answers hosted runners with 429 for minutes at a
+      # time, and Gradle gives up before that passes. Google mirrors the same
+      # files, so take them from there.
+      - name: Point Gradle at a mirror of Maven Central
+        if: startsWith(matrix.name, 'android')
+        shell: bash
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'GRADLE'
+          def redirect = { repo ->
+            if (repo instanceof MavenArtifactRepository &&
+                repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+              repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+            }
+          }
+          beforeSettings { it.pluginManagement.repositories.all(redirect) }
+          settingsEvaluated {
+            it.pluginManagement.repositories.all(redirect)
+            it.dependencyResolutionManagement.repositories.all(redirect)
+          }
+          allprojects {
+            buildscript.repositories.all(redirect)
+            repositories.all(redirect)
+          }
+          GRADLE
+
       # The runner has KVM but the runner user cannot open it, and the emulator
       # quietly falls back to software emulation rather than saying so. That is
       # the difference between six minutes and six hours.
