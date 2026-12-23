@@ -16,6 +16,17 @@ String fromRoot(String relative) => '${_root.path}/$relative';
 String fromPackage(String relative) =>
     fromRoot('packages/onnxruntime_core/$relative');
 
+/// The ONNX Runtime version under test.
+///
+/// The pinned one, unless CI is running this suite against another build.
+String get expectedRuntimeVersion {
+  final asked = Platform.environment['ORT_EXPECTED_VERSION'] ?? '';
+  if (asked.isNotEmpty) return asked;
+  return File(fromRoot('third_party/onnxruntime/VERSION_NUMBER'))
+      .readAsStringSync()
+      .trim();
+}
+
 final Directory _root = _findRoot();
 
 Directory _findRoot() {

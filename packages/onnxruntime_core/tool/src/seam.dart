@@ -271,6 +271,25 @@ const correspondence = <Operation>[
   Operation('runWithBinding',
       native: 'RunWithBinding', wasm: 'OrtRunWithBinding'),
 
+  // Added to the WebAssembly build in 1.31, under names of their own.
+  Operation('executionDevices',
+      native: 'GetEpDevices', wasm: 'OrtGetEpDevices'),
+  Operation('executionDeviceProvider',
+      native: 'EpDevice_EpName', wasm: 'OrtEpDevice_EpName'),
+  Operation('appendExecutionDevices',
+      native: 'SessionOptionsAppendExecutionProvider_V2',
+      wasm: 'OrtAppendExecutionProviderV2'),
+  Operation('createLoraAdapter',
+      native: 'CreateLoraAdapterFromArray', wasm: 'OrtCreateLoraAdapter'),
+  Operation('releaseLoraAdapter',
+      native: 'ReleaseLoraAdapter', wasm: 'OrtReleaseLoraAdapter'),
+  Operation('addActiveLoraAdapter',
+      native: 'RunOptionsAddActiveLoraAdapter',
+      wasm: 'OrtRunOptionsAddActiveLoraAdapter'),
+  Operation('createWebGpuInstance',
+      wasm: 'OrtCreateWebGpuInstance',
+      note: 'for JavaScript that sets up WebGPU itself'),
+
   // Wrapped by hand on native, and exported by no WebAssembly build.
   Operation('boundOutputNames', native: 'GetBoundOutputNames'),
   Operation('boundOutputValues', native: 'GetBoundOutputValues'),

@@ -259,11 +259,6 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   OrtKeyValuePairsPtr createKeyValuePairs();
 
-  /// `CreateLoraAdapter`
-  @NativeOnly(_why)
-  OrtLoraAdapterPtr createLoraAdapter(
-      String adapterFilePath, OrtAllocatorPtr allocator);
-
   /// `CreateLoraAdapterFromArray`
   @NativeOnly(_why)
   OrtLoraAdapterPtr createLoraAdapterFromArray(
@@ -307,6 +302,15 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   OrtSessionPtr createModelEditorSessionFromArray(OrtEnvPtr env,
       OrtPtr modelData, int modelDataLength, OrtSessionOptionsPtr options);
+
+  /// `CreateModelPackageContext`
+  @NativeOnly(_why)
+  OrtModelPackageContextPtr createModelPackageContext(String packageRoot);
+
+  /// `CreateModelPackageOptionsFromSessionOptions`
+  @NativeOnly(_why)
+  OrtModelPackageOptionsPtr createModelPackageOptionsFromSessionOptions(
+      OrtEnvPtr env, OrtSessionOptionsPtr sessionOptions);
 
   /// `CreateNode`
   @NativeOnly(_why)
@@ -588,6 +592,11 @@ abstract interface class OrtRawCalls {
   /// `EpDevice_EpVendor`
   @NativeOnly(_why)
   String? epDevice_EpVendor(OrtEpDevicePtr epDevice);
+
+  /// `EpDevice_GetMemoryCapacity`
+  @NativeOnly(_why)
+  (int totalMemoryBytes, int availableMemoryBytes) epDevice_GetMemoryCapacity(
+      OrtEpDevicePtr epDevice, int memoryType);
 
   /// `EpDevice_MemoryInfo`
   @NativeOnly(_why)
@@ -1112,6 +1121,11 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   int kernelContext_GetOutputCount(OrtKernelContextPtr context);
 
+  /// `KernelContext_GetPreallocatedOutput`
+  @NativeOnly(_why)
+  OrtValuePtr kernelContext_GetPreallocatedOutput(
+      OrtKernelContextPtr context, int outputIndex);
+
   /// `KernelContext_GetResource`
   @NativeOnly(_why)
   OrtPtr kernelContext_GetResource(
@@ -1277,6 +1291,13 @@ abstract interface class OrtRawCalls {
       String outputDirectory,
       String modelName);
 
+  /// `ModelCompilationOptions_SetEpContextDataWriteFunc`
+  @NativeOnly(_why)
+  void modelCompilationOptions_SetEpContextDataWriteFunc(
+      OrtModelCompilationOptionsPtr modelCompileOptions,
+      OrtPtr writeFunc,
+      OrtPtr state);
+
   /// `ModelCompilationOptions_SetEpContextEmbedMode`
   @NativeOnly(_why)
   void modelCompilationOptions_SetEpContextEmbedMode(
@@ -1317,6 +1338,21 @@ abstract interface class OrtRawCalls {
       OrtModelCompilationOptionsPtr modelCompileOptions,
       OrtAllocatorPtr allocator);
 
+  /// `ModelCompilationOptions_SetOutputModelExternalInitializersAlignment`
+  @NativeOnly(_why)
+  void modelCompilationOptions_SetOutputModelExternalInitializersAlignment(
+      OrtModelCompilationOptionsPtr modelCompileOptions,
+      int alignment,
+      int minimumSize);
+
+  /// `ModelCompilationOptions_SetOutputModelExternalInitializersBuffer`
+  @NativeOnly(_why)
+  List<OrtPtr> modelCompilationOptions_SetOutputModelExternalInitializersBuffer(
+      OrtModelCompilationOptionsPtr modelCompileOptions,
+      String logicalFileName,
+      int externalInitializersSizeThreshold,
+      OrtAllocatorPtr allocator);
+
   /// `ModelCompilationOptions_SetOutputModelExternalInitializersFile`
   @NativeOnly(_why)
   void modelCompilationOptions_SetOutputModelExternalInitializersFile(
@@ -1348,6 +1384,11 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   void modelCompilationOptions_SetWeightlessEnabled(
       OrtModelCompilationOptionsPtr modelCompileOptions, bool useWeightless);
+
+  /// `ModelCompilationOptions_SetWeightlessMode`
+  @NativeOnly(_why)
+  void modelCompilationOptions_SetWeightlessMode(
+      OrtModelCompilationOptionsPtr modelCompileOptions, int weightlessMode);
 
   /// `ModelMetadataGetCustomMetadataMapKeys`
   @NativeOnly(_why)
@@ -1387,6 +1428,62 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   String modelMetadataLookupCustomMetadataMap(
       OrtModelMetadataPtr modelMetadata, OrtAllocatorPtr allocator, String key);
+
+  /// `ModelPackageComponent_GetSelectedVariantFolderPath`
+  @NativeOnly(_why)
+  String modelPackageComponent_GetSelectedVariantFolderPath(
+      OrtModelPackageComponentContextPtr ctx);
+
+  /// `ModelPackageComponent_GetSelectedVariantName`
+  @NativeOnly(_why)
+  String modelPackageComponent_GetSelectedVariantName(
+      OrtModelPackageComponentContextPtr ctx);
+
+  /// `CreateSession`
+  @NativeOnly(_why)
+  OrtSessionPtr modelPackageCreateSession(
+      OrtEnvPtr env,
+      OrtModelPackageComponentContextPtr context,
+      OrtSessionOptionsPtr sessionOptions);
+
+  /// `SelectComponent`
+  @NativeOnly(_why)
+  OrtModelPackageComponentContextPtr modelPackageSelectComponent(
+      OrtModelPackageContextPtr context,
+      String componentName,
+      OrtModelPackageOptionsPtr options);
+
+  /// `ModelPackage_GetComponentCount`
+  @NativeOnly(_why)
+  int modelPackage_GetComponentCount(OrtModelPackageContextPtr ctx);
+
+  /// `ModelPackage_GetComponentNames`
+  @NativeOnly(_why)
+  List<String> modelPackage_GetComponentNames(OrtModelPackageContextPtr ctx);
+
+  /// `ModelPackage_GetSchemaVersion`
+  @NativeOnly(_why)
+  int modelPackage_GetSchemaVersion(OrtModelPackageContextPtr ctx);
+
+  /// `ModelPackage_GetVariantCount`
+  @NativeOnly(_why)
+  int modelPackage_GetVariantCount(
+      OrtModelPackageContextPtr ctx, String componentName);
+
+  /// `ModelPackage_GetVariantEpName`
+  @NativeOnly(_why)
+  String modelPackage_GetVariantEpName(
+      OrtModelPackageContextPtr ctx, String componentName, String variantName);
+
+  /// `ModelPackage_GetVariantNames`
+  @NativeOnly(_why)
+  List<String> modelPackage_GetVariantNames(
+      OrtModelPackageContextPtr ctx, String componentName);
+
+  /// `ModelPackage_ResolveStringRef`
+  @NativeOnly(_why)
+  String modelPackage_ResolveStringRef(OrtModelPackageContextPtr ctx,
+      String baseDir, String input, int mustExist);
 
   /// `Node_GetAttributeByName`
   @NativeOnly(_why)
@@ -1580,10 +1677,6 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   void releaseKeyValuePairs(OrtKeyValuePairsPtr input);
 
-  /// `ReleaseLoraAdapter`
-  @NativeOnly(_why)
-  void releaseLoraAdapter(OrtLoraAdapterPtr input);
-
   /// `ReleaseMapTypeInfo`
   @NativeOnly(_why)
   void releaseMapTypeInfo(OrtMapTypeInfoPtr input);
@@ -1603,6 +1696,19 @@ abstract interface class OrtRawCalls {
   /// `ReleaseModelMetadata`
   @NativeOnly(_why)
   void releaseModelMetadata(OrtModelMetadataPtr input);
+
+  /// `ReleaseModelPackageComponentContext`
+  @NativeOnly(_why)
+  void releaseModelPackageComponentContext(
+      OrtModelPackageComponentContextPtr input);
+
+  /// `ReleaseModelPackageContext`
+  @NativeOnly(_why)
+  void releaseModelPackageContext(OrtModelPackageContextPtr input);
+
+  /// `ReleaseModelPackageOptions`
+  @NativeOnly(_why)
+  void releaseModelPackageOptions(OrtModelPackageOptionsPtr input);
 
   /// `ReleaseNode`
   @NativeOnly(_why)
@@ -1906,6 +2012,11 @@ abstract interface class OrtRawCalls {
   @NativeOnly(_why)
   void sessionOptionsSetCustomThreadCreationOptions(
       OrtSessionOptionsPtr options, OrtPtr ortCustomThreadCreationOptions);
+
+  /// `SessionOptionsSetEpContextDataReadFunc`
+  @NativeOnly(_why)
+  void sessionOptionsSetEpContextDataReadFunc(
+      OrtSessionOptionsPtr options, OrtPtr readFunc, OrtPtr state);
 
   /// `SessionOptionsSetEpSelectionPolicy`
   @NativeOnly(_why)

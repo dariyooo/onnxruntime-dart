@@ -517,6 +517,23 @@ extension OrtApiSessionApi on OrtApi {
                   Pointer<Void>,
                   int)>()(options, sourceModelData, sourceModelDataLength));
 
+  /// `SessionOptionsSetEpContextDataReadFunc`
+  ///
+  /// Needs ONNX Runtime 1.31.
+  void sessionOptionsSetEpContextDataReadFunc(
+      Pointer<OrtSessionOptions> options,
+      OrtReadNamedBufferFunc readFunc,
+      Pointer<Void> state) {
+    requireApi(31, 'SessionOptionsSetEpContextDataReadFunc');
+    return checkOrtStatus(this
+        .SessionOptionsSetEpContextDataReadFunc
+        .asFunction<
+            Pointer<OrtStatus> Function(
+                Pointer<OrtSessionOptions>,
+                OrtReadNamedBufferFunc,
+                Pointer<Void>)>()(options, readFunc, state));
+  }
+
   /// `ReleaseSession`
   void releaseSession(Pointer<OrtSession> input) => this
       .ReleaseSession

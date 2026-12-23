@@ -77,9 +77,9 @@ LoadResult tryLoadModel(Uint8List model) {
 final OrtApi _api = () {
   final base = OrtBindings(openOrtLibrary()).OrtGetApiBase();
   final api = base.ref.GetApi
-      .asFunction<Pointer<OrtApi> Function(int)>()(ORT_API_VERSION);
+      .asFunction<Pointer<OrtApi> Function(int)>()(negotiatedApiVersion);
   if (api == nullptr) {
-    throw StateError('runtime rejected API version $ORT_API_VERSION');
+    throw StateError('runtime rejected API version $negotiatedApiVersion');
   }
   return api.ref;
 }();

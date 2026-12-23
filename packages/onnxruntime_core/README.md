@@ -4,9 +4,8 @@ Run ONNX models from Dart and Flutter. Android, iOS, macOS, Linux, Windows and
 the web, from one codebase.
 
 Bindings to [ONNX Runtime](https://onnxruntime.ai). They are generated from the
-pinned C headers, so they match the version the binaries were built from. Eleven
-functions whose signatures the generator cannot express are wrapped by hand, and
-one is not exposed at all.
+pinned C headers. The few functions whose signatures the generator cannot
+express are wrapped by hand.
 
 ## Platforms
 
@@ -21,6 +20,26 @@ one is not exposed at all.
 
 Every library is built from the pinned submodule with all operators and all
 opsets included. Nothing is removed to save size.
+
+## Which ONNX Runtime it works with
+
+| `onnxruntime_core` | ✅ Full support | ⚠️ Runs, without newer functions |
+| --- | --- | --- |
+| 0.1.2 | 1.29 – 1.32 | |
+| 0.1.0 – 0.1.1 | 1.29 | 1.30 – 1.32 |
+
+- **✅ Full support:** you can call every function these versions have.
+- **⚠️ Runs, without newer functions:** everything works except the functions
+  added after the versions with full support.
+
+You choose the ONNX Runtime version with `onnxruntime_binaries`, or with
+`onnxruntime_web` on the web. Versions older than the ones listed do not work.
+Newer ones are expected to run without their new functions, but we have not
+tested them.
+
+Keep `onnxruntime_core` up to date whichever runtime you are on. A function that
+only newer runtimes have says so in its documentation, and calling it on an
+older one throws `OrtFunctionUnavailable`.
 
 ## Contents
 

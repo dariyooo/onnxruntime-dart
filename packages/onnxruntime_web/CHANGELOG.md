@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.0
+
+- ONNX Runtime 1.32.0.
+
 ## 1.29.0+1
 
 - Repackaged. The Dart API package was renamed from

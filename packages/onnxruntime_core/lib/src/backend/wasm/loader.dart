@@ -60,10 +60,36 @@ bool get ortWasmIsLoaded => _module != null;
 
 /// The ONNX Runtime version the loaded build carries.
 ///
-/// The WebAssembly build exports no version string, so this comes from the
-/// pinned submodule instead. The asset packages are built from that same
-/// submodule in the same run, so the two cannot disagree.
-const wasmRuntimeVersion = ortVersion;
+/// The WebAssembly build exports no call for it, but the string that
+/// `GetVersionString` returns on native is compiled in. The asset packages are
+/// versioned apart from this one, so the version these bindings were generated
+/// from says nothing about which runtime a page serves.
+String get wasmRuntimeVersion => _version;
+
+String _version = ortVersion;
+
+/// The version compiled into [module], or null if it cannot be told.
+///
+/// Read right after instantiating, while memory holds the static data and
+/// nothing a model or the page put there. Null when there is not exactly one
+/// candidate, because a guess here would be reported as a fact.
+String? _compiledVersion(OrtModule module) {
+  // The static data starts at the bottom and is under 4 MB in every build.
+  // Copied, because a decoder refuses to read a shared buffer.
+  final data = (module.heapU8 as JSObject).callMethod<JSObject>(
+    'slice'.toJS,
+    0.toJS,
+    (8 << 20).toJS,
+  );
+  final decoder = (globalContext['TextDecoder']! as JSFunction)
+      .callAsConstructor<JSObject>('latin1'.toJS);
+  final text = decoder.callMethod<JSString>('decode'.toJS, data).toDart;
+  final found = {
+    for (final match in RegExp('\x00(\\d+\\.\\d+\\.\\d+)\x00').allMatches(text))
+      match.group(1)!,
+  };
+  return found.length == 1 ? found.single : null;
+}
 
 /// Fetches and instantiates the runtime.
 ///
@@ -130,7 +156,9 @@ Future<void> loadOrtWasm({
   final resolved =
       await (factory.callAsFunction(null, options)! as JSPromise<JSObject>)
           .toDart;
-  _module = OrtModule(resolved);
+  final module = OrtModule(resolved);
+  _version = _compiledVersion(module) ?? ortVersion;
+  _module = module;
 }
 
 /// Forgets the loaded module. For tests that need a fresh one.

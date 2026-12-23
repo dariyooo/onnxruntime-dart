@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.0
+
+- ONNX Runtime 1.32.0.
+
 ## 1.29.0+2
 
 - The Linux libraries now need glibc 2.34 instead of 2.38, so they load on
