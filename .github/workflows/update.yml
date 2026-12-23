@@ -58,7 +58,9 @@ jobs:
             exit 0
           fi
           releases=https://github.com/microsoft/onnxruntime/releases
-          body="We are on $CURRENT. Release notes: $releases/tag/v$VERSION"
+          # The mention is what notifies the owner.
+          body="@$GITHUB_REPOSITORY_OWNER ONNX Runtime $VERSION is out."
+          body="$body We are on $CURRENT. Release notes: $releases/tag/v$VERSION"
           body="$body"$'\n\n'"This moves the submodule, the generated bindings,"
           body="$body the core package, the runtime and web binaries, and the"
           body="$body WebGPU provider, which is built from the same source."
@@ -143,7 +145,8 @@ jobs:
           gh workflow run ci.yml --ref "$BRANCH"
 
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/ci.yml"
-          body="Upstream released $VERSION. The full pipeline is running on this"
+          # The mention is what notifies the owner.
+          body="@$GITHUB_REPOSITORY_OWNER Upstream released $VERSION. The full pipeline is running on this"
           body="$body branch: $run?query=branch%3A$BRANCH"
           body="$body"$'\n\n'"Once it is merged, push the tag"
           body="$body \`$COMPONENT-v$VERSION\` to publish the binaries, then"
