@@ -53,7 +53,9 @@ void main() {
       final newest = ortVersion.split('.').take(2).join('.');
       expect(
         File(fromPackage('README.md')).readAsLinesSync(),
-        contains('| $mine | 1.$minimumApiVersion – $newest | |'),
+        // The last column fills up as newer runtimes come out, so it is not
+        // checked.
+        contains(startsWith('| $mine | 1.$minimumApiVersion – $newest |')),
         reason: 'the table does not say what $mine supports',
       );
     });
