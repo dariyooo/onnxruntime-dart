@@ -431,6 +431,36 @@ run_one() {
   cat "$work/stream.txt"
   echo "::endgroup::"
 
+  # The app's own verdict, not the driver's. The driver only counts tests made
+  # with testWidgets, and none of ours are, so it answers "All tests passed"
+  # whatever happened. The app prints the real result, which goes to os_log.
+  # Asked of the archive too, because the live stream drops lines, and retried
+  # because the archive lags. No verdict at all is a failure.
+  local verdict=''
+  for _ in 1 2 3 4 5 6; do
+    verdict=$({
+      cat "$work/stream.txt"
+      xcrun simctl spawn "$simulator" log show --start "$launch_started" \
+        --style compact --predicate 'processImagePath ENDSWITH "Runner"
+          AND (eventMessage CONTAINS "All tests passed!"
+            OR eventMessage CONTAINS "Some tests failed.")' 2>/dev/null
+    } | grep -oE 'flutter: [0-9:]+ .*(All tests passed!|Some tests failed\.)' \
+      | tail -1) || true
+    [ -n "$verdict" ] && break
+    sleep 5
+  done
+  case "$verdict" in
+    *"All tests passed!") echo "the app says: ${verdict#flutter: }" ;;
+    '')
+      echo "::error::$target logged no result, so nothing says that it passed"
+      status=1
+      ;;
+    *)
+      echo "::error::$target failed: ${verdict#flutter: }"
+      status=1
+      ;;
+  esac
+
   # A skipped group is not a passing group. The driver cannot tell us which
   # tests ran, so the harness prints a marker from inside the GenAI group and
   # this insists on seeing it whenever CI staged a GenAI library. Without
