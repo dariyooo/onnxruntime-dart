@@ -12,7 +12,7 @@
 // ignore_for_file: unused_import, unused_element, deprecated_member_use_from_same_package
 import 'dart:ffi' as ffi;
 
-/// Generated ONNX Runtime C API bindings (ORT_API_VERSION 29).
+/// Generated ONNX Runtime C API bindings (ORT_API_VERSION 32).
 class OrtBindings {
   /// Holds the symbol lookup function.
   final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
