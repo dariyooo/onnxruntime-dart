@@ -23,6 +23,7 @@ Two sources, and the difference is only in how the artifact is obtained:
 from __future__ import annotations
 
 import dataclasses
+import os
 import pathlib
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -49,7 +50,8 @@ class Provider:
     targets: tuple[str, ...]
     # Extra flags for a `build` provider, on top of the runtime's own.
     args: tuple[str, ...] = ()
-    # For a `fetch` provider: the upstream release, and its assets as
+    # For a `fetch` provider: the upstream release, and its assets, with
+    # {version} where the version goes. Read through `tag` and `assets`. As
     # (build, target, asset). The build distinguishes otherwise-identical
     # providers that differ in what they need from the machine, such as the
     # CUDA toolkit version.
@@ -94,12 +96,28 @@ class Provider:
     @property
     def version(self) -> str:
         """The plugin's own version, from the pinned tree where it is built
-        from that tree, and pinned here where it is not."""
+        from that tree, and pinned here where it is not. The environment wins,
+        which is how a run mirrors a version other than the pinned one."""
+        if chosen := os.environ.get(f"{self.name.upper()}_VERSION"):
+            return chosen
         if self.pinned_version:
             return self.pinned_version
         return (SUBMODULE / f"plugin-ep-{self.name}" / "VERSION_NUMBER").read_text(
             encoding="utf-8"
         ).strip()
+
+    @property
+    def tag(self) -> str:
+        """The upstream release to mirror."""
+        return self.upstream_tag.format(version=self.version)
+
+    @property
+    def assets(self) -> tuple[tuple[str, str, str], ...]:
+        """(build, target, upstream file) for the version being mirrored."""
+        return tuple(
+            (build, target, name.format(version=self.version))
+            for build, target, name in self.upstream_assets
+        )
 
     @property
     def minimum_runtime(self) -> str:
@@ -141,7 +159,7 @@ PROVIDERS: tuple[Provider, ...] = (
         name="cuda",
         source=FETCH,
         targets=("linux-x64", "linux-arm64", "windows-x64", "windows-arm64"),
-        upstream_tag=f"plugin-ep-cuda/v{CUDA_VERSION}",
+        upstream_tag="plugin-ep-cuda/v{version}",
         pinned_version=CUDA_VERSION,
         pinned_minimum_runtime=CUDA_MINIMUM_RUNTIME,
         # Both toolkits, because the choice is real. CUDA 13 is less than half
@@ -151,12 +169,12 @@ PROVIDERS: tuple[Provider, ...] = (
         #
         # Only 13 exists for arm64 upstream, so that is not a choice there.
         upstream_assets=(
-            ("cuda12", "linux-x64", f"cuda_ep_cuda12_{CUDA_VERSION}_linux-x64.tar.gz"),
-            ("cuda12", "windows-x64", f"cuda_ep_cuda12_{CUDA_VERSION}_win-x64.zip"),
-            ("cuda13", "linux-x64", f"cuda_ep_cuda13_{CUDA_VERSION}_linux-x64.tar.gz"),
-            ("cuda13", "linux-arm64", f"cuda_ep_cuda13_{CUDA_VERSION}_linux-aarch64.tar.gz"),
-            ("cuda13", "windows-x64", f"cuda_ep_cuda13_{CUDA_VERSION}_win-x64.zip"),
-            ("cuda13", "windows-arm64", f"cuda_ep_cuda13_{CUDA_VERSION}_win-arm64.zip"),
+            ("cuda12", "linux-x64", "cuda_ep_cuda12_{version}_linux-x64.tar.gz"),
+            ("cuda12", "windows-x64", "cuda_ep_cuda12_{version}_win-x64.zip"),
+            ("cuda13", "linux-x64", "cuda_ep_cuda13_{version}_linux-x64.tar.gz"),
+            ("cuda13", "linux-arm64", "cuda_ep_cuda13_{version}_linux-aarch64.tar.gz"),
+            ("cuda13", "windows-x64", "cuda_ep_cuda13_{version}_win-x64.zip"),
+            ("cuda13", "windows-arm64", "cuda_ep_cuda13_{version}_win-arm64.zip"),
         ),
     ),
     Provider(

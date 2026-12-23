@@ -10,6 +10,12 @@ tags:
   exclusive:
     timeout: 2x
 
+  # Starts three more copies of the runtime at once. Chrome keeps the whole
+  # suite in one renderer, and after everything before it that renderer reaches
+  # 5 GB and aborts, which shows as a test that never completes. So it gets a
+  # browser of its own: run with --tags worker.
+  worker:
+
 # Chrome hides the SharedArrayBuffer constructor on a page that is not
 # cross-origin isolated, and the test server sends no COOP or COEP headers.
 # Every runtime we ship is the threaded build, so its heap is backed by one,

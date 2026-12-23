@@ -112,6 +112,13 @@ def build(config: ort_matrix.Config) -> None:
     if config.platform == "windows":
         command += ["--cmake_generator", _windows_generator()]
 
+    if config.platform in ("android", "ios", "macos"):
+        # 1.31.1 leaves an unused constant behind on arm64, which clang reports
+        # and upstream turns into an error. Here rather than in the matrix,
+        # because it does not change what is built and so must not change the
+        # artifact cache key.
+        command += ["--compile_no_warning_as_error"]
+
     if config.platform == "android":
         ndk = os.environ.get("ANDROID_NDK_HOME") or os.environ.get("ANDROID_NDK_ROOT")
         sdk = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME")

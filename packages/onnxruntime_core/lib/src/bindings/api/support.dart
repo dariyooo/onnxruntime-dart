@@ -13,6 +13,7 @@ import '../../ffi/runtime.dart';
 import '../../ffi/status.dart';
 import '../ort_bindings.g.dart';
 
+export '../../ffi/runtime.dart' show requireApi;
 export '../../ffi/ort_path.dart'
     show allocateOrtPath, nativeOrtPaths, readOrtPath;
 

@@ -251,6 +251,25 @@ extension OrtApiEpApi on OrtApi {
         return out0.value.cast<Utf8>().toDartString();
       });
 
+  /// `EpDevice_GetMemoryCapacity`
+  ///
+  /// Needs ONNX Runtime 1.32.
+  (int totalMemoryBytes, int availableMemoryBytes) epDevice_GetMemoryCapacity(
+      Pointer<OrtEpDevice> epDevice, int memoryType) {
+    requireApi(32, 'EpDevice_GetMemoryCapacity');
+    return withArena((arena) {
+      final out0 = arena<Uint64>();
+      final out1 = arena<Uint64>();
+      checkOrtStatus(this.EpDevice_GetMemoryCapacity.asFunction<
+          Pointer<OrtStatus> Function(
+              Pointer<OrtEpDevice>,
+              int,
+              Pointer<Uint64>,
+              Pointer<Uint64>)>()(epDevice, memoryType, out0, out1));
+      return (out0.value, out1.value);
+    });
+  }
+
   /// `EpDevice_MemoryInfo`
   Pointer<OrtMemoryInfo> epDevice_MemoryInfo(
           Pointer<OrtEpDevice> epDevice, int memoryType) =>

@@ -1,5 +1,5 @@
 @TestOn('browser')
-@Tags(['exclusive'])
+@Tags(['exclusive', 'worker'])
 
 /// Running a model in a spawned worker.
 ///

@@ -9,7 +9,6 @@
 library;
 
 import 'dart:ffi';
-import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:onnxruntime_core/src/bindings/ort_bindings.g.dart';
@@ -34,25 +33,22 @@ void main() {
 
     test('GetVersionString dispatches correctly', () {
       // Calling through a function pointer at a generated struct offset. A wrong
-      // offset returns garbage or crashes, so matching the submodule's version
+      // offset returns garbage or crashes, so matching the expected version
       // proves the layout up to this field.
       final version =
           apiBase.ref.GetVersionString.asFunction<Pointer<Char> Function()>()();
-      final expected = File(fromRoot('third_party/onnxruntime/VERSION_NUMBER'))
-          .readAsStringSync()
-          .trim();
-
-      expect(version.cast<Utf8>().toDartString(), expected);
+      expect(version.cast<Utf8>().toDartString(), expectedRuntimeVersion);
     });
 
-    test('the binary accepts our generated ORT_API_VERSION', () {
+    test('the binary accepts the API version the package asks for', () {
       final api = apiBase.ref.GetApi
-          .asFunction<Pointer<OrtApi> Function(int)>()(ORT_API_VERSION);
+          .asFunction<Pointer<OrtApi> Function(int)>()(negotiatedApiVersion);
 
       expect(
         api,
         isNot(nullptr),
-        reason: 'the runtime rejected API version $ORT_API_VERSION, so the '
+        reason:
+            'the runtime rejected API version $negotiatedApiVersion, so the '
             'bindings and the binary disagree on the ABI',
       );
     });
@@ -67,15 +63,15 @@ void main() {
     });
 
     test('OrtApi is a solid block of function pointers', () {
-      // 425 pointers and nothing else. A stray non-pointer field would shift
+      // 429 pointers and nothing else. A stray non-pointer field would shift
       // every subsequent offset.
       expect(sizeOf<OrtApi>() % sizeOf<Pointer<Void>>(), 0);
-      expect(sizeOf<OrtApi>() ~/ sizeOf<Pointer<Void>>(), 425);
+      expect(sizeOf<OrtApi>() ~/ sizeOf<Pointer<Void>>(), 429);
     });
 
     test('function pointers we depend on are populated', () {
       final api = apiBase.ref.GetApi
-          .asFunction<Pointer<OrtApi> Function(int)>()(ORT_API_VERSION)
+          .asFunction<Pointer<OrtApi> Function(int)>()(negotiatedApiVersion)
           .ref;
 
       // Spread across the struct, so a truncated or shifted layout shows up.
@@ -92,7 +88,7 @@ void main() {
     test('an error round-trips through OrtStatus', () {
       // Exercises the create/read/release triple that every fallible call uses.
       final api = apiBase.ref.GetApi
-          .asFunction<Pointer<OrtApi> Function(int)>()(ORT_API_VERSION)
+          .asFunction<Pointer<OrtApi> Function(int)>()(negotiatedApiVersion)
           .ref;
 
       final message = 'deliberate'.toNativeUtf8();

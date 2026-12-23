@@ -44,9 +44,12 @@ export 'src/ffi/ort_path.dart' show allocateOrtPath, ortPathIsWide, readOrtPath;
 export 'src/ffi/runtime.dart'
     show
         OrtAbiMismatch,
+        OrtFunctionUnavailable,
         OrtRuntimeMissing,
         OrtTrainingUnavailable,
+        loadedApiVersion,
         ortApi,
+        requireApi,
         runtimeVersion,
         trainingApi,
         trainingIsAvailable;

@@ -54,6 +54,27 @@ abstract interface class OrtCalls implements OrtRawCalls {
     Map<String, String> configuration,
   );
 
+  /// The devices the execution providers offer, one or more per provider.
+  ///
+  /// They belong to the environment and are not released. On the web this needs
+  /// ONNX Runtime 1.31.
+  List<OrtPtr> executionDevices();
+
+  /// The name of the execution provider that offers [device].
+  ///
+  /// On the web this needs ONNX Runtime 1.31.
+  String executionDeviceProvider(OrtPtr device);
+
+  /// Appends the provider that offers [devices], choosing it by them.
+  ///
+  /// They all have to belong to one provider. On the web this needs ONNX
+  /// Runtime 1.31.
+  void appendExecutionDevices(
+    OrtPtr options,
+    List<OrtPtr> devices,
+    Map<String, String> configuration,
+  );
+
   void addSessionConfigEntry(OrtPtr options, String key, String value);
 
   /// Loads a library of custom operators into these options.
@@ -135,6 +156,19 @@ abstract interface class OrtCalls implements OrtRawCalls {
   void addRunConfigEntry(OrtPtr runOptions, String key, String value);
 
   void releaseRunOptions(OrtPtr runOptions);
+
+  /// A LoRA adapter from the contents of an `.onnx_adapter` file, which are
+  /// copied.
+  ///
+  /// On the web this needs ONNX Runtime 1.31.
+  OrtPtr createLoraAdapter(Uint8List adapter);
+
+  void releaseLoraAdapter(OrtPtr adapter);
+
+  /// Applies [adapter] to runs made with [runOptions].
+  ///
+  /// It has to stay alive for as long as they are used.
+  void addActiveLoraAdapter(OrtPtr runOptions, OrtPtr adapter);
 
   /// Runs [session], returning one tensor per name in [outputNames].
   ///

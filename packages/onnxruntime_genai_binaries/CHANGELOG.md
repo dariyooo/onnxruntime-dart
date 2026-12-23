@@ -4,6 +4,8 @@
 
 - The iOS simulator library holds only arm64, because Flutter rejects one that
   holds two architectures.
+- Needs ONNX Runtime 1.28 or newer, which is what upstream requires. It used to
+  accept 1.24.4.
 
 ## 0.15.2+1
 

@@ -24,6 +24,7 @@ import ep_matrix
 import extensions_matrix
 import glibc_floor
 import update_upstream
+import versions
 import ort_matrix as m
 import retry
 
@@ -1730,6 +1731,60 @@ class PublishingMetadata(unittest.TestCase):
             self.assertTrue(
                 (package / "LICENSE").is_file(), f"{package.name} has no LICENSE"
             )
+
+
+class Versions(unittest.TestCase):
+    """That a run can be pointed at an upstream version other than the pin."""
+
+    def test_a_release_tag_names_what_it_releases(self):
+        self.assertEqual(
+            versions.from_tag("runtime-v1.30.1"), {"runtime": "1.30.1"}
+        )
+        self.assertEqual(versions.from_tag("ep-cuda-v0.2.0"), {"cuda": "0.2.0"})
+        self.assertEqual(versions.from_tag("main"), {})
+
+    def test_every_tag_ci_starts_on_is_understood(self):
+        import yaml
+
+        ci = yaml.safe_load(
+            (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        )
+        for pattern in ci[True]["push"]["tags"]:
+            tag = pattern.replace("*", "9.9.9")
+            # Extensions has only ever had one version to ship.
+            if not tag.startswith("extensions-"):
+                self.assertTrue(versions.from_tag(tag), tag)
+
+    def test_webgpu_is_built_from_its_own_tag_when_it_is_named(self):
+        self.assertEqual(
+            versions.source_refs({"runtime": "1.30.1"}),
+            {"runtime_ref": "v1.30.1", "webgpu_ref": "v1.30.1"},
+        )
+        self.assertEqual(
+            versions.source_refs({"runtime": "1.30.1", "webgpu": "0.4.0"}),
+            {"runtime_ref": "v1.30.1", "webgpu_ref": "plugin-ep-webgpu/v0.4.0"},
+        )
+
+    def test_a_mistyped_version_is_refused(self):
+        for text in ("runtime=1.30", "cudda=0.2.0", "1.30.1"):
+            with self.subTest(text), self.assertRaises(SystemExit):
+                versions.parse(text)
+
+    def test_the_mirrors_follow_the_environment(self):
+        import genai_matrix
+
+        chosen = {"CUDA_VERSION": "9.8.7", "GENAI_VERSION": "9.8.7"}
+        original = dict(os.environ)
+        os.environ.update(chosen)
+        try:
+            cuda = ep_matrix.by_name("cuda")
+            self.assertEqual(cuda.tag, "plugin-ep-cuda/v9.8.7")
+            self.assertEqual(cuda.release_tag, "ep-cuda-v9.8.7")
+            self.assertTrue(all("9.8.7" in name for _, _, name in cuda.assets))
+            self.assertEqual(genai_matrix.release_tag(), "genai-v9.8.7")
+        finally:
+            os.environ.clear()
+            os.environ.update(original)
 
 
 class UpstreamUpdates(unittest.TestCase):

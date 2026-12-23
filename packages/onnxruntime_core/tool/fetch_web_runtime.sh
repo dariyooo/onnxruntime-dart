@@ -67,6 +67,8 @@ library;
 
 const webRuntimeLoader = './web_runtime/$loader';
 const webRuntimeWasm = './web_runtime/$wasm';
+
+const webRuntimeVersion = '';
 EOF
 
 # The worker test spawns a script rather than a closure, so its body is its
@@ -77,4 +79,5 @@ EOF
 
 echo "wrote test/src/web_runtime_config.dart -> $loader"
 echo "compiled test/src/worker_entry.dart.js"
-echo "now: dart test -p chrome"
+echo "now: dart test -p chrome --exclude-tags worker"
+echo "and: dart test -p chrome --tags worker"

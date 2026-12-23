@@ -319,6 +319,33 @@ Wrapper? emit(
   );
 }
 
+/// [wrapper], checking first that the runtime is new enough to have the call.
+Wrapper guarded(Wrapper wrapper, String function, int since) {
+  final code = wrapper.code;
+  final check = "    requireApi($since, '$function');\n";
+  final signature = code.indexOf(') =>') + 1;
+  final String body;
+  if (signature > 0) {
+    final expression =
+        code.substring(signature + ' =>'.length).trim().replaceAll(
+              RegExp(r';$'),
+              '',
+            );
+    body = '${code.substring(0, signature)} {\n$check'
+        '    return $expression;\n  }\n';
+  } else {
+    body = code.replaceFirst(') {\n', ') {\n$check');
+  }
+  final lines = body.split('\n');
+  final last = lines.lastIndexWhere((l) => l.startsWith('  ///'));
+  lines.insertAll(last + 1, ['  ///', '  /// Needs ONNX Runtime 1.$since.']);
+  return Wrapper(
+    code: lines.join('\n'),
+    returns: wrapper.returns,
+    parameters: wrapper.parameters,
+  );
+}
+
 /// How a value an `ORT_API_T` call returns directly appears in Dart.
 ///
 /// Strings are nullable: these calls cannot fail, so null is how they say there

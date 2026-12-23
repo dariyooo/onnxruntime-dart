@@ -14,6 +14,7 @@ library;
 
 import 'dart:io';
 
+import 'package:onnxruntime_core/src/supported.dart';
 import 'package:test/test.dart';
 
 import 'src/paths.dart';
@@ -42,6 +43,20 @@ void main() {
         ortVersion,
         reason: 'pubspec.yaml claims ORT $declared but the submodule at '
             'third_party/onnxruntime is $ortVersion. Bump one or the other.',
+      );
+    });
+
+    test('the readme says which runtimes this version works with', () {
+      // Generated from the newest runtime, so this version can call everything
+      // any of them has.
+      final mine = packageVersion.split('+').first;
+      final newest = ortVersion.split('.').take(2).join('.');
+      expect(
+        File(fromPackage('README.md')).readAsLinesSync(),
+        // The last column fills up as newer runtimes come out, so it is not
+        // checked.
+        contains(startsWith('| $mine | 1.$minimumApiVersion – $newest |')),
+        reason: 'the table does not say what $mine supports',
       );
     });
 

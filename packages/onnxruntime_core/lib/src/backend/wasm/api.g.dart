@@ -35,6 +35,21 @@ extension OrtWasmApi on OrtModule {
       JSNumber providerOptionsValues,
       JSNumber numKeys);
 
+  @JS('_OrtGetEpDevices')
+  external JSNumber ortGetEpDevices(JSNumber epDevices, JSNumber numEpDevices);
+
+  @JS('_OrtEpDevice_EpName')
+  external JSNumber ortEpDevice_EpName(JSNumber epDevice);
+
+  @JS('_OrtAppendExecutionProviderV2')
+  external JSNumber ortAppendExecutionProviderV2(
+      JSNumber sessionOptions,
+      JSNumber epDevices,
+      JSNumber numEpDevices,
+      JSNumber providerOptionsKeys,
+      JSNumber providerOptionsValues,
+      JSNumber numKeys);
+
   @JS('_OrtAddFreeDimensionOverride')
   external JSNumber ortAddFreeDimensionOverride(
       JSNumber sessionOptions, JSNumber dimParamName, JSNumber dimValue);
@@ -80,6 +95,12 @@ extension OrtWasmApi on OrtModule {
   @JS('_OrtReleaseTensor')
   external JSNumber ortReleaseTensor(JSNumber tensor);
 
+  @JS('_OrtCreateLoraAdapter')
+  external JSNumber ortCreateLoraAdapter(JSNumber data, JSNumber dataLength);
+
+  @JS('_OrtReleaseLoraAdapter')
+  external JSNumber ortReleaseLoraAdapter(JSNumber adapter);
+
   @JS('_OrtCreateRunOptions')
   external JSNumber ortCreateRunOptions(JSNumber logSeverityLevel,
       JSNumber logVerbosityLevel, JSBoolean terminate, JSNumber tag);
@@ -87,6 +108,10 @@ extension OrtWasmApi on OrtModule {
   @JS('_OrtAddRunConfigEntry')
   external JSNumber ortAddRunConfigEntry(
       JSNumber runOptions, JSNumber configKey, JSNumber configValue);
+
+  @JS('_OrtRunOptionsAddActiveLoraAdapter')
+  external JSNumber ortRunOptionsAddActiveLoraAdapter(
+      JSNumber runOptions, JSNumber adapter);
 
   @JS('_OrtReleaseRunOptions')
   external JSNumber ortReleaseRunOptions(JSNumber runOptions);
@@ -125,6 +150,9 @@ extension OrtWasmApi on OrtModule {
 
   @JS('_OrtEndProfiling')
   external JSNumber ortEndProfiling(JSNumber session);
+
+  @JS('_OrtCreateWebGpuInstance')
+  external JSNumber ortCreateWebGpuInstance();
 
   @JS('_OrtGetWebGpuDevice')
   external JSNumber ortGetWebGpuDevice(JSNumber deviceId);

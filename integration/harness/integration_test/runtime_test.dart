@@ -34,9 +34,8 @@ void main() {
       expect(runtimeVersion(), matches(RegExp(r'^\d+\.\d+\.\d+')));
     });
 
-    test('the API version matches the bindings', () {
-      expect(ortApi(), isNot(equals(0)));
-      expect(ORT_API_VERSION, 29);
+    test('the runtime hands over its API', () {
+      expect(ortApi(), isNot(nullptr));
     });
 
     test('reports whether training was compiled in', () {

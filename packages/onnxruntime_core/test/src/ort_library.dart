@@ -4,6 +4,8 @@ library;
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:onnxruntime_core/src/bindings/ort_bindings.g.dart'
+    show ORT_API_VERSION;
 import 'package:onnxruntime_core/src/ffi/runtime.dart';
 
 import 'paths.dart';
@@ -91,3 +93,12 @@ final String? nativeAssetFailure = () {
 String? get skipWithoutNativeAsset => hasNativeAsset
     ? null
     : 'the build hook supplied no native library: $nativeAssetFailure';
+
+/// The API version to ask the runtime under test for.
+///
+/// The newest both sides know, as `ortApi` does. These tests also run against
+/// runtimes older than the one the bindings came from.
+final int negotiatedApiVersion = () {
+  final runtime = int.parse(expectedRuntimeVersion.split('.')[1]);
+  return runtime < ORT_API_VERSION ? runtime : ORT_API_VERSION;
+}();

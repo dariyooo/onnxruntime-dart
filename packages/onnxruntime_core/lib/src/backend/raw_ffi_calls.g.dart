@@ -40,6 +40,15 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
         'OrtInteropApi',
       ).ref;
 
+  OrtModelPackageApi get _modelPackageApi {
+    requireApi(31, 'GetModelPackageApi');
+    return _table(
+      ortApiForStatus.GetModelPackageApi.asFunction<
+          Pointer<OrtModelPackageApi> Function()>()(),
+      'OrtModelPackageApi',
+    ).ref;
+  }
+
   /// Refuses a null table rather than dereferencing it.
   Pointer<T> _table<T extends NativeType>(Pointer<T> table, String name) =>
       table == nullptr
@@ -433,14 +442,6 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
       OrtKeyValuePairsPtr(ortApiForStatus.createKeyValuePairs().address);
 
   @override
-  OrtLoraAdapterPtr createLoraAdapter(
-          String adapterFilePath, OrtAllocatorPtr allocator) =>
-      OrtLoraAdapterPtr(ortApiForStatus
-          .createLoraAdapter(adapterFilePath,
-              Pointer<OrtAllocator>.fromAddress(allocator.address))
-          .address);
-
-  @override
   OrtLoraAdapterPtr createLoraAdapterFromArray(
           OrtPtr bytes, int numBytes, OrtAllocatorPtr allocator) =>
       OrtLoraAdapterPtr(ortApiForStatus
@@ -514,6 +515,20 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
               Pointer<Void>.fromAddress(modelData.address),
               modelDataLength,
               Pointer<OrtSessionOptions>.fromAddress(options.address))
+          .address);
+
+  @override
+  OrtModelPackageContextPtr createModelPackageContext(String packageRoot) =>
+      OrtModelPackageContextPtr(
+          _modelPackageApi.createModelPackageContext(packageRoot).address);
+
+  @override
+  OrtModelPackageOptionsPtr createModelPackageOptionsFromSessionOptions(
+          OrtEnvPtr env, OrtSessionOptionsPtr sessionOptions) =>
+      OrtModelPackageOptionsPtr(_modelPackageApi
+          .createModelPackageOptionsFromSessionOptions(
+              Pointer<OrtEnv>.fromAddress(env.address),
+              Pointer<OrtSessionOptions>.fromAddress(sessionOptions.address))
           .address);
 
   @override
@@ -1008,6 +1023,12 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
   @override
   String? epDevice_EpVendor(OrtEpDevicePtr epDevice) => ortApiForStatus
       .epDevice_EpVendor(Pointer<OrtEpDevice>.fromAddress(epDevice.address));
+
+  @override
+  (int totalMemoryBytes, int availableMemoryBytes) epDevice_GetMemoryCapacity(
+          OrtEpDevicePtr epDevice, int memoryType) =>
+      ortApiForStatus.epDevice_GetMemoryCapacity(
+          Pointer<OrtEpDevice>.fromAddress(epDevice.address), memoryType);
 
   @override
   OrtMemoryInfoPtr epDevice_MemoryInfo(
@@ -1772,6 +1793,15 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           Pointer<OrtKernelContext>.fromAddress(context.address));
 
   @override
+  OrtValuePtr kernelContext_GetPreallocatedOutput(
+          OrtKernelContextPtr context, int outputIndex) =>
+      OrtValuePtr(ortApiForStatus
+          .kernelContext_GetPreallocatedOutput(
+              Pointer<OrtKernelContext>.fromAddress(context.address),
+              outputIndex)
+          .address);
+
+  @override
   OrtPtr kernelContext_GetResource(
           OrtKernelContextPtr context, int resourceVersion, int resourceId) =>
       OrtPtr(ortApiForStatus
@@ -2013,6 +2043,17 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           modelName);
 
   @override
+  void modelCompilationOptions_SetEpContextDataWriteFunc(
+          OrtModelCompilationOptionsPtr modelCompileOptions,
+          OrtPtr writeFunc,
+          OrtPtr state) =>
+      _compileApi.modelCompilationOptions_SetEpContextDataWriteFunc(
+          Pointer<OrtModelCompilationOptions>.fromAddress(
+              modelCompileOptions.address),
+          Pointer<Never>.fromAddress(writeFunc.address).cast(),
+          Pointer<Void>.fromAddress(state.address));
+
+  @override
   void modelCompilationOptions_SetEpContextEmbedMode(
           OrtModelCompilationOptionsPtr modelCompileOptions,
           bool embedEpContextInModel) =>
@@ -2081,6 +2122,35 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
       ];
 
   @override
+  void modelCompilationOptions_SetOutputModelExternalInitializersAlignment(
+          OrtModelCompilationOptionsPtr modelCompileOptions,
+          int alignment,
+          int minimumSize) =>
+      _compileApi
+          .modelCompilationOptions_SetOutputModelExternalInitializersAlignment(
+              Pointer<OrtModelCompilationOptions>.fromAddress(
+                  modelCompileOptions.address),
+              alignment,
+              minimumSize);
+
+  @override
+  List<OrtPtr> modelCompilationOptions_SetOutputModelExternalInitializersBuffer(
+          OrtModelCompilationOptionsPtr modelCompileOptions,
+          String logicalFileName,
+          int externalInitializersSizeThreshold,
+          OrtAllocatorPtr allocator) =>
+      [
+        for (final p in _compileApi
+            .modelCompilationOptions_SetOutputModelExternalInitializersBuffer(
+                Pointer<OrtModelCompilationOptions>.fromAddress(
+                    modelCompileOptions.address),
+                logicalFileName,
+                externalInitializersSizeThreshold,
+                Pointer<OrtAllocator>.fromAddress(allocator.address)))
+          OrtPtr(p.address)
+      ];
+
+  @override
   void modelCompilationOptions_SetOutputModelExternalInitializersFile(
           OrtModelCompilationOptionsPtr modelCompileOptions,
           String externalInitializersFilePath,
@@ -2133,6 +2203,15 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           Pointer<OrtModelCompilationOptions>.fromAddress(
               modelCompileOptions.address),
           useWeightless);
+
+  @override
+  void modelCompilationOptions_SetWeightlessMode(
+          OrtModelCompilationOptionsPtr modelCompileOptions,
+          int weightlessMode) =>
+      _compileApi.modelCompilationOptions_SetWeightlessMode(
+          Pointer<OrtModelCompilationOptions>.fromAddress(
+              modelCompileOptions.address),
+          weightlessMode);
 
   @override
   List<String> modelMetadataGetCustomMetadataMapKeys(
@@ -2188,6 +2267,89 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           Pointer<OrtModelMetadata>.fromAddress(modelMetadata.address),
           Pointer<OrtAllocator>.fromAddress(allocator.address),
           key);
+
+  @override
+  String modelPackageComponent_GetSelectedVariantFolderPath(
+          OrtModelPackageComponentContextPtr ctx) =>
+      _modelPackageApi.modelPackageComponent_GetSelectedVariantFolderPath(
+          Pointer<OrtModelPackageComponentContext>.fromAddress(ctx.address));
+
+  @override
+  String modelPackageComponent_GetSelectedVariantName(
+          OrtModelPackageComponentContextPtr ctx) =>
+      _modelPackageApi.modelPackageComponent_GetSelectedVariantName(
+          Pointer<OrtModelPackageComponentContext>.fromAddress(ctx.address));
+
+  @override
+  OrtSessionPtr modelPackageCreateSession(
+          OrtEnvPtr env,
+          OrtModelPackageComponentContextPtr context,
+          OrtSessionOptionsPtr sessionOptions) =>
+      OrtSessionPtr(_modelPackageApi
+          .createSession(
+              Pointer<OrtEnv>.fromAddress(env.address),
+              Pointer<OrtModelPackageComponentContext>.fromAddress(
+                  context.address),
+              Pointer<OrtSessionOptions>.fromAddress(sessionOptions.address))
+          .address);
+
+  @override
+  OrtModelPackageComponentContextPtr modelPackageSelectComponent(
+          OrtModelPackageContextPtr context,
+          String componentName,
+          OrtModelPackageOptionsPtr options) =>
+      OrtModelPackageComponentContextPtr(_modelPackageApi
+          .selectComponent(
+              Pointer<OrtModelPackageContext>.fromAddress(context.address),
+              componentName,
+              Pointer<OrtModelPackageOptions>.fromAddress(options.address))
+          .address);
+
+  @override
+  int modelPackage_GetComponentCount(OrtModelPackageContextPtr ctx) =>
+      _modelPackageApi.modelPackage_GetComponentCount(
+          Pointer<OrtModelPackageContext>.fromAddress(ctx.address));
+
+  @override
+  List<String> modelPackage_GetComponentNames(OrtModelPackageContextPtr ctx) =>
+      _modelPackageApi.modelPackage_GetComponentNames(
+          Pointer<OrtModelPackageContext>.fromAddress(ctx.address));
+
+  @override
+  int modelPackage_GetSchemaVersion(OrtModelPackageContextPtr ctx) =>
+      _modelPackageApi.modelPackage_GetSchemaVersion(
+          Pointer<OrtModelPackageContext>.fromAddress(ctx.address));
+
+  @override
+  int modelPackage_GetVariantCount(
+          OrtModelPackageContextPtr ctx, String componentName) =>
+      _modelPackageApi.modelPackage_GetVariantCount(
+          Pointer<OrtModelPackageContext>.fromAddress(ctx.address),
+          componentName);
+
+  @override
+  String modelPackage_GetVariantEpName(OrtModelPackageContextPtr ctx,
+          String componentName, String variantName) =>
+      _modelPackageApi.modelPackage_GetVariantEpName(
+          Pointer<OrtModelPackageContext>.fromAddress(ctx.address),
+          componentName,
+          variantName);
+
+  @override
+  List<String> modelPackage_GetVariantNames(
+          OrtModelPackageContextPtr ctx, String componentName) =>
+      _modelPackageApi.modelPackage_GetVariantNames(
+          Pointer<OrtModelPackageContext>.fromAddress(ctx.address),
+          componentName);
+
+  @override
+  String modelPackage_ResolveStringRef(OrtModelPackageContextPtr ctx,
+          String baseDir, String input, int mustExist) =>
+      _modelPackageApi.modelPackage_ResolveStringRef(
+          Pointer<OrtModelPackageContext>.fromAddress(ctx.address),
+          baseDir,
+          input,
+          mustExist);
 
   @override
   OrtOpAttrPtr node_GetAttributeByName(OrtNodePtr node, String attributeName) =>
@@ -2434,10 +2596,6 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
           Pointer<OrtKeyValuePairs>.fromAddress(input.address));
 
   @override
-  void releaseLoraAdapter(OrtLoraAdapterPtr input) => ortApiForStatus
-      .releaseLoraAdapter(Pointer<OrtLoraAdapter>.fromAddress(input.address));
-
-  @override
   void releaseMapTypeInfo(OrtMapTypeInfoPtr input) => ortApiForStatus
       .releaseMapTypeInfo(Pointer<OrtMapTypeInfo>.fromAddress(input.address));
 
@@ -2458,6 +2616,22 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
   void releaseModelMetadata(OrtModelMetadataPtr input) =>
       ortApiForStatus.releaseModelMetadata(
           Pointer<OrtModelMetadata>.fromAddress(input.address));
+
+  @override
+  void releaseModelPackageComponentContext(
+          OrtModelPackageComponentContextPtr input) =>
+      _modelPackageApi.releaseModelPackageComponentContext(
+          Pointer<OrtModelPackageComponentContext>.fromAddress(input.address));
+
+  @override
+  void releaseModelPackageContext(OrtModelPackageContextPtr input) =>
+      _modelPackageApi.releaseModelPackageContext(
+          Pointer<OrtModelPackageContext>.fromAddress(input.address));
+
+  @override
+  void releaseModelPackageOptions(OrtModelPackageOptionsPtr input) =>
+      _modelPackageApi.releaseModelPackageOptions(
+          Pointer<OrtModelPackageOptions>.fromAddress(input.address));
 
   @override
   void releaseNode(OrtNodePtr input) =>
@@ -2889,6 +3063,14 @@ base mixin GeneratedFfiRawCalls implements OrtRawCalls {
       ortApiForStatus.sessionOptionsSetCustomThreadCreationOptions(
           Pointer<OrtSessionOptions>.fromAddress(options.address),
           Pointer<Void>.fromAddress(ortCustomThreadCreationOptions.address));
+
+  @override
+  void sessionOptionsSetEpContextDataReadFunc(
+          OrtSessionOptionsPtr options, OrtPtr readFunc, OrtPtr state) =>
+      ortApiForStatus.sessionOptionsSetEpContextDataReadFunc(
+          Pointer<OrtSessionOptions>.fromAddress(options.address),
+          Pointer<Never>.fromAddress(readFunc.address).cast(),
+          Pointer<Void>.fromAddress(state.address));
 
   @override
   void sessionOptionsSetEpSelectionPolicy(
