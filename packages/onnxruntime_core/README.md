@@ -23,18 +23,19 @@ opsets included. Nothing is removed to save size.
 
 ## Which ONNX Runtime it works with
 
-| `onnxruntime_core` | 1.29 | 1.30 | 1.31 | 1.32 |
-| --- | --- | --- | --- | --- |
-| 0.1.2 | ✅ | ✅ | ✅ | ✅ |
-| 0.1.0, 0.1.1 | ✅ | ⚠️ | ⚠️ | ⚠️ |
+| `onnxruntime_core` | ✅ Full support | ⚠️ Runs, without newer functions |
+| --- | --- | --- |
+| 0.1.2 | 1.29 – 1.32 | |
+| 0.1.0 – 0.1.1 | 1.29 | 1.30 – 1.32 |
 
-✅ You can call every function that runtime has.
-⚠️ It runs, but you cannot call the functions added after 1.29.
+Full support means you can call every function that ONNX Runtime version has.
+With the versions in the last column, everything works except the functions added
+after 1.29.
 
 You choose the ONNX Runtime version with `onnxruntime_binaries`, or with
-`onnxruntime_web` on the web. Older versions than the ones listed do not work. A
-newer one than listed is expected to work like ⚠️, because ONNX Runtime keeps
-old functions working, but we have not tested it.
+`onnxruntime_web` on the web. Versions older than 1.29 do not work. Versions
+newer than the ones listed are expected to run without their new functions, but
+we have not tested them.
 
 Keep `onnxruntime_core` up to date whichever runtime you are on. Functions that
 need a newer runtime than 1.29 say so in their documentation, and calling one on

@@ -47,26 +47,15 @@ void main() {
     });
 
     test('the readme says which runtimes this version works with', () {
-      final lines = File(fromPackage('README.md')).readAsLinesSync();
-      List<String> cells(String line) => [
-            for (final cell in line.split('|').skip(1)) cell.trim(),
-          ]..removeLast();
-
-      final header = cells(
-        lines.singleWhere((l) => l.startsWith('| `onnxruntime_core` | 1.')),
-      );
-      final newest = int.parse(ortVersion.split('.')[1]);
-      expect(header.skip(1), [
-        for (var minor = minimumApiVersion; minor <= newest; minor++)
-          '1.$minor',
-      ]);
-
-      // This version was generated from the newest runtime, so it can call
-      // everything any of them has.
+      // Generated from the newest runtime, so this version can call everything
+      // any of them has.
       final mine = packageVersion.split('+').first;
-      final row = lines.where((l) => l.startsWith('| $mine')).toList();
-      expect(row, hasLength(1), reason: 'the table has no row for $mine');
-      expect(cells(row.single).skip(1), everyElement('✅'));
+      final newest = ortVersion.split('.').take(2).join('.');
+      expect(
+        File(fromPackage('README.md')).readAsLinesSync(),
+        contains('| $mine | 1.$minimumApiVersion – $newest | |'),
+        reason: 'the table does not say what $mine supports',
+      );
     });
 
     // Every package that delivers the runtime, not one package listed twice.
