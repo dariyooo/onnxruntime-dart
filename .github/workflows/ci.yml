@@ -935,13 +935,24 @@ jobs:
         run: |
           mkdir -p ~/.gradle/init.d
           cat > ~/.gradle/init.d/mirror.gradle <<'GRADLE'
+          def central = 'https://maven-central.storage-download.googleapis.com/maven2/'
           def redirect = { repo ->
             if (repo instanceof MavenArtifactRepository &&
                 repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
-              repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+              repo.url = uri(central)
             }
           }
-          beforeSettings { it.pluginManagement.repositories.all(redirect) }
+          beforeSettings { settings ->
+            // Ahead of the plugin portal, which forwards whatever it does not
+            // hold to Maven Central. Naming any repository drops the default
+            // one, so the portal is named as well.
+            settings.pluginManagement.repositories {
+              google()
+              maven { url = uri(central) }
+              gradlePluginPortal()
+            }
+            settings.pluginManagement.repositories.all(redirect)
+          }
           settingsEvaluated {
             it.pluginManagement.repositories.all(redirect)
             it.dependencyResolutionManagement.repositories.all(redirect)
