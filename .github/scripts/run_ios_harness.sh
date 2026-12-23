@@ -11,30 +11,12 @@
 # a line that never arrives is not an error, it is silence until the step is
 # killed. That is what pinned this step at its cap in roughly one job in three.
 #
-# It is not a race, and the difference matters because it means there is no
-# timing to tune. Two measurements over the historical jobs say so.
+# The cause is a race. Flutter launched the app without waiting for its log
+# stream to be ready, and a stream does not replay what it missed. Fixed in
+# flutter/flutter#193142: 14 of 50 launches hung on 3.47.2, none of 50 on master.
 #
-# First, what flutter received on that stream after it started waiting. In all
-# eight hangs it received nothing at all, not one line, for the whole 19 to 32
-# minutes until the step was killed. In every healthy launch the URL arrives
-# about 176 ms later. Throughout a hang the app is alive and foreground-focal
-# in runningboardd's own log, and flutter's log stream subprocess is still
-# running when the job cleans up orphans. So the stream is not slow and it is
-# not dead, it starts and then silently never streams.
-#
-# Second, timing does not predict it. Across 34 launches in 27 jobs, the
-# interval from flutter starting the stream to the app reporting its pid:
-#
-#   found the URL, n=23:  min 0.00s   median 3.49s   max 52.96s
-#   hung,          n=11:  min 1.57s   median 4.68s   max 40.49s
-#
-# Launches that started in 0.00s and 0.01s found the line, and launches that
-# took 30.17s and 40.49s missed it. Nothing else correlates either: every one
-# of those jobs ran the same iPhone 16 Pro on the same iOS 18.5 with the same
-# Xcode, and both runner images in the sample hang.
-#
-# So this is not a component to be tuned, it is a component that intermittently
-# stops working, and the sound response is to stop depending on it.
+# Once a stable Flutter has that fix, the launch and address search below can go.
+# Issue #7 lists what has to stay.
 #
 # What this does instead, and be clear about what it does NOT do. The
 # announcement still travels over unified logging. It was measured: `simctl
