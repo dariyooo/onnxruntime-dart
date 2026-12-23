@@ -569,8 +569,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # The worker test has a browser of its own, below.
           out=$(dart test -p chrome -c ${{ matrix.compiler }} \
-            --reporter expanded 2>&1) && status=0 || status=$?
+            --exclude-tags worker --reporter expanded 2>&1) && status=0 || status=$?
           echo "$out"
           [ "$status" -eq 0 ] || exit "$status"
           # A herestring, not a pipe: `echo | grep -q` returns 141 under
@@ -597,6 +598,21 @@ jobs:
             exit 1
           fi
           echo "  $passed passed, above the floor"
+
+      # Why it is separate is in dart_test.yaml.
+      - name: Test in a worker
+        working-directory: packages/onnxruntime_core
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=$(dart test -p chrome -c ${{ matrix.compiler }} \
+            --tags worker --reporter expanded 2>&1) && status=0 || status=$?
+          echo "$out"
+          [ "$status" -eq 0 ] || exit "$status"
+          if grep -qi 'skip' <<< "$out"; then
+            echo "::error::the worker tests skipped, so nothing ran in one"
+            exit 1
+          fi
 
   # Stage 2a. Our binaries, built from the pinned submodule.
   #

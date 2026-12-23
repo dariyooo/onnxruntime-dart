@@ -30,6 +30,7 @@ dart test --exclude-tags exclusive --reporter failures-only
 echo "test      exclusive"
 dart test --tags exclusive --concurrency 1 --reporter failures-only
 echo "test      chrome"
-dart test -p chrome --reporter failures-only
+dart test -p chrome --exclude-tags worker --reporter failures-only
+dart test -p chrome --tags worker --reporter failures-only
 
 echo "all clear"
