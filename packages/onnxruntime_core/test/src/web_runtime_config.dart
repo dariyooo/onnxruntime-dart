@@ -11,3 +11,6 @@ library;
 
 const webRuntimeLoader = '';
 const webRuntimeWasm = '';
+
+/// The version that runtime should report, or empty when it is not known.
+const webRuntimeVersion = '';

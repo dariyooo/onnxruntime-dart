@@ -67,6 +67,8 @@ library;
 
 const webRuntimeLoader = './web_runtime/$loader';
 const webRuntimeWasm = './web_runtime/$wasm';
+
+const webRuntimeVersion = '';
 EOF
 
 # The worker test spawns a script rather than a closure, so its body is its

@@ -129,7 +129,8 @@ jobs:
       - id: versions
         env:
           ASKED: ${{ inputs.versions }}
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          # A release tested with from_release names its version as well.
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.from_release }}
         run: |
           set -euo pipefail
           python3 .github/scripts/versions.py "$ASKED" --tag "$TAG" \
@@ -202,7 +203,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
-      group: static-${{ github.ref }}-${{ inputs.versions }}
+      group: static-${{ github.ref }}-${{ inputs.versions }}${{ inputs.from_release }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -257,7 +258,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
-      group: analyze-flutter-${{ github.ref }}-${{ inputs.versions }}
+      group: analyze-flutter-${{ github.ref }}-${{ inputs.versions }}${{ inputs.from_release }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -291,7 +292,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     concurrency:
-      group: example-app-${{ github.ref }}-${{ inputs.versions }}
+      group: example-app-${{ github.ref }}-${{ inputs.versions }}${{ inputs.from_release }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -367,7 +368,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
-      group: compiles-for-web-${{ github.ref }}-${{ inputs.versions }}
+      group: compiles-for-web-${{ github.ref }}-${{ inputs.versions }}${{ inputs.from_release }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -423,7 +424,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
-      group: bindings-${{ github.ref }}-${{ inputs.versions }}
+      group: bindings-${{ github.ref }}-${{ inputs.versions }}${{ inputs.from_release }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
@@ -537,6 +538,8 @@ jobs:
 
           loader=$(cd "$target" && ls *.mjs | head -1)
           wasm=$(cd "$target" && ls *.wasm | head -1)
+          version='${{ needs.mode.outputs.runtime }}'
+          version=${version:-$(cat third_party/onnxruntime/VERSION_NUMBER)}
           cat > packages/onnxruntime_core/test/src/web_runtime_config.dart <<EOF
           // Written by the test-web-runtime job.
           library;
@@ -548,6 +551,8 @@ jobs:
           // unnoticed until an application tried it.
           const webRuntimeLoader = 'web_runtime/$loader';
           const webRuntimeWasm = 'web_runtime/$wasm';
+
+          const webRuntimeVersion = '$version';
           EOF
           cat packages/onnxruntime_core/test/src/web_runtime_config.dart
 

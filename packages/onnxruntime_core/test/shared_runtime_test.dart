@@ -28,6 +28,7 @@ import 'package:test/test.dart';
 
 import 'src/embedded_model.dart';
 import 'src/runtime.dart';
+import 'src/web_runtime_config.dart';
 
 /// One way of driving a session, so the expectations can be written once.
 ///
@@ -76,6 +77,15 @@ Future<void> main() async {
   final drivers = driversFor(haveRuntime: skipWithoutRuntime == null);
 
   group('the runtime', () {
+    test('reports the version it was built from', () {
+      // On the web the runtime is served by a package with a version of its
+      // own, so the one these bindings came from is the wrong answer.
+      if (webRuntimeVersion.isEmpty) {
+        return markTestSkipped('the served version is not known');
+      }
+      expect(runtimeVersion(), webRuntimeVersion);
+    }, testOn: 'browser', skip: skipWithoutRuntime);
+
     test('reports a version', () {
       expect(runtimeVersion(), matches(RegExp(r'^\d+\.\d+\.\d+')));
     });

@@ -4,9 +4,8 @@ Run ONNX models from Dart and Flutter. Android, iOS, macOS, Linux, Windows and
 the web, from one codebase.
 
 Bindings to [ONNX Runtime](https://onnxruntime.ai). They are generated from the
-pinned C headers, so they match the version the binaries were built from. Eleven
-functions whose signatures the generator cannot express are wrapped by hand, and
-one is not exposed at all.
+pinned C headers. The few functions whose signatures the generator cannot
+express are wrapped by hand.
 
 ## Platforms
 
@@ -21,6 +20,21 @@ one is not exposed at all.
 
 Every library is built from the pinned submodule with all operators and all
 opsets included. Nothing is removed to save size.
+
+## Which ONNX Runtime it works with
+
+| `onnxruntime_core` | ONNX Runtime |
+| --- | --- |
+| 0.1 | 1.29 – 1.32 |
+
+The first number is a hard limit, because the bindings call functions an older
+runtime does not have. The last is the newest version our tests have run
+against, not a limit. ONNX Runtime keeps old functions working, so newer ones
+are expected to work too.
+
+This means you update ONNX Runtime by updating `onnxruntime_binaries`, or
+`onnxruntime_web` on the web. You need a newer `onnxruntime_core` only to call
+functions that were added since.
 
 ## Contents
 
