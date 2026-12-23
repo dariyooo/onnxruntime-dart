@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- The WebGPU execution provider 0.6.0.
+
 ## 0.3.0+2
 
 - The Linux libraries now need glibc 2.34 instead of 2.38, so they load on

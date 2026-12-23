@@ -11,6 +11,38 @@ import 'dart:io';
 /// The FFI parameter types of one `OrtApi` member, in order.
 typedef Signature = List<String>;
 
+/// The ONNX Runtime minor version that added each API struct member, where its
+/// documentation says.
+Map<String, Map<String, int>> readApiSince(File file) => {
+      for (final struct in _structs(file.readAsStringSync()))
+        struct.name: _since(struct.body),
+    };
+
+Map<String, int> _since(String body) {
+  final result = <String, int>{};
+  var documentation = StringBuffer();
+  var declaration = StringBuffer();
+  for (final line in body.split('\n')) {
+    if (line.trimLeft().startsWith('///')) {
+      documentation.writeln(line);
+      continue;
+    }
+    declaration.write('$line ');
+    if (!line.trimRight().endsWith(';')) continue;
+
+    final name = RegExp(r'(\w+);\s*$').firstMatch('$declaration')?.group(1);
+    final since = RegExp(r'\\since\s+(?:Version\s+)?1\.(\d+)')
+        .allMatches('$documentation')
+        .lastOrNull;
+    if (name != null && since != null) {
+      result[name] = int.parse(since.group(1)!);
+    }
+    documentation = StringBuffer();
+    declaration = StringBuffer();
+  }
+  return result;
+}
+
 /// The FFI return type of every API struct member, laid out like
 /// [readApiSignatures].
 Map<String, Map<String, String>> readApiReturns(File file) => {

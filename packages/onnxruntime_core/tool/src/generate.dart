@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:dart_style/dart_style.dart';
 import 'package:pub_semver/pub_semver.dart';
 
+import 'package:onnxruntime_core/src/supported.dart';
 import 'c_api.dart';
 import 'emit.dart';
 import 'ffigen_api.dart';
@@ -76,6 +77,7 @@ Generated generate({
   }
   final signatures = readApiSignatures(bindings);
   final returns = readApiReturns(bindings);
+  final since = readApiSince(bindings);
 
   // Keyed by (struct, group), because a wrapper is an extension on the struct
   // that declares it and two structs can declare the same name.
@@ -111,17 +113,22 @@ Generated generate({
         continue;
       }
 
-      final wrapper = emit(function, signature,
+      final emitted = emit(function, signature,
           ffiReturn: returns[api.key]![function.name]!);
-      if (wrapper == null) {
+      if (emitted == null) {
         skipped.add(
           '$name: ${function.isReadable ? unmappedReasons(function).join(', ') : 'a parameter c_api.dart cannot parse'}',
         );
         continue;
       }
+      final added = since[api.key]?[function.name] ?? 0;
+      final wrapper = added > minimumApiVersion
+          ? guarded(emitted, function.name, added)
+          : emitted;
       (byFile[(api.key, group)] ??= []).add(wrapper.code);
       raw.add((
-        name: dartName(function.name),
+        name: seamName(api.key, function.name),
+        method: dartName(function.name),
         c: function.name,
         owner: api.key,
         wrapper: wrapper,
@@ -212,6 +219,7 @@ const tables = {
   'GetEpApi',
   'GetInteropApi',
   'GetModelEditorApi',
+  'GetModelPackageApi',
   'GetTrainingApi',
 };
 
@@ -224,7 +232,13 @@ final _cannotBeWrapped = <String, String>{
       'op that registered the opaque type knows. Nothing on this side can '
       'declare it, so there is no signature to generate',
   'GetEpApi': 'it is for writing an execution provider, which is native code',
-  for (final table in ['Compile', 'Interop', 'ModelEditor', 'Training'])
+  for (final table in [
+    'Compile',
+    'Interop',
+    'ModelEditor',
+    'ModelPackage',
+    'Training',
+  ])
     'Get${table}Api':
         'the calls in it are wrapped, and those wrappers reach it',
 };

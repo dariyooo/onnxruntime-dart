@@ -9,6 +9,7 @@ library;
 
 import 'dart:io';
 
+import 'package:onnxruntime_core/src/supported.dart';
 import 'package:test/test.dart';
 
 import '../tool/src/c_api.dart';
@@ -104,6 +105,43 @@ void main() {
           .where((e) => signatures.containsKey(e.key))
           .fold(0, (n, e) => n + e.value.length);
       expect(generated.wrappers + generated.skipped.length, total);
+    });
+
+    test('every function newer than the oldest runtime is known to be', () {
+      // Upstream asserts where each version's table ends, so what lies behind
+      // the end of the oldest one is what an older runtime does not have.
+      final since = readApiSince(bindings);
+      final signatures = readApiSignatures(bindings);
+      for (final (struct, source) in [
+        ('OrtApi', 'onnxruntime_c_api.cc'),
+        ('OrtCompileApi', 'compile_api.cc'),
+        ('OrtInteropApi', 'interop_api.cc'),
+        ('OrtModelEditorApi', 'model_editor_c_api.cc'),
+      ]) {
+        final ends = {
+          for (final match in RegExp(
+            'offsetof\\($struct, (\\w+)\\)[^"]*"Size of version (\\d+) ',
+          ).allMatches(File(fromRoot(
+            'third_party/onnxruntime/onnxruntime/core/session/$source',
+          )).readAsStringSync()))
+            int.parse(match.group(2)!): match.group(1)!,
+        };
+        expect(ends, isNotEmpty, reason: source);
+        final names = signatures[struct]!.keys.toList();
+        final last = ends[ends.keys
+            .where((version) => version <= minimumApiVersion)
+            .reduce((a, b) => a > b ? a : b)]!;
+
+        expect(names, contains(last));
+        expect(
+          names.skip(names.indexOf(last) + 1),
+          unorderedEquals([
+            for (final entry in since[struct]!.entries)
+              if (entry.value > minimumApiVersion) entry.key,
+          ]),
+          reason: struct,
+        );
+      }
     });
 
     test('no call is left without a wrapper or a reason', () {

@@ -153,6 +153,37 @@ extension OrtCompileApiModelApi on OrtCompileApi {
               Pointer<OrtStatus> Function(Pointer<OrtModelCompilationOptions>,
                   bool)>()(modelCompileOptions, useWeightless));
 
+  /// `ModelCompilationOptions_SetEpContextDataWriteFunc`
+  ///
+  /// Needs ONNX Runtime 1.31.
+  void modelCompilationOptions_SetEpContextDataWriteFunc(
+      Pointer<OrtModelCompilationOptions> modelCompileOptions,
+      OrtWriteNamedBufferFunc writeFunc,
+      Pointer<Void> state) {
+    requireApi(31, 'ModelCompilationOptions_SetEpContextDataWriteFunc');
+    return checkOrtStatus(this
+        .ModelCompilationOptions_SetEpContextDataWriteFunc
+        .asFunction<
+            Pointer<OrtStatus> Function(
+                Pointer<OrtModelCompilationOptions>,
+                OrtWriteNamedBufferFunc,
+                Pointer<Void>)>()(modelCompileOptions, writeFunc, state));
+  }
+
+  /// `ModelCompilationOptions_SetWeightlessMode`
+  ///
+  /// Needs ONNX Runtime 1.32.
+  void modelCompilationOptions_SetWeightlessMode(
+      Pointer<OrtModelCompilationOptions> modelCompileOptions,
+      int weightlessMode) {
+    requireApi(32, 'ModelCompilationOptions_SetWeightlessMode');
+    return checkOrtStatus(this
+        .ModelCompilationOptions_SetWeightlessMode
+        .asFunction<
+            Pointer<OrtStatus> Function(Pointer<OrtModelCompilationOptions>,
+                int)>()(modelCompileOptions, weightlessMode));
+  }
+
   /// `ReleaseModelCompilationOptions`
   void releaseModelCompilationOptions(
           Pointer<OrtModelCompilationOptions> input) =>

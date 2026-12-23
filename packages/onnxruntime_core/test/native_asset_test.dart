@@ -33,7 +33,7 @@ void main() {
     });
 
     test('ORT_API_VERSION matches the header the bindings came from', () {
-      expect(ORT_API_VERSION, 29);
+      expect(ORT_API_VERSION, 32);
     });
   }, skip: skipWithoutNativeAsset);
 }

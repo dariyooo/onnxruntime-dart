@@ -14,6 +14,7 @@ library;
 
 import 'dart:io';
 
+import 'package:onnxruntime_core/src/supported.dart';
 import 'package:test/test.dart';
 
 import 'src/paths.dart';
@@ -46,18 +47,17 @@ void main() {
     });
 
     test('the readme says which runtimes this version works with', () {
-      final rows =
-          RegExp(r'^\| (\d+\.\d+) \| 1\.(\d+) – 1\.(\d+) \|$', multiLine: true)
-              .allMatches(File(fromPackage('README.md')).readAsStringSync())
-              .toList();
-      final mine = packageVersion.split('.').take(2).join('.');
-      final row = rows.where((r) => r.group(1) == mine).toList();
-      expect(row, hasLength(1), reason: 'the table has no row for $mine');
-
-      // The bindings ask the runtime for the API version of this minor.
-      final oldest = int.parse(ortVersion.split('.')[1]);
-      expect(int.parse(row.single.group(2)!), oldest);
-      expect(int.parse(row.single.group(3)!), greaterThanOrEqualTo(oldest));
+      // Generated from the newest runtime, so this version can call everything
+      // any of them has.
+      final mine = packageVersion.split('+').first;
+      final newest = ortVersion.split('.').take(2).join('.');
+      expect(
+        File(fromPackage('README.md')).readAsLinesSync(),
+        // The last column fills up as newer runtimes come out, so it is not
+        // checked.
+        contains(startsWith('| $mine | 1.$minimumApiVersion – $newest |')),
+        reason: 'the table does not say what $mine supports',
+      );
     });
 
     // Every package that delivers the runtime, not one package listed twice.

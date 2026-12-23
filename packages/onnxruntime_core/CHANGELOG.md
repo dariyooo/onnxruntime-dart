@@ -1,9 +1,17 @@
 # Changelog
 
+## 0.1.2+onnxruntime-1.32.0
+
+- The functions ONNX Runtime added up to 1.32, among them model packages and
+  the memory capacity of a device. The oldest runtime this works with is still
+  1.29. A function the loaded runtime does not have throws
+  `OrtFunctionUnavailable`, which says which version to install.
+- LoRA adapters and choosing a provider by its devices also work on the web,
+  with ONNX Runtime 1.31 or newer.
+
 ## 0.1.1+onnxruntime-1.29.0
 
-- Works with ONNX Runtime 1.29 to 1.32. The readme says which versions go
-  together.
+- Runs on ONNX Runtime 1.29 to 1.32, without the functions added after 1.29.
 - Thirty more functions of the C API have a wrapper, among them the names of
   devices and execution providers, symbolic dimensions and releasing unused
   memory. A test now fails if a function has neither a wrapper nor a reason.
