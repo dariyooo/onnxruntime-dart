@@ -37,7 +37,7 @@ PYPI = "pypi"
 # upstream's: MIN_ONNXRUNTIME_VERSION for CUDA, the wheel's requirements for QNN.
 CUDA_VERSION = "0.4.0"
 CUDA_MINIMUM_RUNTIME = "1.24.4"
-QNN_VERSION = "2.5.0"
+QNN_VERSION = "2.9.0"
 QNN_MINIMUM_RUNTIME = "1.24.2"
 
 

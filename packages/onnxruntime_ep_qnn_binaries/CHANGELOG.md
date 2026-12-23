@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.0
+
+- The QNN execution provider 2.9.0.
+
 ## 2.5.0+1
 
 - Repackaged. The Dart API package was renamed from
