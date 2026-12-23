@@ -26,6 +26,8 @@ final class OrtAbiMismatch implements Exception {
 
   @override
   String toString() =>
-      'ONNX Runtime $runtimeVersion does not support API version '
-      '$requiredApiVersion, which these bindings were generated against.';
+      'ONNX Runtime $runtimeVersion is too old for this onnxruntime_core, '
+      'which needs 1.$requiredApiVersion or newer. Update the runtime:\n'
+      '\n'
+      '  dart pub add onnxruntime_binaries:^1.$requiredApiVersion.0\n';
 }
