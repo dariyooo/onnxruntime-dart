@@ -1,6 +1,6 @@
 # Regenerate with:  dart run ffigen
 #
-# Headers come from the pinned ORT submodule (third_party/onnxruntime, v1.29.0,
+# Headers come from the pinned ORT submodule (third_party/onnxruntime, v1.32.0,
 # ORT_API_VERSION 29). The submodule is the single source of truth: the generated
 # bindings must always correspond to the commit it points at.
 name: OrtBindings

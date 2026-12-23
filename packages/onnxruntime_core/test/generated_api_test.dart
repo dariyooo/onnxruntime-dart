@@ -426,6 +426,27 @@ void main() {
       );
     });
 
+    test('a function newer than the runtime says so', () {
+      final device = api.getEpDevices(OrtEnvironment.instance().handle).first;
+      int capacity() => api.epDevice_GetMemoryCapacity(device, 0).$1;
+
+      if (loadedApiVersion < 32) {
+        expect(
+          capacity,
+          throwsA(isA<OrtFunctionUnavailable>()
+              .having((e) => '$e', 'message', contains('1.32'))),
+        );
+      } else {
+        // The CPU provider has no answer and the runtime says so, which it can
+        // only do if the call reached it.
+        expect(
+          capacity,
+          throwsA(isA<OrtException>()
+              .having((e) => e.message, 'message', contains('EP factory'))),
+        );
+      }
+    });
+
     test('an allocator can be asked to shrink', () {
       final allocator = api.getAllocatorWithDefaultOptions();
       expect(allocator.shrink, returnsNormally);

@@ -316,12 +316,6 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
-  OrtLoraAdapterPtr createLoraAdapter(
-          String adapterFilePath, OrtAllocatorPtr allocator) =>
-      unsupportedOnWeb('CreateLoraAdapter', _why);
-
-  @override
-  @NativeOnly(_why)
   OrtLoraAdapterPtr createLoraAdapterFromArray(
           OrtPtr bytes, int numBytes, OrtAllocatorPtr allocator) =>
       unsupportedOnWeb('CreateLoraAdapterFromArray', _why);
@@ -376,6 +370,17 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
           int modelDataLength,
           OrtSessionOptionsPtr options) =>
       unsupportedOnWeb('CreateModelEditorSessionFromArray', _why);
+
+  @override
+  @NativeOnly(_why)
+  OrtModelPackageContextPtr createModelPackageContext(String packageRoot) =>
+      unsupportedOnWeb('CreateModelPackageContext', _why);
+
+  @override
+  @NativeOnly(_why)
+  OrtModelPackageOptionsPtr createModelPackageOptionsFromSessionOptions(
+          OrtEnvPtr env, OrtSessionOptionsPtr sessionOptions) =>
+      unsupportedOnWeb('CreateModelPackageOptionsFromSessionOptions', _why);
 
   @override
   @NativeOnly(_why)
@@ -728,6 +733,12 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   @NativeOnly(_why)
   String? epDevice_EpVendor(OrtEpDevicePtr epDevice) =>
       unsupportedOnWeb('EpDevice_EpVendor', _why);
+
+  @override
+  @NativeOnly(_why)
+  (int totalMemoryBytes, int availableMemoryBytes) epDevice_GetMemoryCapacity(
+          OrtEpDevicePtr epDevice, int memoryType) =>
+      unsupportedOnWeb('EpDevice_GetMemoryCapacity', _why);
 
   @override
   @NativeOnly(_why)
@@ -1365,6 +1376,12 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  OrtValuePtr kernelContext_GetPreallocatedOutput(
+          OrtKernelContextPtr context, int outputIndex) =>
+      unsupportedOnWeb('KernelContext_GetPreallocatedOutput', _why);
+
+  @override
+  @NativeOnly(_why)
   OrtPtr kernelContext_GetResource(
           OrtKernelContextPtr context, int resourceVersion, int resourceId) =>
       unsupportedOnWeb('KernelContext_GetResource', _why);
@@ -1571,6 +1588,15 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  void modelCompilationOptions_SetEpContextDataWriteFunc(
+          OrtModelCompilationOptionsPtr modelCompileOptions,
+          OrtPtr writeFunc,
+          OrtPtr state) =>
+      unsupportedOnWeb(
+          'ModelCompilationOptions_SetEpContextDataWriteFunc', _why);
+
+  @override
+  @NativeOnly(_why)
   void modelCompilationOptions_SetEpContextEmbedMode(
           OrtModelCompilationOptionsPtr modelCompileOptions,
           bool embedEpContextInModel) =>
@@ -1621,6 +1647,27 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
+  void modelCompilationOptions_SetOutputModelExternalInitializersAlignment(
+          OrtModelCompilationOptionsPtr modelCompileOptions,
+          int alignment,
+          int minimumSize) =>
+      unsupportedOnWeb(
+          'ModelCompilationOptions_SetOutputModelExternalInitializersAlignment',
+          _why);
+
+  @override
+  @NativeOnly(_why)
+  List<OrtPtr> modelCompilationOptions_SetOutputModelExternalInitializersBuffer(
+          OrtModelCompilationOptionsPtr modelCompileOptions,
+          String logicalFileName,
+          int externalInitializersSizeThreshold,
+          OrtAllocatorPtr allocator) =>
+      unsupportedOnWeb(
+          'ModelCompilationOptions_SetOutputModelExternalInitializersBuffer',
+          _why);
+
+  @override
+  @NativeOnly(_why)
   void modelCompilationOptions_SetOutputModelExternalInitializersFile(
           OrtModelCompilationOptionsPtr modelCompileOptions,
           String externalInitializersFilePath,
@@ -1660,6 +1707,13 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
           OrtModelCompilationOptionsPtr modelCompileOptions,
           bool useWeightless) =>
       unsupportedOnWeb('ModelCompilationOptions_SetWeightlessEnabled', _why);
+
+  @override
+  @NativeOnly(_why)
+  void modelCompilationOptions_SetWeightlessMode(
+          OrtModelCompilationOptionsPtr modelCompileOptions,
+          int weightlessMode) =>
+      unsupportedOnWeb('ModelCompilationOptions_SetWeightlessMode', _why);
 
   @override
   @NativeOnly(_why)
@@ -1707,6 +1761,74 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   String modelMetadataLookupCustomMetadataMap(OrtModelMetadataPtr modelMetadata,
           OrtAllocatorPtr allocator, String key) =>
       unsupportedOnWeb('ModelMetadataLookupCustomMetadataMap', _why);
+
+  @override
+  @NativeOnly(_why)
+  String modelPackageComponent_GetSelectedVariantFolderPath(
+          OrtModelPackageComponentContextPtr ctx) =>
+      unsupportedOnWeb(
+          'ModelPackageComponent_GetSelectedVariantFolderPath', _why);
+
+  @override
+  @NativeOnly(_why)
+  String modelPackageComponent_GetSelectedVariantName(
+          OrtModelPackageComponentContextPtr ctx) =>
+      unsupportedOnWeb('ModelPackageComponent_GetSelectedVariantName', _why);
+
+  @override
+  @NativeOnly(_why)
+  OrtSessionPtr modelPackageCreateSession(
+          OrtEnvPtr env,
+          OrtModelPackageComponentContextPtr context,
+          OrtSessionOptionsPtr sessionOptions) =>
+      unsupportedOnWeb('CreateSession', _why);
+
+  @override
+  @NativeOnly(_why)
+  OrtModelPackageComponentContextPtr modelPackageSelectComponent(
+          OrtModelPackageContextPtr context,
+          String componentName,
+          OrtModelPackageOptionsPtr options) =>
+      unsupportedOnWeb('SelectComponent', _why);
+
+  @override
+  @NativeOnly(_why)
+  int modelPackage_GetComponentCount(OrtModelPackageContextPtr ctx) =>
+      unsupportedOnWeb('ModelPackage_GetComponentCount', _why);
+
+  @override
+  @NativeOnly(_why)
+  List<String> modelPackage_GetComponentNames(OrtModelPackageContextPtr ctx) =>
+      unsupportedOnWeb('ModelPackage_GetComponentNames', _why);
+
+  @override
+  @NativeOnly(_why)
+  int modelPackage_GetSchemaVersion(OrtModelPackageContextPtr ctx) =>
+      unsupportedOnWeb('ModelPackage_GetSchemaVersion', _why);
+
+  @override
+  @NativeOnly(_why)
+  int modelPackage_GetVariantCount(
+          OrtModelPackageContextPtr ctx, String componentName) =>
+      unsupportedOnWeb('ModelPackage_GetVariantCount', _why);
+
+  @override
+  @NativeOnly(_why)
+  String modelPackage_GetVariantEpName(OrtModelPackageContextPtr ctx,
+          String componentName, String variantName) =>
+      unsupportedOnWeb('ModelPackage_GetVariantEpName', _why);
+
+  @override
+  @NativeOnly(_why)
+  List<String> modelPackage_GetVariantNames(
+          OrtModelPackageContextPtr ctx, String componentName) =>
+      unsupportedOnWeb('ModelPackage_GetVariantNames', _why);
+
+  @override
+  @NativeOnly(_why)
+  String modelPackage_ResolveStringRef(OrtModelPackageContextPtr ctx,
+          String baseDir, String input, int mustExist) =>
+      unsupportedOnWeb('ModelPackage_ResolveStringRef', _why);
 
   @override
   @NativeOnly(_why)
@@ -1946,11 +2068,6 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
 
   @override
   @NativeOnly(_why)
-  void releaseLoraAdapter(OrtLoraAdapterPtr input) =>
-      unsupportedOnWeb('ReleaseLoraAdapter', _why);
-
-  @override
-  @NativeOnly(_why)
   void releaseMapTypeInfo(OrtMapTypeInfoPtr input) =>
       unsupportedOnWeb('ReleaseMapTypeInfo', _why);
 
@@ -1973,6 +2090,22 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
   @NativeOnly(_why)
   void releaseModelMetadata(OrtModelMetadataPtr input) =>
       unsupportedOnWeb('ReleaseModelMetadata', _why);
+
+  @override
+  @NativeOnly(_why)
+  void releaseModelPackageComponentContext(
+          OrtModelPackageComponentContextPtr input) =>
+      unsupportedOnWeb('ReleaseModelPackageComponentContext', _why);
+
+  @override
+  @NativeOnly(_why)
+  void releaseModelPackageContext(OrtModelPackageContextPtr input) =>
+      unsupportedOnWeb('ReleaseModelPackageContext', _why);
+
+  @override
+  @NativeOnly(_why)
+  void releaseModelPackageOptions(OrtModelPackageOptionsPtr input) =>
+      unsupportedOnWeb('ReleaseModelPackageOptions', _why);
 
   @override
   @NativeOnly(_why)
@@ -2343,6 +2476,12 @@ base mixin GeneratedWasmRawCalls implements OrtRawCalls {
           OrtSessionOptionsPtr options,
           OrtPtr ortCustomThreadCreationOptions) =>
       unsupportedOnWeb('SessionOptionsSetCustomThreadCreationOptions', _why);
+
+  @override
+  @NativeOnly(_why)
+  void sessionOptionsSetEpContextDataReadFunc(
+          OrtSessionOptionsPtr options, OrtPtr readFunc, OrtPtr state) =>
+      unsupportedOnWeb('SessionOptionsSetEpContextDataReadFunc', _why);
 
   @override
   @NativeOnly(_why)

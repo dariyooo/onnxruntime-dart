@@ -25,10 +25,11 @@ import 'package:ffi/ffi.dart';
 
 import '../bindings/ort_bindings.g.dart';
 import '../exceptions.dart';
+import '../supported.dart';
 import '../version.g.dart';
 import 'environment.dart';
 
-export '../exceptions.dart' show OrtAbiMismatch;
+export '../exceptions.dart' show OrtAbiMismatch, OrtFunctionUnavailable;
 
 @Native<Pointer<OrtApiBase> Function()>(
   symbol: 'OrtGetApiBase',
@@ -59,7 +60,7 @@ bool trainingIsAvailable() => _trainingApi() != nullptr;
 Pointer<OrtTrainingApi> _trainingApi() => ortApi()
     .ref
     .GetTrainingApi
-    .asFunction<Pointer<OrtTrainingApi> Function(int)>()(ORT_API_VERSION);
+    .asFunction<Pointer<OrtTrainingApi> Function(int)>()(_boundApiVersion);
 
 /// The on-device training API: checkpoints, train and optimizer steps, and
 /// exporting an inference model when you are done.
@@ -105,16 +106,41 @@ String runtimeVersion() => _apiBase()
     .cast<Utf8>()
     .toDartString();
 
-/// The `OrtApi` matching the version these bindings were generated against.
+/// The C API version of the loaded runtime, which is its minor version.
+final int loadedApiVersion = int.parse(runtimeVersion().split('.')[1]);
+
+/// The API version to ask the runtime for.
 ///
-/// Throws [OrtAbiMismatch] when the loaded library predates that version, which
-/// means the binary and the bindings disagree about the ABI.
+/// Not simply `ORT_API_VERSION`: a runtime refuses a version newer than itself,
+/// and logs an error as it does.
+int get _boundApiVersion =>
+    loadedApiVersion < ORT_API_VERSION ? loadedApiVersion : ORT_API_VERSION;
+
+/// Throws [OrtFunctionUnavailable] if the loaded runtime predates [version].
+///
+/// Called before touching a function added after [minimumApiVersion]. An older
+/// runtime's table ends before it, so reading the pointer would read whatever
+/// lies behind the table.
+void requireApi(int version, String function) {
+  if (loadedApiVersion < version) {
+    throw OrtFunctionUnavailable(function, version, runtimeVersion());
+  }
+}
+
+/// The `OrtApi` of the loaded runtime.
+///
+/// Throws [OrtAbiMismatch] when the runtime is older than
+/// [minimumApiVersion]. On one that is older than these bindings, functions
+/// added since are out of bounds. The generated wrappers check for that, and
+/// code calling through the struct directly has to call [requireApi] itself.
 Pointer<OrtApi> ortApi() {
   final base = _apiBase();
-  final api = base.ref.GetApi
-      .asFunction<Pointer<OrtApi> Function(int)>()(ORT_API_VERSION);
+  final api = loadedApiVersion < minimumApiVersion
+      ? nullptr
+      : base.ref.GetApi
+          .asFunction<Pointer<OrtApi> Function(int)>()(_boundApiVersion);
   if (api == nullptr) {
-    throw OrtAbiMismatch(ORT_API_VERSION, runtimeVersion());
+    throw OrtAbiMismatch(minimumApiVersion, runtimeVersion());
   }
   return api;
 }

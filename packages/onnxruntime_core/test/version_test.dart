@@ -14,6 +14,7 @@ library;
 
 import 'dart:io';
 
+import 'package:onnxruntime_core/src/supported.dart';
 import 'package:test/test.dart';
 
 import 'src/paths.dart';
@@ -54,10 +55,11 @@ void main() {
       final row = rows.where((r) => r.group(1) == mine).toList();
       expect(row, hasLength(1), reason: 'the table has no row for $mine');
 
-      // The bindings ask the runtime for the API version of this minor.
-      final oldest = int.parse(ortVersion.split('.')[1]);
-      expect(int.parse(row.single.group(2)!), oldest);
-      expect(int.parse(row.single.group(3)!), greaterThanOrEqualTo(oldest));
+      expect(int.parse(row.single.group(2)!), minimumApiVersion);
+      expect(
+        int.parse(row.single.group(3)!),
+        greaterThanOrEqualTo(int.parse(ortVersion.split('.')[1])),
+      );
     });
 
     // Every package that delivers the runtime, not one package listed twice.

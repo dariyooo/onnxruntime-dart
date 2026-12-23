@@ -654,6 +654,21 @@ extension OrtApiKernelApi on OrtApi {
         return out0.value;
       });
 
+  /// `KernelContext_GetPreallocatedOutput`
+  ///
+  /// Needs ONNX Runtime 1.30.
+  Pointer<OrtValue> kernelContext_GetPreallocatedOutput(
+      Pointer<OrtKernelContext> context, int outputIndex) {
+    requireApi(30, 'KernelContext_GetPreallocatedOutput');
+    return withArena((arena) {
+      final out0 = arena<Pointer<OrtValue>>();
+      checkOrtStatus(this.KernelContext_GetPreallocatedOutput.asFunction<
+          Pointer<OrtStatus> Function(Pointer<OrtKernelContext>, int,
+              Pointer<Pointer<OrtValue>>)>()(context, outputIndex, out0));
+      return out0.value;
+    });
+  }
+
   /// `ReleaseCustomOpDomain`
   void releaseCustomOpDomain(Pointer<OrtCustomOpDomain> input) => this
       .ReleaseCustomOpDomain

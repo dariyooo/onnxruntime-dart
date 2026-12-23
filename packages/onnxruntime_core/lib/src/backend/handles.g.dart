@@ -134,6 +134,16 @@ extension type const OrtModelCompilationOptionsPtr(int address)
 /// A `OrtModelMetadata`.
 extension type const OrtModelMetadataPtr(int address) implements OrtPtr {}
 
+/// A `OrtModelPackageComponentContext`.
+extension type const OrtModelPackageComponentContextPtr(int address)
+    implements OrtPtr {}
+
+/// A `OrtModelPackageContext`.
+extension type const OrtModelPackageContextPtr(int address) implements OrtPtr {}
+
+/// A `OrtModelPackageOptions`.
+extension type const OrtModelPackageOptionsPtr(int address) implements OrtPtr {}
+
 /// A `OrtNode`.
 extension type const OrtNodePtr(int address) implements OrtPtr {}
 

@@ -140,6 +140,30 @@ final class FfiCalls
   }
 
   @override
+  List<OrtPtr> executionDevices() => [
+        for (final device in _api.getEpDevices(_environment.handle))
+          _ptr(device),
+      ];
+
+  @override
+  String executionDeviceProvider(OrtPtr device) =>
+      _api.epDevice_EpName(_as<OrtEpDevice>(device))!;
+
+  @override
+  void appendExecutionDevices(
+    OrtPtr options,
+    List<OrtPtr> devices,
+    Map<String, String> configuration,
+  ) =>
+      appendExecutionProviderDevices(
+        _api,
+        _as<OrtSessionOptions>(options),
+        _environment.handle,
+        [for (final device in devices) _as<OrtEpDevice>(device)],
+        configuration,
+      );
+
+  @override
   void addSessionConfigEntry(OrtPtr options, String key, String value) =>
       _api.addSessionConfigEntry(_as<OrtSessionOptions>(options), key, value);
 
@@ -414,6 +438,29 @@ final class FfiCalls
   @override
   void releaseRunOptions(OrtPtr runOptions) =>
       _api.releaseRunOptions(_as<OrtRunOptions>(runOptions));
+
+  @override
+  OrtPtr createLoraAdapter(Uint8List adapter) => withArena((arena) {
+        final buffer = arena<Uint8>(adapter.length);
+        buffer.asTypedList(adapter.length).setAll(0, adapter);
+        // No allocator: that is for moving the parameters to a device now
+        // rather than when a run needs them.
+        return _ptr(
+          _api.createLoraAdapterFromArray(
+              buffer.cast(), adapter.length, nullptr),
+        );
+      });
+
+  @override
+  void releaseLoraAdapter(OrtPtr adapter) =>
+      _api.releaseLoraAdapter(_as<OrtLoraAdapter>(adapter));
+
+  @override
+  void addActiveLoraAdapter(OrtPtr runOptions, OrtPtr adapter) =>
+      _api.runOptionsAddActiveLoraAdapter(
+        _as<OrtRunOptions>(runOptions),
+        _as<OrtLoraAdapter>(adapter),
+      );
 
   @override
   List<OrtPtr> run(

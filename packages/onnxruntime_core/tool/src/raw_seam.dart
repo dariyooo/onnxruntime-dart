@@ -126,10 +126,21 @@ bool crosses(String type) => type.contains('Pointer<');
 /// One raw operation: the seam name, and the wrapper it forwards to.
 typedef RawOperation = ({
   String name,
+  String method,
   String c,
   String owner,
   Wrapper wrapper,
 });
+
+/// What the seam calls [function] of the table [owner].
+///
+/// The seam is one namespace over several tables. Model packages have a
+/// `CreateSession` of their own, which without its table's name in front would
+/// be taken for the one every session is made with.
+String seamName(String owner, String function) =>
+    owner == 'OrtModelPackageApi' && !function.contains('ModelPackage')
+        ? 'modelPackage$function'
+        : dartName(function);
 
 /// How to reach the struct a call lives on.
 ///
@@ -143,6 +154,7 @@ const _accessor = <String, String>{
   'OrtCompileApi': '_compileApi',
   'OrtModelEditorApi': '_modelEditorApi',
   'OrtInteropApi': '_interopApi',
+  'OrtModelPackageApi': '_modelPackageApi',
 };
 
 /// The getters the generated backend needs for the tables with no accessor of
@@ -170,6 +182,15 @@ const _accessorSource = r'''
             .asFunction<Pointer<OrtInteropApi> Function()>()(),
         'OrtInteropApi',
       ).ref;
+
+  OrtModelPackageApi get _modelPackageApi {
+    requireApi(31, 'GetModelPackageApi');
+    return _table(
+      ortApiForStatus.GetModelPackageApi
+          .asFunction<Pointer<OrtModelPackageApi> Function()>()(),
+      'OrtModelPackageApi',
+    ).ref;
+  }
 
   /// Refuses a null table rather than dereferencing it.
   Pointer<T> _table<T extends NativeType>(Pointer<T> table, String name) =>
@@ -286,8 +307,9 @@ String _ffiMethod(RawOperation operation, Set<String> callbacks) {
       .join(', ');
   final arguments =
       wrapper.parameters.map((p) => toNative(p.$1, p.$2, callbacks)).join(', ');
-  final table = _accessor[operation.owner] ?? 'ortApiForStatus';
-  final call = '$table.${operation.name}($arguments)';
+  final table = _accessor[operation.owner] ??
+      (throw StateError('no accessor for ${operation.owner} in raw_seam.dart'));
+  final call = '$table.${operation.method}($arguments)';
   final returns = seamType(wrapper.returns, callbacks);
   final head = '  @override\n  $returns ${operation.name}($parameters)';
 

@@ -27,14 +27,15 @@ opsets included. Nothing is removed to save size.
 | --- | --- |
 | 0.1 | 1.29 – 1.32 |
 
-The first number is a hard limit, because the bindings call functions an older
-runtime does not have. The last is the newest version our tests have run
-against, not a limit. ONNX Runtime keeps old functions working, so newer ones
-are expected to work too.
+The first number is a hard limit. The last is the newest version our tests have
+run against, not a limit. ONNX Runtime keeps old functions working, so newer
+ones are expected to work too.
 
-This means you update ONNX Runtime by updating `onnxruntime_binaries`, or
-`onnxruntime_web` on the web. You need a newer `onnxruntime_core` only to call
-functions that were added since.
+This means you choose the ONNX Runtime version with `onnxruntime_binaries`, or
+with `onnxruntime_web` on the web, and keep `onnxruntime_core` up to date
+whichever one you are on. A few functions need a newer runtime than 1.29. Their
+documentation says so, and calling one on an older runtime throws
+`OrtFunctionUnavailable`.
 
 ## Contents
 

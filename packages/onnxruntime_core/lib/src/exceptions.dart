@@ -17,6 +17,31 @@ final class OrtException implements Exception {
   String toString() => 'OrtException($code): $message';
 }
 
+/// Thrown by a function the loaded runtime is too old to have.
+final class OrtFunctionUnavailable implements Exception {
+  const OrtFunctionUnavailable(
+    this.function,
+    this.requiredApiVersion,
+    this.runtimeVersion,
+  );
+
+  /// The function in the C API.
+  final String function;
+
+  /// The minor version of the ONNX Runtime that added it.
+  final int requiredApiVersion;
+
+  /// The version that is loaded.
+  final String runtimeVersion;
+
+  @override
+  String toString() =>
+      '$function needs ONNX Runtime 1.$requiredApiVersion or newer, and '
+      '$runtimeVersion is loaded. Update the runtime:\n'
+      '\n'
+      '  dart pub add onnxruntime_binaries:^1.$requiredApiVersion.0\n';
+}
+
 /// Thrown when the loaded runtime does not support the bound API version.
 final class OrtAbiMismatch implements Exception {
   OrtAbiMismatch(this.requiredApiVersion, this.runtimeVersion);

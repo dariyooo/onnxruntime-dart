@@ -38,6 +38,9 @@ final class PendingSessionOptions {
   /// Providers to append, in order, with their own configuration.
   final providers = <(String, Map<String, String>)>[];
 
+  /// Providers to append by the devices they offer, after those by name.
+  final devices = <(List<int>, Map<String, String>)>[];
+
   /// Free dimension overrides, applied after creation.
   final freeDimensions = <String, int>{};
 

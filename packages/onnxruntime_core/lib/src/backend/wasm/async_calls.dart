@@ -57,9 +57,9 @@ final class AsyncWasmCalls extends WasmCalls
   @override
   OrtPtr createSession(Uint8List model, OrtPtr options) {
     final pending = pendingOptions(options);
-    if (pending.providers.isNotEmpty) {
+    if (pending.providers.isNotEmpty || pending.devices.isNotEmpty) {
       throw UnsupportedError(
-        'a session on ${pending.providers.map((p) => p.$1).join(', ')} cannot '
+        'a session on an execution provider cannot '
         'be created synchronously: requesting the device is asynchronous. Use '
         'Session.load, which works on every build. Without a provider, '
         'Session.fromBytes works here too.',

@@ -13,6 +13,14 @@ library;
 /// Keys from `onnxruntime_session_options_config_keys.h`.
 abstract final class SessionConfig {
   static const disablePrepacking = 'session.disable_prepacking';
+  static const enableMoeExpertStatistics =
+      'session.enable_moe_expert_statistics';
+  static const enableMoeExpertCounting = 'session.enable_moe_expert_counting';
+  static const moeExpertCounterStateFile =
+      'session.moe_expert_counter_state_file';
+  static const moeExpertCounterAlpha = 'session.moe_expert_counter_alpha';
+  static const moeExpertCounterBeta = 'session.moe_expert_counter_beta';
+  static const cpuQmoeDeferredScale = 'ep.cpu.qmoe_deferred_scale';
   static const useEnvAllocators = 'session.use_env_allocators';
   static const loadModelFormat = 'session.load_model_format';
   static const saveModelFormat = 'session.save_model_format';
@@ -28,6 +36,10 @@ abstract final class SessionConfig {
       'optimization.enable_cast_chain_elimination';
   static const disableAheadOfTimeFunctionInlining =
       'session.disable_aot_function_inlining';
+  static const functionExpansionNodeLimit =
+      'session.function_expansion_node_limit';
+  static const functionExpansionByteLimit =
+      'session.function_expansion_byte_limit';
   static const memoryOptimizerApplyConfig =
       'optimization.memory_optimizer_config';
   static const memoryOptimizerProbeConfig =
@@ -40,6 +52,7 @@ abstract final class SessionConfig {
       'session.graph_optimizations_loop_level';
   static const useDeviceAllocatorForInitializers =
       'session.use_device_allocator_for_initializers';
+  static const enableParallelPrepack = 'session.prepack.enable_parallel';
   static const allowInterOpSpinning = 'session.inter_op.allow_spinning';
   static const allowIntraOpSpinning = 'session.intra_op.allow_spinning';
   static const intraOpSpinDurationUs = 'session.intra_op.spin_duration_us';
@@ -55,6 +68,8 @@ abstract final class SessionConfig {
   static const avx2PrecisionMode = 'session.x64quantprecision';
   static const minimalBuildOptimizations =
       'optimization.minimal_build_optimizations';
+  static const enableSavedRuntimeOptimizations =
+      'session.enable_saved_runtime_optimizations';
   static const nnapiEpPartitioningStopOps = 'ep.nnapi.partitioning_stop_ops';
   static const dynamicBlockBase = 'session.dynamic_block_base';
   static const forceSpinningStop = 'session.force_spinning_stop';
@@ -72,15 +87,53 @@ abstract final class SessionConfig {
       'session.optimized_model_external_initializers_min_size_in_bytes';
   static const modelExternalInitializersFileFolderPath =
       'session.model_external_initializers_file_folder_path';
+  static const useExternalInitializerFileBuffersDirectly =
+      'session.use_external_initializer_file_buffers_directly';
   static const savePrePackedConstantInitializers =
       'session.save_external_prepacked_constant_initializers';
   static const collectNodeMemoryStatsToFile =
       'session.collect_node_memory_stats_to_file';
   static const resourceCudaPartitioningSettings =
       'session.resource_cuda_partitioning_settings';
+  static const cudaFpAIntBGemm = 'ep.cuda.fpa_intb_gemm';
+  static const cudaFpAIntBProfileM = 'ep.cuda.fpa_intb_profile_m';
+  static const cudaFpAIntBGemvPairedK = 'ep.cuda.fpa_intb_gemv_paired_k';
+  static const cudaFpAIntBGemvWaveAware = 'ep.cuda.fpa_intb_gemv_wave_aware';
+  static const cudaGqaWorkspaceMaxTotalSequenceLength =
+      'ep.cuda.gqa_workspace_max_total_sequence_length';
+  static const cudaDsaPrefillInt8Tc = 'ep.cuda.dsa_prefill_int8_tc';
+  static const cudaDsaPrefillKernel = 'ep.cuda.dsa_prefill_kernel';
+  static const cudaDsaDecodeInt8Tc = 'ep.cuda.dsa_decode_int8_tc';
+  static const cudaDsaDecodeInt8TcTilesPerSplit =
+      'ep.cuda.dsa_decode_int8_tc_tiles_per_split';
+  static const kernelDispatchPolicy = 'session.kernel_dispatch_policy';
+  static const cudaMatMulNBitsMChunkSize = 'ep.cuda.matmul_nbits_m_chunk_size';
+  static const cudaMatMulPackedAllowUnroundedGemv =
+      'ep.cuda.matmul_packed_allow_unrounded_gemv';
+  static const cudaEnableGemmAutoTune = 'ep.cuda.enable_gemm_auto_tune';
+  static const cudaGatedDeltaNetBf16Precision =
+      'ep.cuda.gated_delta_net_bf16_precision';
+  static const cudaGatedDeltaNetFp16StateGuard =
+      'ep.cuda.gated_delta_net_fp16_state_guard';
+  static const cudaDisableFpAIntBGemvTc = 'ep.cuda.disable_fpa_intb_gemv_tc';
+  static const cudaDisableMoeGemvTc = 'ep.cuda.disable_moe_gemv_tc';
+  static const cudaDisableQmoeInt3Tc = 'ep.cuda.disable_qmoe_int3_tc';
+  static const cudaMoeGemvTcMinRows = 'ep.cuda.moe_gemv_tc_min_rows';
+  static const cudaQmoeInt3TcMinRoutes = 'ep.cuda.qmoe_int3_tc_min_routes';
+  static const cudaFpAIntBDequantGemmMinM =
+      'ep.cuda.fpa_intb_dequant_gemm_min_m';
+  static const cudaQmoeInt3GroupedPrefill = 'ep.cuda.qmoe_int3_grouped_prefill';
+  static const cudaQmoeInt3TcCompatibility =
+      'ep.cuda.qmoe_int3_tc_compatibility';
+  static const cudaPagedAttentionEnableXqa =
+      'ep.cuda.paged_attention_enable_xqa';
+  static const cudaPagedAttentionEnableXqaNativeKv =
+      'ep.cuda.paged_attention_enable_xqa_native_kv';
   static const layerAssignmentSettings = 'session.layer_assignment_settings';
   static const nameBasedLayerAssignment = 'session.name_based_layer_assignment';
   static const maxShapeOverride = 'session.max_shape_override';
+  static const strictWorkspaceVerification =
+      'session.strict_workspace_verification';
   static const epContextEnable = 'ep.context_enable';
   static const epContextFilePath = 'ep.context_file_path';
   static const epContextEmbedMode = 'ep.context_embed_mode';
@@ -93,9 +146,13 @@ abstract final class SessionConfig {
   static const mlasGemmFastMathArm64Bfloat16 =
       'mlas.enable_gemm_fastmath_arm64_bfloat16';
   static const mlasLutGemm = 'mlas.use_lut_gemm';
+  static const mlasQNBitForceFp32 = 'mlas.qnbit.force_fp32';
   static const mlasDisableKleidiAi = 'mlas.disable_kleidiai';
   static const mlasKleidiAiConvIgemmMaxWork =
       'mlas.kleidiai.conv_igemm_max_work';
+  static const mlasNchwcPointwiseConvMaxInputChannelBatch =
+      'mlas.nchwc_pointwise_conv_max_input_channel_batch';
+  static const mlasNchwcDepthwiseSliding = 'mlas.nchwc_depthwise_sliding';
   static const qdqMatMulNBitsAccuracyLevel =
       'session.qdq_matmulnbits_accuracy_level';
   static const qdqMatMulNBitsBlockSize = 'session.qdq_matmulnbits_block_size';
@@ -110,7 +167,9 @@ abstract final class SessionConfig {
       'session.record_ep_graph_assignment_info';
   static const epEnableWeightlessEpContextNodes =
       'ep.enable_weightless_ep_context_nodes';
+  static const gqaValueLayout = 'session.gqa_value_layout';
   static const epEnableWeightless = 'ep.enable_weightless';
+  static const epEnableWeightlessMode = 'ep.enable_weightless_mode';
   static const epContextSourceModelPath = 'ep.context_source_model_path';
   static const intraOpNumThreads = 'session.intra_op_num_threads';
   static const interOpNumThreads = 'session.inter_op_num_threads';
@@ -125,10 +184,65 @@ abstract final class SessionConfig {
   static const executionMode = 'session.execution_mode';
   static const usePerSessionThreads = 'session.use_per_session_threads';
   static const useDeterministicCompute = 'session.use_deterministic_compute';
+  static const pagedAttentionSkipInputSanitizer =
+      'session.paged_attention.skip_input_sanitizer';
+  static const moeOffloadMode = 'session.moe.offload.mode';
+  static const moeOffloadCpuExecution = 'session.moe.offload.cpu_execution';
+  static const moeOffloadPlacement = 'session.moe.offload.placement';
+  static const moeOffloadDeviceExpertBytes =
+      'session.moe.offload.device_expert_bytes';
+  static const moeOffloadHostExpertBytes =
+      'session.moe.offload.host_expert_bytes';
+  static const moeOffloadDeviceWorkingBytes =
+      'session.moe.offload.device_working_bytes';
+  static const moeOffloadHostWorkingBytes =
+      'session.moe.offload.host_working_bytes';
+  static const moeOffloadPinnedBytes = 'session.moe.offload.pinned_bytes';
+  static const moeOffloadReserveDeviceBytes =
+      'session.moe.offload.reserve_device_bytes';
+  static const moeOffloadBudgetGroup = 'session.moe.offload.budget_group';
+  static const moeOffloadGpuDeviceMemLimit =
+      'session.moe.offload.gpu_device_mem_limit';
+  static const moeOffloadAllowFileBacking =
+      'session.moe.offload.allow_file_backing';
+  static const moeOffloadCpuThreads = 'session.moe.offload.cpu_threads';
+  static const moeOffloadAsyncMaxTokens =
+      'session.moe.offload.async_max_tokens';
+  static const moeOffloadPrefillWaveExperts =
+      'session.moe.offload.prefill_wave_experts';
+  static const moeOffloadSkipZeroColdDoorbell =
+      'session.moe.offload.skip_zero_cold_doorbell';
+  static const moeOffloadMinExpertWeight =
+      'session.moe.offload.min_expert_weight';
+  static const moeOffloadSkipTailColdOnly =
+      'session.moe.offload.skip_tail_cold_only';
+  static const moeOffloadTailSubstitutionThreshold =
+      'session.moe.offload.tail_substitution_threshold';
+  static const moeOffloadTailSubstitutionMinRank =
+      'session.moe.offload.tail_substitution_min_rank';
+  static const moeOffloadPopularityFile = 'session.moe.offload.popularity_file';
+  static const moeOffloadNodeOverrides = 'session.moe.offload.node_overrides';
+  static const moeOffloadSourceRoot = 'session.moe.offload.source_root';
+  static const moeOffloadDerivedCacheDir =
+      'session.moe.offload.derived_cache_dir';
+  static const externalDataLoaderThreads =
+      'session.external_data_loader.threads';
+  static const externalDataLoaderPinnedMemoryBytes =
+      'session.external_data_loader.pinned_memory_bytes';
+  static const externalDataLoaderChunkBytes =
+      'session.external_data_loader.chunk_bytes';
+  static const externalDataLoaderMinSizeBytes =
+      'session.external_data_loader.min_size_bytes';
 
   /// Every key in this group, for tests and diagnostics.
   static const all = <String>[
     disablePrepacking,
+    enableMoeExpertStatistics,
+    enableMoeExpertCounting,
+    moeExpertCounterStateFile,
+    moeExpertCounterAlpha,
+    moeExpertCounterBeta,
+    cpuQmoeDeferredScale,
     useEnvAllocators,
     loadModelFormat,
     saveModelFormat,
@@ -140,12 +254,15 @@ abstract final class SessionConfig {
     enableGeluApproximation,
     enableCastChainElimination,
     disableAheadOfTimeFunctionInlining,
+    functionExpansionNodeLimit,
+    functionExpansionByteLimit,
     memoryOptimizerApplyConfig,
     memoryOptimizerProbeConfig,
     disableSpecifiedOptimizers,
     constantFoldingMaxOutputSizeInBytes,
     graphOptimizationsLoopLevel,
     useDeviceAllocatorForInitializers,
+    enableParallelPrepack,
     allowInterOpSpinning,
     allowIntraOpSpinning,
     intraOpSpinDurationUs,
@@ -158,6 +275,7 @@ abstract final class SessionConfig {
     qdqIsInt8Allowed,
     avx2PrecisionMode,
     minimalBuildOptimizations,
+    enableSavedRuntimeOptimizations,
     nnapiEpPartitioningStopOps,
     dynamicBlockBase,
     forceSpinningStop,
@@ -170,12 +288,39 @@ abstract final class SessionConfig {
     optimizedModelExternalInitializersFileName,
     optimizedModelExternalInitializersMinSizeInBytes,
     modelExternalInitializersFileFolderPath,
+    useExternalInitializerFileBuffersDirectly,
     savePrePackedConstantInitializers,
     collectNodeMemoryStatsToFile,
     resourceCudaPartitioningSettings,
+    cudaFpAIntBGemm,
+    cudaFpAIntBProfileM,
+    cudaFpAIntBGemvPairedK,
+    cudaFpAIntBGemvWaveAware,
+    cudaGqaWorkspaceMaxTotalSequenceLength,
+    cudaDsaPrefillInt8Tc,
+    cudaDsaPrefillKernel,
+    cudaDsaDecodeInt8Tc,
+    cudaDsaDecodeInt8TcTilesPerSplit,
+    kernelDispatchPolicy,
+    cudaMatMulNBitsMChunkSize,
+    cudaMatMulPackedAllowUnroundedGemv,
+    cudaEnableGemmAutoTune,
+    cudaGatedDeltaNetBf16Precision,
+    cudaGatedDeltaNetFp16StateGuard,
+    cudaDisableFpAIntBGemvTc,
+    cudaDisableMoeGemvTc,
+    cudaDisableQmoeInt3Tc,
+    cudaMoeGemvTcMinRows,
+    cudaQmoeInt3TcMinRoutes,
+    cudaFpAIntBDequantGemmMinM,
+    cudaQmoeInt3GroupedPrefill,
+    cudaQmoeInt3TcCompatibility,
+    cudaPagedAttentionEnableXqa,
+    cudaPagedAttentionEnableXqaNativeKv,
     layerAssignmentSettings,
     nameBasedLayerAssignment,
     maxShapeOverride,
+    strictWorkspaceVerification,
     epContextEnable,
     epContextFilePath,
     epContextEmbedMode,
@@ -186,8 +331,11 @@ abstract final class SessionConfig {
     compileOnly,
     mlasGemmFastMathArm64Bfloat16,
     mlasLutGemm,
+    mlasQNBitForceFp32,
     mlasDisableKleidiAi,
     mlasKleidiAiConvIgemmMaxWork,
+    mlasNchwcPointwiseConvMaxInputChannelBatch,
+    mlasNchwcDepthwiseSliding,
     qdqMatMulNBitsAccuracyLevel,
     qdqMatMulNBitsBlockSize,
     enableDQMatMulNBitsFusion,
@@ -197,7 +345,9 @@ abstract final class SessionConfig {
     qnnHtpPerformanceMode,
     recordEpGraphAssignmentInfo,
     epEnableWeightlessEpContextNodes,
+    gqaValueLayout,
     epEnableWeightless,
+    epEnableWeightlessMode,
     epContextSourceModelPath,
     intraOpNumThreads,
     interOpNumThreads,
@@ -212,6 +362,35 @@ abstract final class SessionConfig {
     executionMode,
     usePerSessionThreads,
     useDeterministicCompute,
+    pagedAttentionSkipInputSanitizer,
+    moeOffloadMode,
+    moeOffloadCpuExecution,
+    moeOffloadPlacement,
+    moeOffloadDeviceExpertBytes,
+    moeOffloadHostExpertBytes,
+    moeOffloadDeviceWorkingBytes,
+    moeOffloadHostWorkingBytes,
+    moeOffloadPinnedBytes,
+    moeOffloadReserveDeviceBytes,
+    moeOffloadBudgetGroup,
+    moeOffloadGpuDeviceMemLimit,
+    moeOffloadAllowFileBacking,
+    moeOffloadCpuThreads,
+    moeOffloadAsyncMaxTokens,
+    moeOffloadPrefillWaveExperts,
+    moeOffloadSkipZeroColdDoorbell,
+    moeOffloadMinExpertWeight,
+    moeOffloadSkipTailColdOnly,
+    moeOffloadTailSubstitutionThreshold,
+    moeOffloadTailSubstitutionMinRank,
+    moeOffloadPopularityFile,
+    moeOffloadNodeOverrides,
+    moeOffloadSourceRoot,
+    moeOffloadDerivedCacheDir,
+    externalDataLoaderThreads,
+    externalDataLoaderPinnedMemoryBytes,
+    externalDataLoaderChunkBytes,
+    externalDataLoaderMinSizeBytes,
   ];
 }
 

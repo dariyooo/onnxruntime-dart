@@ -30,6 +30,8 @@ import 'src/embedded_model.dart';
 import 'src/runtime.dart';
 import 'src/web_runtime_config.dart';
 
+const _isWeb = bool.fromEnvironment('dart.library.js_interop');
+
 /// One way of driving a session, so the expectations can be written once.
 ///
 /// The asynchronous form works on every build. The synchronous form is the
@@ -280,6 +282,75 @@ Future<void> main() async {
 
       expect(calls.stringTensorElement(tensor, 1), 'β');
       expect(calls.stringTensorElement(tensor, 2), '');
+    });
+
+    group('added to the web in 1.31', () {
+      // On an older web runtime these say so instead of calling a function
+      // that is not there.
+      bool tooOld() => int.parse(runtimeVersion().split('.')[1]) < 31;
+      final unavailable = throwsA(isA<OrtFunctionUnavailable>());
+
+      test('a LoRA adapter changes what a model answers', () {
+        final calls = createCalls();
+        if (tooOld() && _isWeb) {
+          expect(() => calls.createLoraAdapter(loraAdapter()), unavailable);
+          return;
+        }
+
+        final options = calls.createSessionOptions();
+        final session = calls.createSession(loraModel(), options);
+        final adapter = calls.createLoraAdapter(loraAdapter());
+        final ones = calls.createTensor(
+          OrtElementType.float32,
+          Float32List.fromList(List.filled(16, 1)),
+          [4, 4],
+        );
+        List<double> run({required bool adapted}) {
+          final runOptions = calls.createRunOptions();
+          if (adapted) calls.addActiveLoraAdapter(runOptions, adapter);
+          final output = calls
+              .run(session, {'input_x': ones}, ['output'], runOptions)
+              .single;
+          final values = calls.tensorData(output).float32s.take(4).toList();
+          calls
+            ..releaseTensor(output)
+            ..releaseRunOptions(runOptions);
+          return values;
+        }
+
+        expect(run(adapted: false), [28, 32, 36, 40]);
+        expect(run(adapted: true), [154, 176, 198, 220]);
+
+        calls
+          ..releaseTensor(ones)
+          ..releaseLoraAdapter(adapter)
+          ..releaseSession(session)
+          ..releaseSessionOptions(options);
+      });
+
+      test('a provider can be chosen by the devices it offers', () {
+        final calls = createCalls();
+        if (tooOld() && _isWeb) {
+          expect(calls.executionDevices, unavailable);
+          return;
+        }
+
+        final cpu = [
+          for (final device in calls.executionDevices())
+            if (calls.executionDeviceProvider(device) == 'CPUExecutionProvider')
+              device,
+        ];
+        expect(cpu, isNotEmpty);
+
+        final options = calls.createSessionOptions();
+        calls.appendExecutionDevices(options, cpu.take(1).toList(), {});
+        // Built with the session, which an Asyncify build will not do
+        // synchronously once a provider is named.
+        if (supportsSynchronousCalls) {
+          calls.releaseSession(calls.createSession(absModel(), options));
+        }
+        calls.releaseSessionOptions(options);
+      });
     });
 
     test('a call only native has refuses by name on the web', () {

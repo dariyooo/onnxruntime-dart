@@ -42,4 +42,54 @@ extension OrtCompileApiGraphApi on OrtCompileApi {
                       OrtGetInitializerLocationFunc,
                       Pointer<Void>)>()(
           modelCompileOptions, getInitializerLocationFunc, state));
+
+  /// `ModelCompilationOptions_SetOutputModelExternalInitializersBuffer`
+  ///
+  /// Needs ONNX Runtime 1.31.
+  List<Pointer<Void>>
+      modelCompilationOptions_SetOutputModelExternalInitializersBuffer(
+          Pointer<OrtModelCompilationOptions> modelCompileOptions,
+          String logicalFileName,
+          int externalInitializersSizeThreshold,
+          Pointer<OrtAllocator> allocator) {
+    requireApi(
+        31, 'ModelCompilationOptions_SetOutputModelExternalInitializersBuffer');
+    return withArena((arena) {
+      final out0 = arena<Pointer<Void>>();
+      final out1 = arena<Size>();
+      checkOrtStatus(this
+              .ModelCompilationOptions_SetOutputModelExternalInitializersBuffer
+              .asFunction<
+                  Pointer<OrtStatus> Function(
+                      Pointer<OrtModelCompilationOptions>,
+                      Pointer<Char>,
+                      int,
+                      Pointer<OrtAllocator>,
+                      Pointer<Pointer<Void>>,
+                      Pointer<Size>)>()(
+          modelCompileOptions,
+          allocateOrtPath(logicalFileName, arena),
+          externalInitializersSizeThreshold,
+          allocator,
+          out0,
+          out1));
+      return List.generate(out1.value, (i) => (out0 + i).value);
+    });
+  }
+
+  /// `ModelCompilationOptions_SetOutputModelExternalInitializersAlignment`
+  ///
+  /// Needs ONNX Runtime 1.31.
+  void modelCompilationOptions_SetOutputModelExternalInitializersAlignment(
+      Pointer<OrtModelCompilationOptions> modelCompileOptions,
+      int alignment,
+      int minimumSize) {
+    requireApi(31,
+        'ModelCompilationOptions_SetOutputModelExternalInitializersAlignment');
+    return checkOrtStatus(this
+        .ModelCompilationOptions_SetOutputModelExternalInitializersAlignment
+        .asFunction<
+            Pointer<OrtStatus> Function(Pointer<OrtModelCompilationOptions>,
+                int, int)>()(modelCompileOptions, alignment, minimumSize));
+  }
 }

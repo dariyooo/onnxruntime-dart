@@ -21,6 +21,7 @@ import 'package:meta/meta.dart';
 
 import '../annotations.dart';
 import '../bindings/config_keys.g.dart';
+import '../exceptions.dart';
 import 'interface.dart';
 import 'provider_names.dart';
 import 'raw_wasm_calls.g.dart';
@@ -144,6 +145,53 @@ base class WasmCalls with GeneratedWasmRawCalls implements OrtCalls {
       pendingOptions(options)
           .providers
           .add((webProviderName(name), configuration));
+
+  /// Refuses [function] on a module built before it was exported.
+  ///
+  /// Asked of the module rather than of its version, which is only read out of
+  /// the build and might not be known.
+  void _requireExport(String function) {
+    if (!module.has('_$function')) {
+      throw OrtFunctionUnavailable(function, 31, runtimeVersion());
+    }
+  }
+
+  @override
+  List<OrtPtr> executionDevices() {
+    _requireExport('OrtGetEpDevices');
+    return withArena(module, (arena) {
+      final slots = arena.slots(2);
+      check(
+        module,
+        module.ortGetEpDevices(slots.toJS, (slots + 4).toJS).toDartInt,
+        'OrtGetEpDevices',
+      );
+      final devices = module.readPointer(slots);
+      return [
+        for (var i = 0; i < module.readPointer(slots + 4); i++)
+          OrtPtr(module.readPointer(devices + 4 * i)),
+      ];
+    });
+  }
+
+  @override
+  String executionDeviceProvider(OrtPtr device) {
+    _requireExport('OrtEpDevice_EpName');
+    return module
+        .readString(module.ortEpDevice_EpName(device.address.toJS).toDartInt);
+  }
+
+  @override
+  void appendExecutionDevices(
+    OrtPtr options,
+    List<OrtPtr> devices,
+    Map<String, String> configuration,
+  ) {
+    _requireExport('OrtAppendExecutionProviderV2');
+    pendingOptions(options)
+        .devices
+        .add(([for (final device in devices) device.address], configuration));
+  }
 
   @override
   void addSessionConfigEntry(OrtPtr options, String key, String value) =>
@@ -348,6 +396,23 @@ base class WasmCalls with GeneratedWasmRawCalls implements OrtCalls {
             )
             .toDartInt,
         'OrtAppendExecutionProvider',
+      );
+    }
+
+    for (final (devices, configuration) in pending.devices) {
+      check(
+        module,
+        module
+            .ortAppendExecutionProviderV2(
+              handle.toJS,
+              arena.handles(devices).toJS,
+              devices.length.toJS,
+              arena.strings(configuration.keys.toList()).toJS,
+              arena.strings(configuration.values.toList()).toJS,
+              configuration.length.toJS,
+            )
+            .toDartInt,
+        'OrtAppendExecutionProviderV2',
       );
     }
   }
@@ -609,6 +674,36 @@ base class WasmCalls with GeneratedWasmRawCalls implements OrtCalls {
   @override
   void releaseRunOptions(OrtPtr runOptions) =>
       module.ortReleaseRunOptions(runOptions.address.toJS);
+
+  @override
+  OrtPtr createLoraAdapter(Uint8List adapter) {
+    _requireExport('OrtCreateLoraAdapter');
+    return withArena(
+      module,
+      (arena) => checkHandle(
+        module,
+        module
+            .ortCreateLoraAdapter(
+                arena.data(adapter).toJS, adapter.lengthInBytes.toJS)
+            .toDartInt,
+        'OrtCreateLoraAdapter',
+      ).asPtr,
+    );
+  }
+
+  @override
+  void releaseLoraAdapter(OrtPtr adapter) =>
+      module.ortReleaseLoraAdapter(adapter.address.toJS);
+
+  @override
+  void addActiveLoraAdapter(OrtPtr runOptions, OrtPtr adapter) => check(
+        module,
+        module
+            .ortRunOptionsAddActiveLoraAdapter(
+                runOptions.address.toJS, adapter.address.toJS)
+            .toDartInt,
+        'OrtRunOptionsAddActiveLoraAdapter',
+      );
 
   @override
   List<OrtPtr> run(OrtPtr session, Map<String, OrtPtr> inputs,

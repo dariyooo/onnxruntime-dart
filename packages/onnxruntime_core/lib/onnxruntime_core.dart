@@ -25,7 +25,8 @@ export 'src/backend/types.dart'
         OrtTensorMeta,
         OrtTensorView;
 export 'src/bindings/config_keys.g.dart';
-export 'src/exceptions.dart' show OrtAbiMismatch, OrtException;
+export 'src/exceptions.dart'
+    show OrtAbiMismatch, OrtException, OrtFunctionUnavailable;
 export 'src/session.dart'
     show
         OrtTensor,
