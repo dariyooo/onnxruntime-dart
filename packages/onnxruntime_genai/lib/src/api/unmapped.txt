@@ -1,4 +1,4 @@
-2 of 150 functions are not wrapped.
+38 of 243 functions are not wrapped.
 
 The two OgaResult calls are deliberate rather than pending. OgaResult is
 how the C API reports failure, and check() in ffi_support.dart reads and
@@ -7,3 +7,39 @@ is already spent, and a way to release one twice.
 
 OgaResultGetError: parameter result is const OgaResult*
 OgaDestroyResult: parameter result is OgaResult*
+OgaASRPostProcessorAsPostProcessor: OgaASRPostProcessor has no destructor, so it is not owned
+OgaASRPostProcessorGetResultCount: OgaASRPostProcessor has no destructor, so it is not owned
+OgaASRPostProcessorGetResult: OgaASRPostProcessor has no destructor, so it is not owned
+OgaASRPostProcessorResultGetText: OgaASRPostProcessorResult has no destructor, so it is not owned
+OgaASRPostProcessorResultGetTimestampResult: OgaASRPostProcessorResult has no destructor, so it is not owned
+OgaASRPostProcessorTimestampResultGetWordCount: OgaASRPostProcessorTimestampResult has no destructor, so it is not owned
+OgaASRPostProcessorTimestampResultGetSegmentCount: OgaASRPostProcessorTimestampResult has no destructor, so it is not owned
+OgaASRPostProcessorTimestampResultGetTimestampRecord: OgaASRPostProcessorTimestampResult has no destructor, so it is not owned
+OgaASRPostProcessorTimestampRecordGetText: OgaASRPostProcessorTimestampRecord has no destructor, so it is not owned
+OgaASRPostProcessorTimestampRecordGetStartFrame: OgaASRPostProcessorTimestampRecord has no destructor, so it is not owned
+OgaASRPostProcessorTimestampRecordGetStopFrame: OgaASRPostProcessorTimestampRecord has no destructor, so it is not owned
+OgaASRPostProcessorTimestampRecordGetStartTime: OgaASRPostProcessorTimestampRecord has no destructor, so it is not owned
+OgaASRPostProcessorTimestampRecordGetStopTime: OgaASRPostProcessorTimestampRecord has no destructor, so it is not owned
+OgaSpeculativeStatsGetCount: parameter value is uint64_t*
+OgaSpeculativeStatsGetAcceptanceLengthCount: parameter value is uint64_t*
+OgaEngineCapabilitiesGetMaxRequestLength: returns uint64_t
+OgaEngineEventGetFlags: OgaEngineEvent has no destructor, so it is not owned
+OgaEngineEventGetRequest: OgaEngineEvent has no destructor, so it is not owned
+OgaEngineEventGetTurnId: OgaEngineEvent has no destructor, so it is not owned
+OgaEngineEventGetToken: OgaEngineEvent has no destructor, so it is not owned
+OgaEngineEventGetTerminalTokenId: OgaEngineEvent has no destructor, so it is not owned
+OgaEngineEventGetFinishReason: OgaEngineEvent has no destructor, so it is not owned
+OgaEngineEventGetMatchedStopStringIndex: OgaEngineEvent has no destructor, so it is not owned
+OgaEngineEventGetErrorCode: OgaEngineEvent has no destructor, so it is not owned
+OgaEngineEventGetUsage: OgaEngineEvent has no destructor, so it is not owned
+OgaTurnUsageGetPromptTokens: OgaTurnUsage has no destructor, so it is not owned
+OgaTurnUsageGetGeneratedTokens: OgaTurnUsage has no destructor, so it is not owned
+OgaTurnUsageGetCachedPromptTokens: OgaTurnUsage has no destructor, so it is not owned
+OgaRequestOptionsSetMaxSessionTokens: parameter max_session_tokens is uint64_t
+OgaRequestBeginTurn: parameter input_ids is const int32_t*
+OgaRequestBeginTurnWithImages: parameter out_turn_id is uint64_t*
+OgaRequestCancelTurn: parameter turn_id is uint64_t
+OgaRequestRewindToStartOfTurn: parameter turn_id is uint64_t
+OgaTurnOptionsSetMaxGeneratedTokens: parameter max_generated_tokens is uint64_t
+OgaTurnOptionsSetMinGeneratedTokens: parameter min_generated_tokens is uint64_t
+OgaTurnOptionsSetSeed: parameter seed is uint64_t

@@ -15,21 +15,29 @@ final class Engine extends GenAiHandle {
   @override
   void destroy(GenAiPtr handle) => _calls.destroyEngine(handle);
 
-  /// Wraps `OgaEngineStep`.
-  Request step() => Request._(_calls.engineStep(handle));
+  /// Wraps `OgaEngineGetCapabilities`.
+  EngineCapabilities getCapabilities() =>
+      EngineCapabilities._(_calls.engineGetCapabilities(handle));
+
+  /// Wraps `OgaCreateEngineEventBuffer`.
+  EngineEventBuffer createEngineEventBuffer(int capacity) =>
+      EngineEventBuffer._(_calls.createEngineEventBuffer(handle, capacity));
+
+  /// Wraps `OgaEngineRun`.
+  void run(GenAiPtr buffer) => _calls.engineRun(handle, buffer);
 
   /// Wraps `OgaEngineHasPendingRequests`.
   bool hasPendingRequests() => _calls.engineHasPendingRequests(handle);
 
-  /// Wraps `OgaEngineAddRequest`.
-  ///
-  /// Keeps the buffer it is given rather than copying it, so that
-  /// memory must outlive the handle. It is the caller's to allocate
-  /// and to free, and freeing it first leaves the handle pointing
-  /// at nothing.
-  void addRequest(GenAiPtr request) => _calls.engineAddRequest(handle, request);
+  /// Wraps `OgaEngineCreateRequest`.
+  Request createRequest(GenAiPtr options) =>
+      Request._(_calls.engineCreateRequest(handle, options));
 
-  /// Wraps `OgaEngineRemoveRequest`.
-  void removeRequest(GenAiPtr request) =>
-      _calls.engineRemoveRequest(handle, request);
+  /// Wraps `OgaEngineMaxDraftTokensPerProposal`.
+  int maxDraftTokensPerProposal() =>
+      _calls.engineMaxDraftTokensPerProposal(handle);
+
+  /// Wraps `OgaEngineGetSpeculativeStats`.
+  SpeculativeStats getSpeculativeStats() =>
+      SpeculativeStats._(_calls.engineGetSpeculativeStats(handle));
 }

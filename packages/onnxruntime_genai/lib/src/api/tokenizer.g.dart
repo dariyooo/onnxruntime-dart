@@ -15,6 +15,10 @@ final class Tokenizer extends GenAiHandle {
   @override
   void destroy(GenAiPtr handle) => _calls.destroyTokenizer(handle);
 
+  /// Wraps `OgaCreateTokenizerFromPath`.
+  factory Tokenizer.fromPath(String configPath) =>
+      Tokenizer._(_calls.createTokenizerFromPath(configPath));
+
   /// Wraps `OgaUpdateTokenizerOptions`.
   ///
   /// Keeps the buffer it is given rather than copying it, so that

@@ -15,22 +15,14 @@ final class Request extends GenAiHandle {
   @override
   void destroy(GenAiPtr handle) => _calls.destroyRequest(handle);
 
-  /// Wraps `OgaRequestAddTokens`.
-  void addTokens(GenAiPtr tokens) => _calls.requestAddTokens(handle, tokens);
+  /// Wraps `OgaRequestCreateTurnOptions`.
+  TurnOptions createTurnOptions() =>
+      TurnOptions._(_calls.requestCreateTurnOptions(handle));
 
-  /// Wraps `OgaRequestSetOpaqueData`.
-  void setOpaqueData(GenAiPtr opaqueData) =>
-      _calls.requestSetOpaqueData(handle, opaqueData);
+  /// Wraps `OgaRequestClose`.
+  void close() => _calls.requestClose(handle);
 
-  /// Wraps `OgaRequestGetOpaqueData`.
-  GenAiPtr getOpaqueData() => _calls.requestGetOpaqueData(handle);
-
-  /// Wraps `OgaRequestHasUnseenTokens`.
-  bool hasUnseenTokens() => _calls.requestHasUnseenTokens(handle);
-
-  /// Wraps `OgaRequestGetUnseenToken`.
-  int getUnseenToken() => _calls.requestGetUnseenToken(handle);
-
-  /// Wraps `OgaRequestIsDone`.
-  bool isDone() => _calls.requestIsDone(handle);
+  /// Wraps `OgaRequestSetDraftTokens`.
+  void setDraftTokens(GenAiPtr tokens) =>
+      _calls.requestSetDraftTokens(handle, tokens);
 }

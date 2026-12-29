@@ -62,6 +62,224 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('unregisterExecutionProviderLibrary');
 
   @override
+  void destroyGenerator(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyGenerator');
+
+  @override
+  GenAiPtr createASRPostProcessor(GenAiPtr handle) =>
+      throw const GenAiUnsupported('createASRPostProcessor');
+
+  @override
+  bool generatorIsDone(GenAiPtr handle) =>
+      throw const GenAiUnsupported('generatorIsDone');
+
+  @override
+  bool generatorIsSessionTerminated(GenAiPtr handle) =>
+      throw const GenAiUnsupported('generatorIsSessionTerminated');
+
+  @override
+  void generatorSetModelInput(GenAiPtr handle, String name, GenAiPtr tensor) =>
+      throw const GenAiUnsupported('generatorSetModelInput');
+
+  @override
+  void generatorSetInputs(GenAiPtr handle, GenAiPtr namedTensors) =>
+      throw const GenAiUnsupported('generatorSetInputs');
+
+  @override
+  void generatorAppendTokenSequences(GenAiPtr handle, GenAiPtr pSequences) =>
+      throw const GenAiUnsupported('generatorAppendTokenSequences');
+
+  @override
+  void generatorAppendTokens(GenAiPtr handle, List<int> inputIds) =>
+      throw const GenAiUnsupported('generatorAppendTokens');
+
+  @override
+  int generatorTokenCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported('generatorTokenCount');
+
+  @override
+  void generatorGenerateNextToken(GenAiPtr handle) =>
+      throw const GenAiUnsupported('generatorGenerateNextToken');
+
+  @override
+  List<int> generatorGetNextTokens(GenAiPtr handle) =>
+      throw const GenAiUnsupported('generatorGetNextTokens');
+
+  @override
+  void generatorSetRuntimeOption(GenAiPtr handle, String key, String value) =>
+      throw const GenAiUnsupported('generatorSetRuntimeOption');
+
+  @override
+  void generatorRewindTo(GenAiPtr handle, int newLength) =>
+      throw const GenAiUnsupported('generatorRewindTo');
+
+  @override
+  void generatorSnapshotState(GenAiPtr handle) =>
+      throw const GenAiUnsupported('generatorSnapshotState');
+
+  @override
+  void generatorSetHiddenStates(GenAiPtr handle, GenAiPtr hiddenStates) =>
+      throw const GenAiUnsupported('generatorSetHiddenStates');
+
+  @override
+  GenAiPtr generatorGetInput(GenAiPtr handle, String name) =>
+      throw const GenAiUnsupported('generatorGetInput');
+
+  @override
+  GenAiPtr generatorGetOutput(GenAiPtr handle, String name) =>
+      throw const GenAiUnsupported('generatorGetOutput');
+
+  @override
+  GenAiPtr generatorGetLogits(GenAiPtr handle) =>
+      throw const GenAiUnsupported('generatorGetLogits');
+
+  @override
+  void generatorSetLogits(GenAiPtr handle, GenAiPtr tensor) =>
+      throw const GenAiUnsupported('generatorSetLogits');
+
+  @override
+  int generatorGetSequenceCount(GenAiPtr handle, int index) =>
+      throw const GenAiUnsupported('generatorGetSequenceCount');
+
+  @override
+  List<int> generatorGetSequenceData(GenAiPtr handle, int index) =>
+      throw const GenAiUnsupported('generatorGetSequenceData');
+
+  @override
+  GenAiPtr generatorGetSpeculativeStats(GenAiPtr handle) =>
+      throw const GenAiUnsupported('generatorGetSpeculativeStats');
+
+  @override
+  void setActiveAdapter(
+          GenAiPtr handle, GenAiPtr adapters, String adapterName) =>
+      throw const GenAiUnsupported('setActiveAdapter');
+
+  @override
+  void destroyPostProcessor(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyPostProcessor');
+
+  @override
+  void postProcessorProcessNext(GenAiPtr handle) =>
+      throw const GenAiUnsupported('postProcessorProcessNext');
+
+  @override
+  void postProcessorFinalize(GenAiPtr handle) =>
+      throw const GenAiUnsupported('postProcessorFinalize');
+
+  @override
+  void postProcessorReset(GenAiPtr handle) =>
+      throw const GenAiUnsupported('postProcessorReset');
+
+  @override
+  void destroyConfig(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyConfig');
+
+  @override
+  GenAiPtr createNonGenerativeSession(GenAiPtr handle) =>
+      throw const GenAiUnsupported('createNonGenerativeSession');
+
+  @override
+  GenAiPtr createConfig(String configPath) =>
+      throw const GenAiUnsupported('createConfig');
+
+  @override
+  GenAiPtr createConfigFromBuffer(String configJson, int configJsonLength) =>
+      throw const GenAiUnsupported('createConfigFromBuffer');
+
+  @override
+  void configAddExternalInitializerData(
+          GenAiPtr handle, String filename, Uint8List data) =>
+      throw const GenAiUnsupported('configAddExternalInitializerData');
+
+  @override
+  void configSetTokenizerData(GenAiPtr handle, String configJson,
+          int configLength, String tokenizerJson, int tokenizerLength) =>
+      throw const GenAiUnsupported('configSetTokenizerData');
+
+  @override
+  GenAiPtr createConfigFromPackageEp(String configPath, String ep) =>
+      throw const GenAiUnsupported('createConfigFromPackageEp');
+
+  @override
+  void configClearProviders(GenAiPtr handle) =>
+      throw const GenAiUnsupported('configClearProviders');
+
+  @override
+  void configAppendProvider(GenAiPtr handle, String provider) =>
+      throw const GenAiUnsupported('configAppendProvider');
+
+  @override
+  void configSetProviderOption(
+          GenAiPtr handle, String provider, String key, String value) =>
+      throw const GenAiUnsupported('configSetProviderOption');
+
+  @override
+  void configAddModelData(
+          GenAiPtr handle, String modelFilename, Uint8List modelData) =>
+      throw const GenAiUnsupported('configAddModelData');
+
+  @override
+  void configRemoveModelData(GenAiPtr handle, String modelFilename) =>
+      throw const GenAiUnsupported('configRemoveModelData');
+
+  @override
+  void configSetDecoderProviderOptionsHardwareDeviceType(
+          GenAiPtr handle, String provider, String hardwareDeviceType) =>
+      throw const GenAiUnsupported(
+          'configSetDecoderProviderOptionsHardwareDeviceType');
+
+  @override
+  void configSetDecoderProviderOptionsHardwareDeviceId(
+          GenAiPtr handle, String provider, int hardwareDeviceId) =>
+      throw const GenAiUnsupported(
+          'configSetDecoderProviderOptionsHardwareDeviceId');
+
+  @override
+  void configSetDecoderProviderOptionsHardwareVendorId(
+          GenAiPtr handle, String provider, int hardwareVendorId) =>
+      throw const GenAiUnsupported(
+          'configSetDecoderProviderOptionsHardwareVendorId');
+
+  @override
+  void configClearDecoderProviderOptionsHardwareDeviceType(
+          GenAiPtr handle, String provider) =>
+      throw const GenAiUnsupported(
+          'configClearDecoderProviderOptionsHardwareDeviceType');
+
+  @override
+  void configClearDecoderProviderOptionsHardwareDeviceId(
+          GenAiPtr handle, String provider) =>
+      throw const GenAiUnsupported(
+          'configClearDecoderProviderOptionsHardwareDeviceId');
+
+  @override
+  void configClearDecoderProviderOptionsHardwareVendorId(
+          GenAiPtr handle, String provider) =>
+      throw const GenAiUnsupported(
+          'configClearDecoderProviderOptionsHardwareVendorId');
+
+  @override
+  void configOverlay(GenAiPtr handle, String json) =>
+      throw const GenAiUnsupported('configOverlay');
+
+  @override
+  GenAiPtr createModelFromConfig(GenAiPtr handle) =>
+      throw const GenAiUnsupported('createModelFromConfig');
+
+  @override
+  GenAiPtr createTokenizerFromConfig(GenAiPtr handle) =>
+      throw const GenAiUnsupported('createTokenizerFromConfig');
+
+  @override
+  void destroyNonGenerativeSession(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyNonGenerativeSession');
+
+  @override
+  String nonGenerativeSessionRunJson(
+          GenAiPtr handle, String request, int requestLength) =>
+      throw const GenAiUnsupported('nonGenerativeSessionRunJson');
+
+  @override
   void destroyNamedTensors(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyNamedTensors');
 
@@ -190,84 +408,6 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('createModelWithRuntimeSettings');
 
   @override
-  void destroyConfig(GenAiPtr handle) =>
-      throw const GenAiUnsupported('destroyConfig');
-
-  @override
-  GenAiPtr createConfig(String configPath) =>
-      throw const GenAiUnsupported('createConfig');
-
-  @override
-  GenAiPtr createConfigFromPackageEp(String configPath, String ep) =>
-      throw const GenAiUnsupported('createConfigFromPackageEp');
-
-  @override
-  void configClearProviders(GenAiPtr handle) =>
-      throw const GenAiUnsupported('configClearProviders');
-
-  @override
-  void configAppendProvider(GenAiPtr handle, String provider) =>
-      throw const GenAiUnsupported('configAppendProvider');
-
-  @override
-  void configSetProviderOption(
-          GenAiPtr handle, String provider, String key, String value) =>
-      throw const GenAiUnsupported('configSetProviderOption');
-
-  @override
-  void configAddModelData(
-          GenAiPtr handle, String modelFilename, Uint8List modelData) =>
-      throw const GenAiUnsupported('configAddModelData');
-
-  @override
-  void configRemoveModelData(GenAiPtr handle, String modelFilename) =>
-      throw const GenAiUnsupported('configRemoveModelData');
-
-  @override
-  void configSetDecoderProviderOptionsHardwareDeviceType(
-          GenAiPtr handle, String provider, String hardwareDeviceType) =>
-      throw const GenAiUnsupported(
-          'configSetDecoderProviderOptionsHardwareDeviceType');
-
-  @override
-  void configSetDecoderProviderOptionsHardwareDeviceId(
-          GenAiPtr handle, String provider, int hardwareDeviceId) =>
-      throw const GenAiUnsupported(
-          'configSetDecoderProviderOptionsHardwareDeviceId');
-
-  @override
-  void configSetDecoderProviderOptionsHardwareVendorId(
-          GenAiPtr handle, String provider, int hardwareVendorId) =>
-      throw const GenAiUnsupported(
-          'configSetDecoderProviderOptionsHardwareVendorId');
-
-  @override
-  void configClearDecoderProviderOptionsHardwareDeviceType(
-          GenAiPtr handle, String provider) =>
-      throw const GenAiUnsupported(
-          'configClearDecoderProviderOptionsHardwareDeviceType');
-
-  @override
-  void configClearDecoderProviderOptionsHardwareDeviceId(
-          GenAiPtr handle, String provider) =>
-      throw const GenAiUnsupported(
-          'configClearDecoderProviderOptionsHardwareDeviceId');
-
-  @override
-  void configClearDecoderProviderOptionsHardwareVendorId(
-          GenAiPtr handle, String provider) =>
-      throw const GenAiUnsupported(
-          'configClearDecoderProviderOptionsHardwareVendorId');
-
-  @override
-  void configOverlay(GenAiPtr handle, String json) =>
-      throw const GenAiUnsupported('configOverlay');
-
-  @override
-  GenAiPtr createModelFromConfig(GenAiPtr handle) =>
-      throw const GenAiUnsupported('createModelFromConfig');
-
-  @override
   void destroyModel(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyModel');
 
@@ -290,6 +430,11 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
   @override
   GenAiPtr createGenerator(GenAiPtr handle, GenAiPtr params) =>
       throw const GenAiUnsupported('createGenerator');
+
+  @override
+  GenAiPtr createMtpGenerator(
+          GenAiPtr handle, GenAiPtr mtpModel, GenAiPtr params) =>
+      throw const GenAiUnsupported('createMtpGenerator');
 
   @override
   GenAiPtr createTokenizer(GenAiPtr handle) =>
@@ -338,89 +483,91 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('generatorParamsGetSearchBool');
 
   @override
-  GenAiPtr createRequest(GenAiPtr handle) =>
-      throw const GenAiUnsupported('createRequest');
+  void generatorParamsSetSpeculativeNumber(
+          GenAiPtr handle, String name, double value) =>
+      throw const GenAiUnsupported('generatorParamsSetSpeculativeNumber');
 
   @override
-  void destroyGenerator(GenAiPtr handle) =>
-      throw const GenAiUnsupported('destroyGenerator');
+  double generatorParamsGetSpeculativeNumber(GenAiPtr handle, String name) =>
+      throw const GenAiUnsupported('generatorParamsGetSpeculativeNumber');
 
   @override
-  bool generatorIsDone(GenAiPtr handle) =>
-      throw const GenAiUnsupported('generatorIsDone');
+  void generatorParamsSetSpeculativeBool(
+          GenAiPtr handle, String name, bool value) =>
+      throw const GenAiUnsupported('generatorParamsSetSpeculativeBool');
 
   @override
-  bool generatorIsSessionTerminated(GenAiPtr handle) =>
-      throw const GenAiUnsupported('generatorIsSessionTerminated');
+  bool generatorParamsGetSpeculativeBool(GenAiPtr handle, String name) =>
+      throw const GenAiUnsupported('generatorParamsGetSpeculativeBool');
 
   @override
-  void generatorSetModelInput(GenAiPtr handle, String name, GenAiPtr tensor) =>
-      throw const GenAiUnsupported('generatorSetModelInput');
+  void destroyMtpGenerator(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyMtpGenerator');
 
   @override
-  void generatorSetInputs(GenAiPtr handle, GenAiPtr namedTensors) =>
-      throw const GenAiUnsupported('generatorSetInputs');
+  void mtpGeneratorAppendTokens(GenAiPtr handle, List<int> inputIds) =>
+      throw const GenAiUnsupported('mtpGeneratorAppendTokens');
 
   @override
-  void generatorAppendTokenSequences(GenAiPtr handle, GenAiPtr pSequences) =>
-      throw const GenAiUnsupported('generatorAppendTokenSequences');
+  void mtpGeneratorGenerateNextToken(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorGenerateNextToken');
 
   @override
-  void generatorAppendTokens(GenAiPtr handle, List<int> inputIds) =>
-      throw const GenAiUnsupported('generatorAppendTokens');
+  void mtpGeneratorReset(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorReset');
 
   @override
-  int generatorTokenCount(GenAiPtr handle) =>
-      throw const GenAiUnsupported('generatorTokenCount');
+  bool mtpGeneratorIsDone(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorIsDone');
 
   @override
-  void generatorGenerateNextToken(GenAiPtr handle) =>
-      throw const GenAiUnsupported('generatorGenerateNextToken');
+  int mtpGeneratorGetSequenceCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorGetSequenceCount');
 
   @override
-  List<int> generatorGetNextTokens(GenAiPtr handle) =>
-      throw const GenAiUnsupported('generatorGetNextTokens');
+  List<int> mtpGeneratorGetSequenceData(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorGetSequenceData');
 
   @override
-  void generatorSetRuntimeOption(GenAiPtr handle, String key, String value) =>
-      throw const GenAiUnsupported('generatorSetRuntimeOption');
+  int mtpGeneratorGetForwardCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorGetForwardCount');
 
   @override
-  void generatorRewindTo(GenAiPtr handle, int newLength) =>
-      throw const GenAiUnsupported('generatorRewindTo');
+  int mtpGeneratorGetAcceptCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorGetAcceptCount');
 
   @override
-  GenAiPtr generatorGetInput(GenAiPtr handle, String name) =>
-      throw const GenAiUnsupported('generatorGetInput');
+  int mtpGeneratorGetTrialCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorGetTrialCount');
 
   @override
-  GenAiPtr generatorGetOutput(GenAiPtr handle, String name) =>
-      throw const GenAiUnsupported('generatorGetOutput');
+  GenAiPtr mtpGeneratorGetSpeculativeStats(GenAiPtr handle) =>
+      throw const GenAiUnsupported('mtpGeneratorGetSpeculativeStats');
 
   @override
-  GenAiPtr generatorGetLogits(GenAiPtr handle) =>
-      throw const GenAiUnsupported('generatorGetLogits');
+  void destroySpeculativeStats(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroySpeculativeStats');
 
   @override
-  void generatorSetLogits(GenAiPtr handle, GenAiPtr tensor) =>
-      throw const GenAiUnsupported('generatorSetLogits');
+  int speculativeStatsGetAcceptanceLengthHistogramSize(GenAiPtr handle) =>
+      throw const GenAiUnsupported(
+          'speculativeStatsGetAcceptanceLengthHistogramSize');
 
   @override
-  int generatorGetSequenceCount(GenAiPtr handle, int index) =>
-      throw const GenAiUnsupported('generatorGetSequenceCount');
+  double speculativeStatsGetNumber(GenAiPtr handle, String name) =>
+      throw const GenAiUnsupported('speculativeStatsGetNumber');
 
   @override
-  List<int> generatorGetSequenceData(GenAiPtr handle, int index) =>
-      throw const GenAiUnsupported('generatorGetSequenceData');
-
-  @override
-  void setActiveAdapter(
-          GenAiPtr handle, GenAiPtr adapters, String adapterName) =>
-      throw const GenAiUnsupported('setActiveAdapter');
+  bool speculativeStatsGetBool(GenAiPtr handle, String name) =>
+      throw const GenAiUnsupported('speculativeStatsGetBool');
 
   @override
   void destroyTokenizer(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyTokenizer');
+
+  @override
+  GenAiPtr createTokenizerFromPath(String configPath) =>
+      throw const GenAiUnsupported('createTokenizerFromPath');
 
   @override
   void updateTokenizerOptions(GenAiPtr handle, Map<String, String> options) =>
@@ -534,6 +681,10 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('tokenizerStreamDecode');
 
   @override
+  void tokenizerStreamReset(GenAiPtr handle) =>
+      throw const GenAiUnsupported('tokenizerStreamReset');
+
+  @override
   void destroyTensor(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyTensor');
 
@@ -576,48 +727,137 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('destroyEngine');
 
   @override
-  GenAiPtr engineStep(GenAiPtr handle) =>
-      throw const GenAiUnsupported('engineStep');
+  GenAiPtr engineGetCapabilities(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineGetCapabilities');
+
+  @override
+  GenAiPtr createEngineEventBuffer(GenAiPtr handle, int capacity) =>
+      throw const GenAiUnsupported('createEngineEventBuffer');
+
+  @override
+  void engineRun(GenAiPtr handle, GenAiPtr buffer) =>
+      throw const GenAiUnsupported('engineRun');
 
   @override
   bool engineHasPendingRequests(GenAiPtr handle) =>
       throw const GenAiUnsupported('engineHasPendingRequests');
 
   @override
-  void engineAddRequest(GenAiPtr handle, GenAiPtr request) =>
-      throw const GenAiUnsupported('engineAddRequest');
+  GenAiPtr engineCreateRequest(GenAiPtr handle, GenAiPtr options) =>
+      throw const GenAiUnsupported('engineCreateRequest');
 
   @override
-  void engineRemoveRequest(GenAiPtr handle, GenAiPtr request) =>
-      throw const GenAiUnsupported('engineRemoveRequest');
+  int engineMaxDraftTokensPerProposal(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineMaxDraftTokensPerProposal');
+
+  @override
+  GenAiPtr engineGetSpeculativeStats(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineGetSpeculativeStats');
+
+  @override
+  void destroyEngineCapabilities(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyEngineCapabilities');
+
+  @override
+  int engineCapabilitiesGetConfiguredMaxBatchSize(GenAiPtr handle) =>
+      throw const GenAiUnsupported(
+          'engineCapabilitiesGetConfiguredMaxBatchSize');
+
+  @override
+  int engineCapabilitiesGetMaxScheduledTokens(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineCapabilitiesGetMaxScheduledTokens');
+
+  @override
+  void destroyEngineEventBuffer(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyEngineEventBuffer');
+
+  @override
+  int engineEventBufferGetCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventBufferGetCount');
+
+  @override
+  EngineEvent engineEventBufferGet(GenAiPtr handle, int index) =>
+      throw const GenAiUnsupported('engineEventBufferGet');
+
+  @override
+  void destroyRequestOptions(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyRequestOptions');
+
+  @override
+  GenAiPtr createRequestOptions() =>
+      throw const GenAiUnsupported('createRequestOptions');
 
   @override
   void destroyRequest(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyRequest');
 
   @override
-  void requestAddTokens(GenAiPtr handle, GenAiPtr tokens) =>
-      throw const GenAiUnsupported('requestAddTokens');
+  GenAiPtr requestCreateTurnOptions(GenAiPtr handle) =>
+      throw const GenAiUnsupported('requestCreateTurnOptions');
 
   @override
-  void requestSetOpaqueData(GenAiPtr handle, GenAiPtr opaqueData) =>
-      throw const GenAiUnsupported('requestSetOpaqueData');
+  void requestClose(GenAiPtr handle) =>
+      throw const GenAiUnsupported('requestClose');
 
   @override
-  GenAiPtr requestGetOpaqueData(GenAiPtr handle) =>
-      throw const GenAiUnsupported('requestGetOpaqueData');
+  void requestSetDraftTokens(GenAiPtr handle, GenAiPtr tokens) =>
+      throw const GenAiUnsupported('requestSetDraftTokens');
 
   @override
-  bool requestHasUnseenTokens(GenAiPtr handle) =>
-      throw const GenAiUnsupported('requestHasUnseenTokens');
+  void destroyTurnOptions(GenAiPtr handle) =>
+      throw const GenAiUnsupported('destroyTurnOptions');
 
   @override
-  int requestGetUnseenToken(GenAiPtr handle) =>
-      throw const GenAiUnsupported('requestGetUnseenToken');
+  void turnOptionsSetDoSample(GenAiPtr handle, bool doSample) =>
+      throw const GenAiUnsupported('turnOptionsSetDoSample');
 
   @override
-  bool requestIsDone(GenAiPtr handle) =>
-      throw const GenAiUnsupported('requestIsDone');
+  void turnOptionsSetTemperature(GenAiPtr handle, double temperature) =>
+      throw const GenAiUnsupported('turnOptionsSetTemperature');
+
+  @override
+  void turnOptionsSetTopP(GenAiPtr handle, double topP) =>
+      throw const GenAiUnsupported('turnOptionsSetTopP');
+
+  @override
+  void turnOptionsSetTopK(GenAiPtr handle, int topK) =>
+      throw const GenAiUnsupported('turnOptionsSetTopK');
+
+  @override
+  void turnOptionsSetRepetitionPenalty(
+          GenAiPtr handle, double repetitionPenalty) =>
+      throw const GenAiUnsupported('turnOptionsSetRepetitionPenalty');
+
+  @override
+  void turnOptionsSetNoRepeatNgramSize(
+          GenAiPtr handle, int noRepeatNgramSize) =>
+      throw const GenAiUnsupported('turnOptionsSetNoRepeatNgramSize');
+
+  @override
+  void turnOptionsClearSeed(GenAiPtr handle) =>
+      throw const GenAiUnsupported('turnOptionsClearSeed');
+
+  @override
+  void turnOptionsSetStopStrings(GenAiPtr handle, GenAiPtr stopStrings) =>
+      throw const GenAiUnsupported('turnOptionsSetStopStrings');
+
+  @override
+  void turnOptionsSetGuidance(
+          GenAiPtr handle, String guidanceType, String guidanceData) =>
+      throw const GenAiUnsupported('turnOptionsSetGuidance');
+
+  @override
+  void turnOptionsClearGuidance(GenAiPtr handle) =>
+      throw const GenAiUnsupported('turnOptionsClearGuidance');
+
+  @override
+  void turnOptionsReset(GenAiPtr handle) =>
+      throw const GenAiUnsupported('turnOptionsReset');
+
+  @override
+  void turnOptionsSetDelimitedGuidance(GenAiPtr handle, int openingToken,
+          int closingToken, String grammar) =>
+      throw const GenAiUnsupported('turnOptionsSetDelimitedGuidance');
 
   @override
   void destroyStreamingProcessor(GenAiPtr handle) =>
