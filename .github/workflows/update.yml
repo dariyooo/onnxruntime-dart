@@ -148,9 +148,15 @@ jobs:
           # The mention is what notifies the owner.
           body="@$GITHUB_REPOSITORY_OWNER Upstream released $VERSION. The full pipeline is running on this"
           body="$body branch: $run?query=branch%3A$BRANCH"
-          body="$body"$'\n\n'"Once it is merged, push the tag"
-          body="$body \`$COMPONENT-v$VERSION\` to publish the binaries, then"
-          body="$body publish the two packages to pub.dev."
+          # The binaries are sometimes released before the Dart package is ready.
+          tag="$COMPONENT-v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            body="$body"$'\n\n'"The binaries are already released as \`$tag\`."
+            body="$body Once this is merged, publish what pub.dev does not have yet."
+          else
+            body="$body"$'\n\n'"Once it is merged, push the tag \`$tag\` to publish the"
+            body="$body binaries, then publish the two packages to pub.dev."
+          fi
           url=$(gh pr create --base main --head "$BRANCH" --title "$title" \
             --body "$body")
 

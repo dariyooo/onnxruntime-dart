@@ -1,4 +1,4 @@
-2 of 150 functions are not wrapped.
+2 of 243 functions are not wrapped.
 
 The two OgaResult calls are deliberate rather than pending. OgaResult is
 how the C API reports failure, and check() in ffi_support.dart reads and

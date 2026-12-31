@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0
+
+- ONNX Runtime GenAI 0.20.0.
+
 ## 0.15.2+2
 
 - The iOS simulator library holds only arm64, because Flutter rejects one that

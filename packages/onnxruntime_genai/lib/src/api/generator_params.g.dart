@@ -35,6 +35,19 @@ final class GeneratorParams extends GenAiHandle {
   bool getSearchBool(String name) =>
       _calls.generatorParamsGetSearchBool(handle, name);
 
-  /// Wraps `OgaCreateRequest`.
-  Request createRequest() => Request._(_calls.createRequest(handle));
+  /// Wraps `OgaGeneratorParamsSetSpeculativeNumber`.
+  void setSpeculativeNumber(String name, double value) =>
+      _calls.generatorParamsSetSpeculativeNumber(handle, name, value);
+
+  /// Wraps `OgaGeneratorParamsGetSpeculativeNumber`.
+  double getSpeculativeNumber(String name) =>
+      _calls.generatorParamsGetSpeculativeNumber(handle, name);
+
+  /// Wraps `OgaGeneratorParamsSetSpeculativeBool`.
+  void setSpeculativeBool(String name, bool value) =>
+      _calls.generatorParamsSetSpeculativeBool(handle, name, value);
+
+  /// Wraps `OgaGeneratorParamsGetSpeculativeBool`.
+  bool getSpeculativeBool(String name) =>
+      _calls.generatorParamsGetSpeculativeBool(handle, name);
 }

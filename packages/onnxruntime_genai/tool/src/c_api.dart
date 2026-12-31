@@ -76,32 +76,55 @@ final class CFunction {
   String? get owner {
     for (final parameter in parameters) {
       final type = parameter.pointee;
-      if (type.startsWith('Oga') && !notAHandle.contains(type)) return type;
+      if (type.startsWith('Oga') && !isNotAHandle(type)) return type;
     }
     return null;
   }
 }
 
-/// Types that begin with Oga and are not opaque handles.
-///
-/// OgaResult is how failure is reported and support.dart owns it. OgaElementType
-/// is an enum passed by value. Neither is something a caller holds and releases,
-/// and taking either for a handle produces a class with no destructor.
-const notAHandle = {'OgaResult', 'OgaElementType'};
+/// A `#define` that names one value of an integer type.
+typedef CConstant = ({String type, String name, String value});
 
-/// Every function the header exports, in declaration order.
-List<CFunction> readCApi(File header) {
+/// What the header declares.
+typedef CApi = ({List<CFunction> functions, List<CConstant> constants});
+
+/// Every function and constant the header exports, in declaration order.
+CApi readCApi(File header) {
+  final source = header.readAsStringSync();
+  enums.addAll([
+    for (final match in RegExp(r'typedef enum (Oga\w+)').allMatches(source))
+      match.group(1)!,
+  ]);
+  for (final match
+      in RegExp(r'typedef (u?int\d+_t) (Oga\w+);').allMatches(source)) {
+    integers[match.group(2)!] = match.group(1)!;
+  }
+  final constants = <CConstant>[
+    // #define OgaFinishReason_Eos ((OgaFinishReason)1), or (1u << 1).
+    for (final match in RegExp(
+      r'#define Oga\w+?_(\w+) \(\((Oga\w+)\)\(?([\du< ]+)\)',
+    ).allMatches(source))
+      (
+        type: match.group(2)!,
+        name: match.group(1)!,
+        value: match.group(3)!.replaceAll('u', ''),
+      ),
+  ];
+  return (functions: _readFunctions(source), constants: constants);
+}
+
+List<CFunction> _readFunctions(String source) {
   // Continuations joined first: a declaration may be wrapped across lines, and
   // matching per line would silently drop the long ones.
-  final text = header
-      .readAsStringSync()
+  final text = source
       .replaceAll(RegExp(r'\s*\n\s*'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ');
 
   // The doc comment is part of the match so that ownership travels with the
-  // declaration it belongs to.
+  // declaration it belongs to. Only the last one, or a function would inherit
+  // the comments of the types declared above it.
   final declaration = RegExp(
-    r'(/\*\*.*?\*/)?\s*OGA_EXPORT\s+([A-Za-z_0-9 ]+?\**)\s*OGA_API_CALL\s+'
+    r'(/\*\*(?:(?!\*/).)*\*/)?\s*OGA_EXPORT\s+([A-Za-z_0-9 ]+?\**)\s*OGA_API_CALL\s+'
     r'(\w+)\s*\(([^;]*?)\)\s*;',
   );
 

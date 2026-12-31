@@ -17,4 +17,7 @@ final class TokenizerStream extends GenAiHandle {
 
   /// Wraps `OgaTokenizerStreamDecode`.
   String decode(int token) => _calls.tokenizerStreamDecode(handle, token);
+
+  /// Wraps `OgaTokenizerStreamReset`.
+  void reset() => _calls.tokenizerStreamReset(handle);
 }

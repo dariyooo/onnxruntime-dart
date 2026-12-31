@@ -52,6 +52,212 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaUnregisterExecutionProviderLibrary`.
   void unregisterExecutionProviderLibrary(String registrationName);
 
+  /// Wraps `OgaDestroyGenerator`.
+  void destroyGenerator(GenAiPtr handle);
+
+  /// Wraps `OgaCreateASRPostProcessor`.
+  GenAiPtr createASRPostProcessor(GenAiPtr handle);
+
+  /// Wraps `OgaGenerator_IsDone`.
+  bool generatorIsDone(GenAiPtr handle);
+
+  /// Wraps `OgaGenerator_IsSessionTerminated`.
+  bool generatorIsSessionTerminated(GenAiPtr handle);
+
+  /// Wraps `OgaGenerator_SetModelInput`.
+  void generatorSetModelInput(GenAiPtr handle, String name, GenAiPtr tensor);
+
+  /// Wraps `OgaGenerator_SetInputs`.
+  void generatorSetInputs(GenAiPtr handle, GenAiPtr namedTensors);
+
+  /// Wraps `OgaGenerator_AppendTokenSequences`.
+  void generatorAppendTokenSequences(GenAiPtr handle, GenAiPtr pSequences);
+
+  /// Wraps `OgaGenerator_AppendTokens`.
+  void generatorAppendTokens(GenAiPtr handle, List<int> inputIds);
+
+  /// Wraps `OgaGenerator_TokenCount`.
+  int generatorTokenCount(GenAiPtr handle);
+
+  /// Wraps `OgaGenerator_GenerateNextToken`.
+  void generatorGenerateNextToken(GenAiPtr handle);
+
+  /// Wraps `OgaGenerator_GetNextTokens`.
+  List<int> generatorGetNextTokens(GenAiPtr handle);
+
+  /// Wraps `OgaGenerator_SetRuntimeOption`.
+  void generatorSetRuntimeOption(GenAiPtr handle, String key, String value);
+
+  /// Wraps `OgaGenerator_RewindTo`.
+  void generatorRewindTo(GenAiPtr handle, int newLength);
+
+  /// Wraps `OgaGenerator_SnapshotState`.
+  void generatorSnapshotState(GenAiPtr handle);
+
+  /// Wraps `OgaGenerator_SetHiddenStates`.
+  void generatorSetHiddenStates(GenAiPtr handle, GenAiPtr hiddenStates);
+
+  /// Wraps `OgaGenerator_GetInput`.
+  GenAiPtr generatorGetInput(GenAiPtr handle, String name);
+
+  /// Wraps `OgaGenerator_GetOutput`.
+  GenAiPtr generatorGetOutput(GenAiPtr handle, String name);
+
+  /// Wraps `OgaGenerator_GetLogits`.
+  GenAiPtr generatorGetLogits(GenAiPtr handle);
+
+  /// Wraps `OgaGenerator_SetLogits`.
+  void generatorSetLogits(GenAiPtr handle, GenAiPtr tensor);
+
+  /// Wraps `OgaGenerator_GetSequenceCount`.
+  int generatorGetSequenceCount(GenAiPtr handle, int index);
+
+  /// Wraps `OgaGenerator_GetSequenceData`.
+  List<int> generatorGetSequenceData(GenAiPtr handle, int index);
+
+  /// Wraps `OgaGenerator_GetSpeculativeStats`.
+  GenAiPtr generatorGetSpeculativeStats(GenAiPtr handle);
+
+  /// Wraps `OgaSetActiveAdapter`.
+  void setActiveAdapter(GenAiPtr handle, GenAiPtr adapters, String adapterName);
+
+  /// Wraps `OgaASRPostProcessorAsPostProcessor`.
+  GenAiPtr aSRPostProcessorAsPostProcessor(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorGetResultCount`.
+  int aSRPostProcessorGetResultCount(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorGetResult`.
+  GenAiPtr aSRPostProcessorGetResult(GenAiPtr handle, int index);
+
+  /// Wraps `OgaDestroyPostProcessor`.
+  void destroyPostProcessor(GenAiPtr handle);
+
+  /// Wraps `OgaPostProcessorProcessNext`.
+  void postProcessorProcessNext(GenAiPtr handle);
+
+  /// Wraps `OgaPostProcessorFinalize`.
+  void postProcessorFinalize(GenAiPtr handle);
+
+  /// Wraps `OgaPostProcessorReset`.
+  void postProcessorReset(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorResultGetText`.
+  String? aSRPostProcessorResultGetText(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorResultGetTimestampResult`.
+  GenAiPtr aSRPostProcessorResultGetTimestampResult(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampResultGetWordCount`.
+  int aSRPostProcessorTimestampResultGetWordCount(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampResultGetSegmentCount`.
+  int aSRPostProcessorTimestampResultGetSegmentCount(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampResultGetTimestampRecord`.
+  GenAiPtr aSRPostProcessorTimestampResultGetTimestampRecord(
+      GenAiPtr handle, int kind, int index);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetText`.
+  String? aSRPostProcessorTimestampRecordGetText(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetStartFrame`.
+  int aSRPostProcessorTimestampRecordGetStartFrame(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetStopFrame`.
+  int aSRPostProcessorTimestampRecordGetStopFrame(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetStartTime`.
+  int aSRPostProcessorTimestampRecordGetStartTime(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetStopTime`.
+  int aSRPostProcessorTimestampRecordGetStopTime(GenAiPtr handle);
+
+  /// Wraps `OgaDestroyConfig`.
+  void destroyConfig(GenAiPtr handle);
+
+  /// Wraps `OgaCreateNonGenerativeSession`.
+  GenAiPtr createNonGenerativeSession(GenAiPtr handle);
+
+  /// Wraps `OgaCreateConfig`.
+  GenAiPtr createConfig(String configPath);
+
+  /// Wraps `OgaCreateConfigFromBuffer`.
+  GenAiPtr createConfigFromBuffer(String configJson, int configJsonLength);
+
+  /// Wraps `OgaConfigAddExternalInitializerData`.
+  void configAddExternalInitializerData(
+      GenAiPtr handle, String filename, Uint8List data);
+
+  /// Wraps `OgaConfigSetTokenizerData`.
+  void configSetTokenizerData(GenAiPtr handle, String configJson,
+      int configLength, String tokenizerJson, int tokenizerLength);
+
+  /// Wraps `OgaCreateConfigFromPackageEp`.
+  GenAiPtr createConfigFromPackageEp(String configPath, String ep);
+
+  /// Wraps `OgaConfigClearProviders`.
+  void configClearProviders(GenAiPtr handle);
+
+  /// Wraps `OgaConfigAppendProvider`.
+  void configAppendProvider(GenAiPtr handle, String provider);
+
+  /// Wraps `OgaConfigSetProviderOption`.
+  void configSetProviderOption(
+      GenAiPtr handle, String provider, String key, String value);
+
+  /// Wraps `OgaConfigAddModelData`.
+  ///
+  /// Keeps the buffer it is given rather than copying it, so that
+  /// memory must outlive the handle. It is the caller's to allocate
+  /// and to free, and freeing it first leaves the handle pointing
+  /// at nothing.
+  void configAddModelData(
+      GenAiPtr handle, String modelFilename, Uint8List modelData);
+
+  /// Wraps `OgaConfigRemoveModelData`.
+  void configRemoveModelData(GenAiPtr handle, String modelFilename);
+
+  /// Wraps `OgaConfigSetDecoderProviderOptionsHardwareDeviceType`.
+  void configSetDecoderProviderOptionsHardwareDeviceType(
+      GenAiPtr handle, String provider, String hardwareDeviceType);
+
+  /// Wraps `OgaConfigSetDecoderProviderOptionsHardwareDeviceId`.
+  void configSetDecoderProviderOptionsHardwareDeviceId(
+      GenAiPtr handle, String provider, int hardwareDeviceId);
+
+  /// Wraps `OgaConfigSetDecoderProviderOptionsHardwareVendorId`.
+  void configSetDecoderProviderOptionsHardwareVendorId(
+      GenAiPtr handle, String provider, int hardwareVendorId);
+
+  /// Wraps `OgaConfigClearDecoderProviderOptionsHardwareDeviceType`.
+  void configClearDecoderProviderOptionsHardwareDeviceType(
+      GenAiPtr handle, String provider);
+
+  /// Wraps `OgaConfigClearDecoderProviderOptionsHardwareDeviceId`.
+  void configClearDecoderProviderOptionsHardwareDeviceId(
+      GenAiPtr handle, String provider);
+
+  /// Wraps `OgaConfigClearDecoderProviderOptionsHardwareVendorId`.
+  void configClearDecoderProviderOptionsHardwareVendorId(
+      GenAiPtr handle, String provider);
+
+  /// Wraps `OgaConfigOverlay`.
+  void configOverlay(GenAiPtr handle, String json);
+
+  /// Wraps `OgaCreateModelFromConfig`.
+  GenAiPtr createModelFromConfig(GenAiPtr handle);
+
+  /// Wraps `OgaCreateTokenizerFromConfig`.
+  GenAiPtr createTokenizerFromConfig(GenAiPtr handle);
+
+  /// Wraps `OgaDestroyNonGenerativeSession`.
+  void destroyNonGenerativeSession(GenAiPtr handle);
+
+  /// Wraps `OgaNonGenerativeSessionRunJson`.
+  String nonGenerativeSessionRunJson(
+      GenAiPtr handle, String request, int requestLength);
+
   /// Wraps `OgaDestroyNamedTensors`.
   void destroyNamedTensors(GenAiPtr handle);
 
@@ -149,67 +355,6 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaCreateModelWithRuntimeSettings`.
   GenAiPtr createModelWithRuntimeSettings(GenAiPtr handle, String configPath);
 
-  /// Wraps `OgaDestroyConfig`.
-  void destroyConfig(GenAiPtr handle);
-
-  /// Wraps `OgaCreateConfig`.
-  GenAiPtr createConfig(String configPath);
-
-  /// Wraps `OgaCreateConfigFromPackageEp`.
-  GenAiPtr createConfigFromPackageEp(String configPath, String ep);
-
-  /// Wraps `OgaConfigClearProviders`.
-  void configClearProviders(GenAiPtr handle);
-
-  /// Wraps `OgaConfigAppendProvider`.
-  void configAppendProvider(GenAiPtr handle, String provider);
-
-  /// Wraps `OgaConfigSetProviderOption`.
-  void configSetProviderOption(
-      GenAiPtr handle, String provider, String key, String value);
-
-  /// Wraps `OgaConfigAddModelData`.
-  ///
-  /// Keeps the buffer it is given rather than copying it, so that
-  /// memory must outlive the handle. It is the caller's to allocate
-  /// and to free, and freeing it first leaves the handle pointing
-  /// at nothing.
-  void configAddModelData(
-      GenAiPtr handle, String modelFilename, Uint8List modelData);
-
-  /// Wraps `OgaConfigRemoveModelData`.
-  void configRemoveModelData(GenAiPtr handle, String modelFilename);
-
-  /// Wraps `OgaConfigSetDecoderProviderOptionsHardwareDeviceType`.
-  void configSetDecoderProviderOptionsHardwareDeviceType(
-      GenAiPtr handle, String provider, String hardwareDeviceType);
-
-  /// Wraps `OgaConfigSetDecoderProviderOptionsHardwareDeviceId`.
-  void configSetDecoderProviderOptionsHardwareDeviceId(
-      GenAiPtr handle, String provider, int hardwareDeviceId);
-
-  /// Wraps `OgaConfigSetDecoderProviderOptionsHardwareVendorId`.
-  void configSetDecoderProviderOptionsHardwareVendorId(
-      GenAiPtr handle, String provider, int hardwareVendorId);
-
-  /// Wraps `OgaConfigClearDecoderProviderOptionsHardwareDeviceType`.
-  void configClearDecoderProviderOptionsHardwareDeviceType(
-      GenAiPtr handle, String provider);
-
-  /// Wraps `OgaConfigClearDecoderProviderOptionsHardwareDeviceId`.
-  void configClearDecoderProviderOptionsHardwareDeviceId(
-      GenAiPtr handle, String provider);
-
-  /// Wraps `OgaConfigClearDecoderProviderOptionsHardwareVendorId`.
-  void configClearDecoderProviderOptionsHardwareVendorId(
-      GenAiPtr handle, String provider);
-
-  /// Wraps `OgaConfigOverlay`.
-  void configOverlay(GenAiPtr handle, String json);
-
-  /// Wraps `OgaCreateModelFromConfig`.
-  GenAiPtr createModelFromConfig(GenAiPtr handle);
-
   /// Wraps `OgaDestroyModel`.
   void destroyModel(GenAiPtr handle);
 
@@ -228,6 +373,10 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaCreateGenerator`.
   GenAiPtr createGenerator(GenAiPtr handle, GenAiPtr params);
 
+  /// Wraps `OgaCreateMtpGenerator`.
+  GenAiPtr createMtpGenerator(
+      GenAiPtr handle, GenAiPtr mtpModel, GenAiPtr params);
+
   /// Wraps `OgaCreateTokenizer`.
   GenAiPtr createTokenizer(GenAiPtr handle);
 
@@ -238,11 +387,6 @@ abstract interface class GenAiCalls {
   GenAiPtr createAdapters(GenAiPtr handle);
 
   /// Wraps `OgaCreateEngine`.
-  ///
-  /// Keeps the buffer it is given rather than copying it, so that
-  /// memory must outlive the handle. It is the caller's to allocate
-  /// and to free, and freeing it first leaves the handle pointing
-  /// at nothing.
   GenAiPtr createEngine(GenAiPtr handle);
 
   /// Wraps `OgaCreateStreamingProcessor`.
@@ -268,68 +412,77 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaGeneratorParamsGetSearchBool`.
   bool generatorParamsGetSearchBool(GenAiPtr handle, String name);
 
-  /// Wraps `OgaCreateRequest`.
-  GenAiPtr createRequest(GenAiPtr handle);
+  /// Wraps `OgaGeneratorParamsSetSpeculativeNumber`.
+  void generatorParamsSetSpeculativeNumber(
+      GenAiPtr handle, String name, double value);
 
-  /// Wraps `OgaDestroyGenerator`.
-  void destroyGenerator(GenAiPtr handle);
+  /// Wraps `OgaGeneratorParamsGetSpeculativeNumber`.
+  double generatorParamsGetSpeculativeNumber(GenAiPtr handle, String name);
 
-  /// Wraps `OgaGenerator_IsDone`.
-  bool generatorIsDone(GenAiPtr handle);
+  /// Wraps `OgaGeneratorParamsSetSpeculativeBool`.
+  void generatorParamsSetSpeculativeBool(
+      GenAiPtr handle, String name, bool value);
 
-  /// Wraps `OgaGenerator_IsSessionTerminated`.
-  bool generatorIsSessionTerminated(GenAiPtr handle);
+  /// Wraps `OgaGeneratorParamsGetSpeculativeBool`.
+  bool generatorParamsGetSpeculativeBool(GenAiPtr handle, String name);
 
-  /// Wraps `OgaGenerator_SetModelInput`.
-  void generatorSetModelInput(GenAiPtr handle, String name, GenAiPtr tensor);
+  /// Wraps `OgaDestroyMtpGenerator`.
+  void destroyMtpGenerator(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_SetInputs`.
-  void generatorSetInputs(GenAiPtr handle, GenAiPtr namedTensors);
+  /// Wraps `OgaMtpGenerator_AppendTokens`.
+  void mtpGeneratorAppendTokens(GenAiPtr handle, List<int> inputIds);
 
-  /// Wraps `OgaGenerator_AppendTokenSequences`.
-  void generatorAppendTokenSequences(GenAiPtr handle, GenAiPtr pSequences);
+  /// Wraps `OgaMtpGenerator_GenerateNextToken`.
+  void mtpGeneratorGenerateNextToken(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_AppendTokens`.
-  void generatorAppendTokens(GenAiPtr handle, List<int> inputIds);
+  /// Wraps `OgaMtpGenerator_Reset`.
+  void mtpGeneratorReset(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_TokenCount`.
-  int generatorTokenCount(GenAiPtr handle);
+  /// Wraps `OgaMtpGenerator_IsDone`.
+  bool mtpGeneratorIsDone(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_GenerateNextToken`.
-  void generatorGenerateNextToken(GenAiPtr handle);
+  /// Wraps `OgaMtpGenerator_GetSequenceCount`.
+  int mtpGeneratorGetSequenceCount(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_GetNextTokens`.
-  List<int> generatorGetNextTokens(GenAiPtr handle);
+  /// Wraps `OgaMtpGenerator_GetSequenceData`.
+  List<int> mtpGeneratorGetSequenceData(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_SetRuntimeOption`.
-  void generatorSetRuntimeOption(GenAiPtr handle, String key, String value);
+  /// Wraps `OgaMtpGenerator_GetForwardCount`.
+  int mtpGeneratorGetForwardCount(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_RewindTo`.
-  void generatorRewindTo(GenAiPtr handle, int newLength);
+  /// Wraps `OgaMtpGenerator_GetAcceptCount`.
+  int mtpGeneratorGetAcceptCount(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_GetInput`.
-  GenAiPtr generatorGetInput(GenAiPtr handle, String name);
+  /// Wraps `OgaMtpGenerator_GetTrialCount`.
+  int mtpGeneratorGetTrialCount(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_GetOutput`.
-  GenAiPtr generatorGetOutput(GenAiPtr handle, String name);
+  /// Wraps `OgaMtpGenerator_GetSpeculativeStats`.
+  GenAiPtr mtpGeneratorGetSpeculativeStats(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_GetLogits`.
-  GenAiPtr generatorGetLogits(GenAiPtr handle);
+  /// Wraps `OgaDestroySpeculativeStats`.
+  void destroySpeculativeStats(GenAiPtr handle);
 
-  /// Wraps `OgaGenerator_SetLogits`.
-  void generatorSetLogits(GenAiPtr handle, GenAiPtr tensor);
+  /// Wraps `OgaSpeculativeStatsGetCount`.
+  int speculativeStatsGetCount(GenAiPtr handle, String name);
 
-  /// Wraps `OgaGenerator_GetSequenceCount`.
-  int generatorGetSequenceCount(GenAiPtr handle, int index);
+  /// Wraps `OgaSpeculativeStatsGetAcceptanceLengthCount`.
+  int speculativeStatsGetAcceptanceLengthCount(
+      GenAiPtr handle, int acceptedLength);
 
-  /// Wraps `OgaGenerator_GetSequenceData`.
-  List<int> generatorGetSequenceData(GenAiPtr handle, int index);
+  /// Wraps `OgaSpeculativeStatsGetAcceptanceLengthHistogramSize`.
+  int speculativeStatsGetAcceptanceLengthHistogramSize(GenAiPtr handle);
 
-  /// Wraps `OgaSetActiveAdapter`.
-  void setActiveAdapter(GenAiPtr handle, GenAiPtr adapters, String adapterName);
+  /// Wraps `OgaSpeculativeStatsGetNumber`.
+  double speculativeStatsGetNumber(GenAiPtr handle, String name);
+
+  /// Wraps `OgaSpeculativeStatsGetBool`.
+  bool speculativeStatsGetBool(GenAiPtr handle, String name);
 
   /// Wraps `OgaDestroyTokenizer`.
   void destroyTokenizer(GenAiPtr handle);
+
+  /// Wraps `OgaCreateTokenizerFromPath`.
+  GenAiPtr createTokenizerFromPath(String configPath);
 
   /// Wraps `OgaUpdateTokenizerOptions`.
   ///
@@ -421,6 +574,9 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaTokenizerStreamDecode`.
   String tokenizerStreamDecode(GenAiPtr handle, int token);
 
+  /// Wraps `OgaTokenizerStreamReset`.
+  void tokenizerStreamReset(GenAiPtr handle);
+
   /// Wraps `OgaDestroyTensor`.
   void destroyTensor(GenAiPtr handle);
 
@@ -457,43 +613,174 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaDestroyEngine`.
   void destroyEngine(GenAiPtr handle);
 
-  /// Wraps `OgaEngineStep`.
-  GenAiPtr engineStep(GenAiPtr handle);
+  /// Wraps `OgaEngineGetCapabilities`.
+  GenAiPtr engineGetCapabilities(GenAiPtr handle);
+
+  /// Wraps `OgaCreateEngineEventBuffer`.
+  GenAiPtr createEngineEventBuffer(GenAiPtr handle, int capacity);
+
+  /// Wraps `OgaEngineRun`.
+  void engineRun(GenAiPtr handle, GenAiPtr buffer);
 
   /// Wraps `OgaEngineHasPendingRequests`.
   bool engineHasPendingRequests(GenAiPtr handle);
 
-  /// Wraps `OgaEngineAddRequest`.
-  ///
-  /// Keeps the buffer it is given rather than copying it, so that
-  /// memory must outlive the handle. It is the caller's to allocate
-  /// and to free, and freeing it first leaves the handle pointing
-  /// at nothing.
-  void engineAddRequest(GenAiPtr handle, GenAiPtr request);
+  /// Wraps `OgaEngineCreateRequest`.
+  GenAiPtr engineCreateRequest(GenAiPtr handle, GenAiPtr options);
 
-  /// Wraps `OgaEngineRemoveRequest`.
-  void engineRemoveRequest(GenAiPtr handle, GenAiPtr request);
+  /// Wraps `OgaEngineMaxDraftTokensPerProposal`.
+  int engineMaxDraftTokensPerProposal(GenAiPtr handle);
+
+  /// Wraps `OgaEngineGetSpeculativeStats`.
+  GenAiPtr engineGetSpeculativeStats(GenAiPtr handle);
+
+  /// Wraps `OgaDestroyEngineCapabilities`.
+  void destroyEngineCapabilities(GenAiPtr handle);
+
+  /// Wraps `OgaEngineCapabilitiesGetConfiguredMaxBatchSize`.
+  int engineCapabilitiesGetConfiguredMaxBatchSize(GenAiPtr handle);
+
+  /// Wraps `OgaEngineCapabilitiesGetMaxScheduledTokens`.
+  int engineCapabilitiesGetMaxScheduledTokens(GenAiPtr handle);
+
+  /// Wraps `OgaEngineCapabilitiesGetMaxRequestLength`.
+  int engineCapabilitiesGetMaxRequestLength(GenAiPtr handle);
+
+  /// Wraps `OgaDestroyEngineEventBuffer`.
+  void destroyEngineEventBuffer(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventBufferGetCount`.
+  int engineEventBufferGetCount(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventBufferGet`.
+  GenAiPtr engineEventBufferGet(GenAiPtr handle, int index);
+
+  /// Wraps `OgaEngineEventGetFlags`.
+  int engineEventGetFlags(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetRequest`.
+  ///
+  /// The address only, to compare with the `handle` of the
+  /// Request it is. That one still owns it.
+  GenAiPtr engineEventGetRequest(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetTurnId`.
+  int engineEventGetTurnId(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetToken`.
+  int engineEventGetToken(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetTerminalTokenId`.
+  int engineEventGetTerminalTokenId(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetFinishReason`.
+  int engineEventGetFinishReason(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetMatchedStopStringIndex`.
+  int engineEventGetMatchedStopStringIndex(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetErrorCode`.
+  int engineEventGetErrorCode(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetUsage`.
+  GenAiPtr engineEventGetUsage(GenAiPtr handle);
+
+  /// Wraps `OgaTurnUsageGetPromptTokens`.
+  int turnUsageGetPromptTokens(GenAiPtr handle);
+
+  /// Wraps `OgaTurnUsageGetGeneratedTokens`.
+  int turnUsageGetGeneratedTokens(GenAiPtr handle);
+
+  /// Wraps `OgaTurnUsageGetCachedPromptTokens`.
+  int turnUsageGetCachedPromptTokens(GenAiPtr handle);
+
+  /// Wraps `OgaDestroyRequestOptions`.
+  void destroyRequestOptions(GenAiPtr handle);
+
+  /// Wraps `OgaCreateRequestOptions`.
+  GenAiPtr createRequestOptions();
+
+  /// Wraps `OgaRequestOptionsSetMaxSessionTokens`.
+  void requestOptionsSetMaxSessionTokens(GenAiPtr handle, int maxSessionTokens);
 
   /// Wraps `OgaDestroyRequest`.
   void destroyRequest(GenAiPtr handle);
 
-  /// Wraps `OgaRequestAddTokens`.
-  void requestAddTokens(GenAiPtr handle, GenAiPtr tokens);
+  /// Wraps `OgaRequestCreateTurnOptions`.
+  GenAiPtr requestCreateTurnOptions(GenAiPtr handle);
 
-  /// Wraps `OgaRequestSetOpaqueData`.
-  void requestSetOpaqueData(GenAiPtr handle, GenAiPtr opaqueData);
+  /// Wraps `OgaRequestBeginTurn`.
+  int requestBeginTurn(
+      GenAiPtr handle, GenAiPtr turnOptions, List<int> inputIds);
 
-  /// Wraps `OgaRequestGetOpaqueData`.
-  GenAiPtr requestGetOpaqueData(GenAiPtr handle);
+  /// Wraps `OgaRequestBeginTurnWithImages`.
+  int requestBeginTurnWithImages(GenAiPtr handle, GenAiPtr turnOptions,
+      String formattedPrompt, GenAiPtr images);
 
-  /// Wraps `OgaRequestHasUnseenTokens`.
-  bool requestHasUnseenTokens(GenAiPtr handle);
+  /// Wraps `OgaRequestCancelTurn`.
+  bool requestCancelTurn(GenAiPtr handle, int turnId);
 
-  /// Wraps `OgaRequestGetUnseenToken`.
-  int requestGetUnseenToken(GenAiPtr handle);
+  /// Wraps `OgaRequestRewindToStartOfTurn`.
+  void requestRewindToStartOfTurn(GenAiPtr handle, int turnId);
 
-  /// Wraps `OgaRequestIsDone`.
-  bool requestIsDone(GenAiPtr handle);
+  /// Wraps `OgaRequestClose`.
+  void requestClose(GenAiPtr handle);
+
+  /// Wraps `OgaRequestSetDraftTokens`.
+  void requestSetDraftTokens(GenAiPtr handle, GenAiPtr tokens);
+
+  /// Wraps `OgaDestroyTurnOptions`.
+  void destroyTurnOptions(GenAiPtr handle);
+
+  /// Wraps `OgaTurnOptionsSetMaxGeneratedTokens`.
+  void turnOptionsSetMaxGeneratedTokens(
+      GenAiPtr handle, int maxGeneratedTokens);
+
+  /// Wraps `OgaTurnOptionsSetMinGeneratedTokens`.
+  void turnOptionsSetMinGeneratedTokens(
+      GenAiPtr handle, int minGeneratedTokens);
+
+  /// Wraps `OgaTurnOptionsSetDoSample`.
+  void turnOptionsSetDoSample(GenAiPtr handle, bool doSample);
+
+  /// Wraps `OgaTurnOptionsSetTemperature`.
+  void turnOptionsSetTemperature(GenAiPtr handle, double temperature);
+
+  /// Wraps `OgaTurnOptionsSetTopP`.
+  void turnOptionsSetTopP(GenAiPtr handle, double topP);
+
+  /// Wraps `OgaTurnOptionsSetTopK`.
+  void turnOptionsSetTopK(GenAiPtr handle, int topK);
+
+  /// Wraps `OgaTurnOptionsSetRepetitionPenalty`.
+  void turnOptionsSetRepetitionPenalty(
+      GenAiPtr handle, double repetitionPenalty);
+
+  /// Wraps `OgaTurnOptionsSetNoRepeatNgramSize`.
+  void turnOptionsSetNoRepeatNgramSize(GenAiPtr handle, int noRepeatNgramSize);
+
+  /// Wraps `OgaTurnOptionsSetSeed`.
+  void turnOptionsSetSeed(GenAiPtr handle, int seed);
+
+  /// Wraps `OgaTurnOptionsClearSeed`.
+  void turnOptionsClearSeed(GenAiPtr handle);
+
+  /// Wraps `OgaTurnOptionsSetStopStrings`.
+  void turnOptionsSetStopStrings(GenAiPtr handle, GenAiPtr stopStrings);
+
+  /// Wraps `OgaTurnOptionsSetGuidance`.
+  void turnOptionsSetGuidance(
+      GenAiPtr handle, String guidanceType, String guidanceData);
+
+  /// Wraps `OgaTurnOptionsClearGuidance`.
+  void turnOptionsClearGuidance(GenAiPtr handle);
+
+  /// Wraps `OgaTurnOptionsReset`.
+  void turnOptionsReset(GenAiPtr handle);
+
+  /// Wraps `OgaTurnOptionsSetDelimitedGuidance`.
+  void turnOptionsSetDelimitedGuidance(
+      GenAiPtr handle, int openingToken, int closingToken, String grammar);
 
   /// Wraps `OgaDestroyStreamingProcessor`.
   void destroyStreamingProcessor(GenAiPtr handle);

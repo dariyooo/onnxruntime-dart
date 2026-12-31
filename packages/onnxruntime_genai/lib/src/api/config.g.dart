@@ -15,9 +15,27 @@ final class Config extends GenAiHandle {
   @override
   void destroy(GenAiPtr handle) => _calls.destroyConfig(handle);
 
+  /// Wraps `OgaCreateNonGenerativeSession`.
+  NonGenerativeSession createNonGenerativeSession() =>
+      NonGenerativeSession._(_calls.createNonGenerativeSession(handle));
+
   /// Wraps `OgaCreateConfig`.
   factory Config(String configPath) =>
       Config._(_calls.createConfig(configPath));
+
+  /// Wraps `OgaCreateConfigFromBuffer`.
+  factory Config.fromBuffer(String configJson, int configJsonLength) =>
+      Config._(_calls.createConfigFromBuffer(configJson, configJsonLength));
+
+  /// Wraps `OgaConfigAddExternalInitializerData`.
+  void addExternalInitializerData(String filename, Uint8List data) =>
+      _calls.configAddExternalInitializerData(handle, filename, data);
+
+  /// Wraps `OgaConfigSetTokenizerData`.
+  void setTokenizerData(String configJson, int configLength,
+          String tokenizerJson, int tokenizerLength) =>
+      _calls.configSetTokenizerData(
+          handle, configJson, configLength, tokenizerJson, tokenizerLength);
 
   /// Wraps `OgaCreateConfigFromPackageEp`.
   factory Config.fromPackageEp(String configPath, String ep) =>
@@ -83,4 +101,8 @@ final class Config extends GenAiHandle {
   /// Wraps `OgaCreateModelFromConfig`.
   Model createModelFromConfig() =>
       Model._(_calls.createModelFromConfig(handle));
+
+  /// Wraps `OgaCreateTokenizerFromConfig`.
+  Tokenizer createTokenizerFromConfig() =>
+      Tokenizer._(_calls.createTokenizerFromConfig(handle));
 }

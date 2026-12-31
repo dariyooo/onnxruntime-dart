@@ -15,6 +15,10 @@ final class Generator extends GenAiHandle {
   @override
   void destroy(GenAiPtr handle) => _calls.destroyGenerator(handle);
 
+  /// Wraps `OgaCreateASRPostProcessor`.
+  ASRPostProcessor createASRPostProcessor() =>
+      ASRPostProcessor._(_calls.createASRPostProcessor(handle));
+
   /// Wraps `OgaGenerator_IsDone`.
   bool isDone() => _calls.generatorIsDone(handle);
 
@@ -53,6 +57,13 @@ final class Generator extends GenAiHandle {
   /// Wraps `OgaGenerator_RewindTo`.
   void rewindTo(int newLength) => _calls.generatorRewindTo(handle, newLength);
 
+  /// Wraps `OgaGenerator_SnapshotState`.
+  void snapshotState() => _calls.generatorSnapshotState(handle);
+
+  /// Wraps `OgaGenerator_SetHiddenStates`.
+  void setHiddenStates(GenAiPtr hiddenStates) =>
+      _calls.generatorSetHiddenStates(handle, hiddenStates);
+
   /// Wraps `OgaGenerator_GetInput`.
   Tensor getInput(String name) =>
       Tensor._(_calls.generatorGetInput(handle, name));
@@ -74,6 +85,10 @@ final class Generator extends GenAiHandle {
   /// Wraps `OgaGenerator_GetSequenceData`.
   List<int> getSequenceData(int index) =>
       _calls.generatorGetSequenceData(handle, index);
+
+  /// Wraps `OgaGenerator_GetSpeculativeStats`.
+  SpeculativeStats getSpeculativeStats() =>
+      SpeculativeStats._(_calls.generatorGetSpeculativeStats(handle));
 
   /// Wraps `OgaSetActiveAdapter`.
   void setActiveAdapter(GenAiPtr adapters, String adapterName) =>

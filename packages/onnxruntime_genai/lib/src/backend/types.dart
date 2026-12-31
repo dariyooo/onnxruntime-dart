@@ -47,18 +47,57 @@ final class GenAiUnsupported implements Exception {
       'the web backend to call.';
 }
 
+/// Thrown when the loaded GenAI library does not have a function.
+///
+/// These bindings are generated from one GenAI version and run on older ones,
+/// which lack what was added since.
+final class GenAiFunctionUnavailable implements Exception {
+  const GenAiFunctionUnavailable(this.function);
+
+  /// The function in the C API.
+  final String function;
+
+  @override
+  String toString() =>
+      'GenAiFunctionUnavailable: the loaded GenAI library has no $function. '
+      'It was added in a newer version than the one installed. Update it:\n'
+      '\n'
+      '  dart pub upgrade --major-versions onnxruntime_genai_binaries\n';
+}
+
+/// Anything with a handle that can be passed to a call.
+abstract interface class GenAiObject {
+  GenAiPtr get handle;
+}
+
+/// A handle that belongs to the object that returned it, so there is nothing
+/// to release. Using it after that object was released is a [StateError].
+abstract base class GenAiView implements GenAiObject {
+  GenAiView(this._handle, this._source);
+
+  final GenAiPtr _handle;
+  final GenAiObject _source;
+
+  @override
+  GenAiPtr get handle {
+    _source.handle; // Refuses a released one.
+    return _handle;
+  }
+}
+
 /// A handle that has to be released, and refuses use once it has been.
 ///
 /// Above the boundary, so it names no pointer type. The same contract as the
 /// base package: release is explicit, because a finalizer does not run in time
 /// to matter and cannot be relied on to run at all. Using a released handle is
 /// a [StateError] rather than a crash.
-abstract base class GenAiHandle {
+abstract base class GenAiHandle implements GenAiObject {
   GenAiHandle(this._handle);
 
   GenAiPtr? _handle;
 
   /// The live handle, or a [StateError] if it has been released.
+  @override
   GenAiPtr get handle {
     final live = _handle;
     if (live == null) {

@@ -16,6 +16,111 @@ library;
 
 import 'dart:ffi' as ffi;
 
+/// Returns a base view of the same processor without transferring or duplicating ownership.
+/// Returns null for a null processor. Both handles become invalid when the processor is destroyed.
+@ffi.Native<
+    ffi.Pointer<OgaPostProcessor> Function(ffi.Pointer<OgaASRPostProcessor>)>()
+external ffi.Pointer<OgaPostProcessor> OgaASRPostProcessorAsPostProcessor(
+  ffi.Pointer<OgaASRPostProcessor> processor,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaASRPostProcessorResult> Function(
+        ffi.Pointer<OgaASRPostProcessor>, ffi.Size)>()
+external ffi.Pointer<OgaASRPostProcessorResult> OgaASRPostProcessorGetResult(
+  ffi.Pointer<OgaASRPostProcessor> processor,
+  int index,
+);
+
+@ffi.Native<ffi.Size Function(ffi.Pointer<OgaASRPostProcessor>)>()
+external int OgaASRPostProcessorGetResultCount(
+  ffi.Pointer<OgaASRPostProcessor> processor,
+);
+
+@ffi.Native<
+    ffi.Pointer<ffi.Char> Function(ffi.Pointer<OgaASRPostProcessorResult>)>()
+external ffi.Pointer<ffi.Char> OgaASRPostProcessorResultGetText(
+  ffi.Pointer<OgaASRPostProcessorResult> result,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaASRPostProcessorTimestampResult> Function(
+        ffi.Pointer<OgaASRPostProcessorResult>)>()
+external ffi.Pointer<OgaASRPostProcessorTimestampResult>
+    OgaASRPostProcessorResultGetTimestampResult(
+  ffi.Pointer<OgaASRPostProcessorResult> result,
+);
+
+@ffi.Native<
+    ffi.Int64 Function(ffi.Pointer<OgaASRPostProcessorTimestampRecord>)>()
+external int OgaASRPostProcessorTimestampRecordGetStartFrame(
+  ffi.Pointer<OgaASRPostProcessorTimestampRecord> record,
+);
+
+/// Time bounds are signed 64-bit milliseconds, with an exclusive stop.
+@ffi.Native<
+    ffi.Int64 Function(ffi.Pointer<OgaASRPostProcessorTimestampRecord>)>()
+external int OgaASRPostProcessorTimestampRecordGetStartTime(
+  ffi.Pointer<OgaASRPostProcessorTimestampRecord> record,
+);
+
+@ffi.Native<
+    ffi.Int64 Function(ffi.Pointer<OgaASRPostProcessorTimestampRecord>)>()
+external int OgaASRPostProcessorTimestampRecordGetStopFrame(
+  ffi.Pointer<OgaASRPostProcessorTimestampRecord> record,
+);
+
+@ffi.Native<
+    ffi.Int64 Function(ffi.Pointer<OgaASRPostProcessorTimestampRecord>)>()
+external int OgaASRPostProcessorTimestampRecordGetStopTime(
+  ffi.Pointer<OgaASRPostProcessorTimestampRecord> record,
+);
+
+@ffi.Native<
+    ffi.Pointer<ffi.Char> Function(
+        ffi.Pointer<OgaASRPostProcessorTimestampRecord>)>()
+external ffi.Pointer<ffi.Char> OgaASRPostProcessorTimestampRecordGetText(
+  ffi.Pointer<OgaASRPostProcessorTimestampRecord> record,
+);
+
+@ffi.Native<
+    ffi.Size Function(ffi.Pointer<OgaASRPostProcessorTimestampResult>)>()
+external int OgaASRPostProcessorTimestampResultGetSegmentCount(
+  ffi.Pointer<OgaASRPostProcessorTimestampResult> timestamps,
+);
+
+@ffi.Native<
+        ffi.Pointer<OgaASRPostProcessorTimestampRecord> Function(
+            ffi.Pointer<OgaASRPostProcessorTimestampResult>,
+            ffi.UnsignedInt,
+            ffi.Size)>(
+    symbol: 'OgaASRPostProcessorTimestampResultGetTimestampRecord')
+external ffi.Pointer<OgaASRPostProcessorTimestampRecord>
+    _OgaASRPostProcessorTimestampResultGetTimestampRecord(
+  ffi.Pointer<OgaASRPostProcessorTimestampResult> timestamps,
+  int kind,
+  int index,
+);
+
+ffi.Pointer<OgaASRPostProcessorTimestampRecord>
+    OgaASRPostProcessorTimestampResultGetTimestampRecord(
+  ffi.Pointer<OgaASRPostProcessorTimestampResult> timestamps,
+  OgaTimestampRecordKind kind,
+  int index,
+) {
+  return _OgaASRPostProcessorTimestampResultGetTimestampRecord(
+    timestamps,
+    kind.value,
+    index,
+  );
+}
+
+@ffi.Native<
+    ffi.Size Function(ffi.Pointer<OgaASRPostProcessorTimestampResult>)>()
+external int OgaASRPostProcessorTimestampResultGetWordCount(
+  ffi.Pointer<OgaASRPostProcessorTimestampResult> timestamps,
+);
+
 /// \brief Appends token_cnt number of tokens from token_ptr to sequence
 /// \param[in] token_ptr constant pointer to int32 tokens
 /// \param[in] token_cnt number of tokens to read from token_ptr
@@ -46,6 +151,16 @@ external ffi.Pointer<OgaResult> OgaAppendTokenToSequence(
   int sequence_index,
 );
 
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaConfig>,
+        ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Void>, ffi.Size)>()
+external ffi.Pointer<OgaResult> OgaConfigAddExternalInitializerData(
+  ffi.Pointer<OgaConfig> config,
+  ffi.Pointer<ffi.Char> filename,
+  ffi.Pointer<ffi.Void> data,
+  int length,
+);
+
 /// \brief Add the model data to load the model from memory. Applications may call OgaConfigRemoveModelData to remove the model data
 /// when it is no longer needed.
 ///
@@ -53,10 +168,12 @@ external ffi.Pointer<OgaResult> OgaAppendTokenToSequence(
 /// If using session options such as `session.use_ort_model_bytes_directly`, the model data must remain valid
 /// until the OgaModel is destroyed, as the model data will be used directly by the Ort::Session.
 /// Please see the relevant ONNX Runtime documentation for more details on this option.
+/// For configs created with OgaCreateConfigFromBuffer, graph buffers must remain valid until
+/// the model and all its sessions are destroyed, including recreated pipeline sessions.
 ///
 /// \param[in] config The config to add the model data to.
 /// \param[in] model_filename The name of the model file as defined in the config.
-/// \param[in] model_data The model data to add. The data is expected to be valid at least until the model is created.
+/// \param[in] model_data The model data to add, with the lifetime requirements described above.
 /// \param[in] model_data_length The length of the model data.
 /// \return OgaResult containing the error message if the addition of the model data failed.
 @ffi.Native<
@@ -208,6 +325,27 @@ external ffi.Pointer<OgaResult> OgaConfigSetProviderOption(
   ffi.Pointer<ffi.Char> value,
 );
 
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaConfig>,
+        ffi.Pointer<ffi.Char>, ffi.Size, ffi.Pointer<ffi.Char>, ffi.Size)>()
+external ffi.Pointer<OgaResult> OgaConfigSetTokenizerData(
+  ffi.Pointer<OgaConfig> config,
+  ffi.Pointer<ffi.Char> config_json,
+  int config_length,
+  ffi.Pointer<ffi.Char> tokenizer_json,
+  int tokenizer_length,
+);
+
+/// Configuration and tokenizer come from the generator's model.
+/// The generator must outlive the processor. Results are borrowed until its next mutation.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaGenerator>,
+        ffi.Pointer<ffi.Pointer<OgaASRPostProcessor>>)>()
+external ffi.Pointer<OgaResult> OgaCreateASRPostProcessor(
+  ffi.Pointer<OgaGenerator> generator,
+  ffi.Pointer<ffi.Pointer<OgaASRPostProcessor>> out,
+);
+
 /// \brief Creates the OgaAdapters object that manages the adapters.
 /// - The OgaAdapters object is used to load all the model adapters.
 /// - It is responsible for reference counting the loaded adapters.
@@ -228,6 +366,25 @@ external ffi.Pointer<OgaResult> OgaCreateAdapters(
         ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Pointer<OgaConfig>>)>()
 external ffi.Pointer<OgaResult> OgaCreateConfig(
   ffi.Pointer<ffi.Char> config_path,
+  ffi.Pointer<ffi.Pointer<OgaConfig>> out,
+);
+
+/// Creates a memory-backed config without reading genai_config.json from disk.
+/// Config bytes are parsed immediately;
+/// model graph and external initializer buffers must remain unchanged and alive
+/// until the model and its sessions are destroyed. Missing registered assets are
+/// errors. Callers must deny filesystem access to enforce a sandbox boundary; external initializers
+/// in subgraphs and non-text processors are not supported by this initial API.
+/// This API initially covers flat CPU text and translation models with external
+/// initializer data. Other execution providers, subgraphs, model packages,
+/// processors and adapters are outside this contract. File-backed shared
+/// initializer descriptors and custom-ops library paths are rejected.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<ffi.Char>, ffi.Size, ffi.Pointer<ffi.Pointer<OgaConfig>>)>()
+external ffi.Pointer<OgaResult> OgaCreateConfigFromBuffer(
+  ffi.Pointer<ffi.Char> config_json,
+  int config_json_length,
   ffi.Pointer<ffi.Pointer<OgaConfig>> out,
 );
 
@@ -263,7 +420,12 @@ external ffi.Pointer<OgaResult> OgaCreateConfigFromPackageEp(
 /// initializes a new engine instance using the provided model, allowing requests to be added, removed, and
 /// processed through the engine's API. The engine must be destroyed with OgaDestroyEngine when no longer needed.
 ///
-/// \param[in] model The model to use for the engine. The model must remain valid for the lifetime of the engine.
+/// On success, the Engine retains the underlying Model internally. The caller may release its
+/// OgaModel handle with OgaDestroyModel immediately after this call; the Model remains alive until
+/// the Engine and any other retaining objects are destroyed.
+///
+/// \param[in] model The model to use for the engine. The handle must be valid for this call but need
+/// not remain owned by the caller after successful Engine creation.
 /// \param[out] out Pointer to the created engine instance. On success, *out will be set to the new engine object.
 /// \return OgaResult containing the error message if the engine creation failed, or nullptr on success.
 @ffi.Native<
@@ -272,6 +434,26 @@ external ffi.Pointer<OgaResult> OgaCreateConfigFromPackageEp(
 external ffi.Pointer<OgaResult> OgaCreateEngine(
   ffi.Pointer<OgaModel> model,
   ffi.Pointer<ffi.Pointer<OgaEngine>> out,
+);
+
+/// \brief Creates reusable event storage bound to one Engine.
+///
+/// The Buffer allocates its event capacity once and does not retain the Engine. It may only be used
+/// with the same live Engine on that Engine's owner thread. Destroying the Engine invalidates the
+/// Buffer for OgaEngineRun, but the Buffer must still be released with
+/// OgaDestroyEngineEventBuffer. Buffer access, Run, and destruction must be serialized; getters
+/// must not race a Run or destruction.
+///
+/// \param[in] engine The Engine to bind.
+/// \param[in] capacity Maximum number of borrowed events exposed after one Run.
+/// \param[out] out The caller-owned Buffer handle.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaEngine>, ffi.Size,
+        ffi.Pointer<ffi.Pointer<OgaEngineEventBuffer>>)>()
+external ffi.Pointer<OgaResult> OgaCreateEngineEventBuffer(
+  ffi.Pointer<OgaEngine> engine,
+  int capacity,
+  ffi.Pointer<ffi.Pointer<OgaEngineEventBuffer>> out,
 );
 
 /// \brief Creates a generator from the given model and generator params.
@@ -340,6 +522,25 @@ external ffi.Pointer<OgaResult> OgaCreateModelWithRuntimeSettings(
   ffi.Pointer<ffi.Pointer<OgaModel>> out,
 );
 
+/// \brief Creates an MTP self-speculative generator from a main model and an MTP-head model.
+/// \param[in] main_model The main decoder (exported with include_hidden_states).
+/// \param[in] mtp_model The MTP head (mtp.onnx, with a hidden_states input).
+/// \param[in] params The generation parameters (greedy, batch size 1).
+/// \param[out] out The created MTP generator.
+/// \return OgaResult containing the error message on failure.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaModel>,
+        ffi.Pointer<OgaModel>,
+        ffi.Pointer<OgaGeneratorParams>,
+        ffi.Pointer<ffi.Pointer<OgaMtpGenerator>>)>()
+external ffi.Pointer<OgaResult> OgaCreateMtpGenerator(
+  ffi.Pointer<OgaModel> main_model,
+  ffi.Pointer<OgaModel> mtp_model,
+  ffi.Pointer<OgaGeneratorParams> params,
+  ffi.Pointer<ffi.Pointer<OgaMtpGenerator>> out,
+);
+
 @ffi.Native<
     ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaModel>,
         ffi.Pointer<ffi.Pointer<OgaMultiModalProcessor>>)>()
@@ -358,20 +559,24 @@ external ffi.Pointer<OgaResult> OgaCreateNamedTensors(
   ffi.Pointer<ffi.Pointer<OgaNamedTensors>> out,
 );
 
-/// \brief Creates a new request for the OgaEngine.
+/// \brief Create a ranking or decision session from an existing configuration.
 ///
-/// This function initializes a new request object that can be used to submit input sequences for model inference.
-/// Once added to the engine, the request will be processed by the engine in subsequent calls to OgaEngineStep.
-///
-/// \param[in] params The parameters for the generator, such as temperature, top-k, etc.
-/// \param[out] out Pointer to the created request instance. On success, *out will be set to the new request object.
-/// \return OgaResult containing the error message if the request creation failed, or nullptr on success.
+/// The session copies the effective configuration. The caller may destroy or
+/// reuse \p config after this function returns.
 @ffi.Native<
-    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaGeneratorParams>,
-        ffi.Pointer<ffi.Pointer<OgaRequest>>)>()
-external ffi.Pointer<OgaResult> OgaCreateRequest(
-  ffi.Pointer<OgaGeneratorParams> params,
-  ffi.Pointer<ffi.Pointer<OgaRequest>> out,
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaConfig>,
+        ffi.Pointer<ffi.Pointer<OgaNonGenerativeSession>>)>()
+external ffi.Pointer<OgaResult> OgaCreateNonGenerativeSession(
+  ffi.Pointer<OgaConfig> config,
+  ffi.Pointer<ffi.Pointer<OgaNonGenerativeSession>> out,
+);
+
+/// \brief Creates reusable Request options.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<ffi.Pointer<OgaRequestOptions>>)>()
+external ffi.Pointer<OgaResult> OgaCreateRequestOptions(
+  ffi.Pointer<ffi.Pointer<OgaRequestOptions>> out,
 );
 
 /// \brief Creates a runtime settings instance to be used to create a model.
@@ -470,6 +675,22 @@ external ffi.Pointer<OgaResult> OgaCreateTokenizer(
   ffi.Pointer<ffi.Pointer<OgaTokenizer>> out,
 );
 
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaConfig>, ffi.Pointer<ffi.Pointer<OgaTokenizer>>)>()
+external ffi.Pointer<OgaResult> OgaCreateTokenizerFromConfig(
+  ffi.Pointer<OgaConfig> config,
+  ffi.Pointer<ffi.Pointer<OgaTokenizer>> out,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Pointer<OgaTokenizer>>)>()
+external ffi.Pointer<OgaResult> OgaCreateTokenizerFromPath(
+  ffi.Pointer<ffi.Char> config_path,
+  ffi.Pointer<ffi.Pointer<OgaTokenizer>> out,
+);
+
 /// OgaTokenizerStream is to decoded token strings incrementally, one token at a time.
 @ffi.Native<
     ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTokenizer>,
@@ -506,10 +727,26 @@ external void OgaDestroyConfig(
 );
 
 /// \brief Destroys the given engine.
+///
+/// Destroying an engine closes every request bound to it. Surviving request handles remain valid
+/// closed handles and must still be released with OgaDestroyRequest. A resident static batch is
+/// released as shared Engine storage during teardown, not by independent per-Request deallocation.
 /// \param[in] engine The engine to be destroyed.
 @ffi.Native<ffi.Void Function(ffi.Pointer<OgaEngine>)>()
 external void OgaDestroyEngine(
   ffi.Pointer<OgaEngine> engine,
+);
+
+/// \brief Destroys an Engine capability snapshot.
+@ffi.Native<ffi.Void Function(ffi.Pointer<OgaEngineCapabilities>)>()
+external void OgaDestroyEngineCapabilities(
+  ffi.Pointer<OgaEngineCapabilities> capabilities,
+);
+
+/// \brief Releases an Engine event Buffer and invalidates all of its borrowed views.
+@ffi.Native<ffi.Void Function(ffi.Pointer<OgaEngineEventBuffer>)>()
+external void OgaDestroyEngineEventBuffer(
+  ffi.Pointer<OgaEngineEventBuffer> buffer,
 );
 
 /// \brief Destroys the given generator.
@@ -538,6 +775,12 @@ external void OgaDestroyModel(
   ffi.Pointer<OgaModel> model,
 );
 
+/// \brief Destroys the given MTP generator.
+@ffi.Native<ffi.Void Function(ffi.Pointer<OgaMtpGenerator>)>()
+external void OgaDestroyMtpGenerator(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
 @ffi.Native<ffi.Void Function(ffi.Pointer<OgaMultiModalProcessor>)>()
 external void OgaDestroyMultiModalProcessor(
   ffi.Pointer<OgaMultiModalProcessor> processor,
@@ -548,15 +791,36 @@ external void OgaDestroyNamedTensors(
   ffi.Pointer<OgaNamedTensors> arg0,
 );
 
+@ffi.Native<ffi.Void Function(ffi.Pointer<OgaNonGenerativeSession>)>()
+external void OgaDestroyNonGenerativeSession(
+  ffi.Pointer<OgaNonGenerativeSession> session,
+);
+
+/// Destroys the concrete processor through its virtual destructor. Accepts null.
+/// Destroy each processor exactly once; subtype and base handles refer to the same object.
+@ffi.Native<ffi.Void Function(ffi.Pointer<OgaPostProcessor>)>()
+external void OgaDestroyPostProcessor(
+  ffi.Pointer<OgaPostProcessor> processor,
+);
+
 /// \brief Destroys the given request.
 ///
-/// This function cleans up the resources associated with the request, including any input sequences and parameters.
-/// It should be called when the request is no longer needed, either after it has been processed.
+/// Releasing the final owned handle without first calling OgaRequestClose marks the Request
+/// abandoned for reclamation at the next owner-thread Engine boundary. This final handle release
+/// may occur on another thread because the Engine strongly retains the Request and the release only
+/// publishes an atomic marker. Reclamation has the same logical scheduling, event-purge, and
+/// runtime-state release behavior as Close. A resident static-batch row and shared cache allocation
+/// may still remain until the batch is recycled.
 ///
-/// \param[in] request The request to be destroyed. The request must have been created using OgaCreateRequest.
+/// \param[in] request A Request handle returned by OgaEngineCreateRequest.
 @ffi.Native<ffi.Void Function(ffi.Pointer<OgaRequest>)>()
 external void OgaDestroyRequest(
   ffi.Pointer<OgaRequest> request,
+);
+
+@ffi.Native<ffi.Void Function(ffi.Pointer<OgaRequestOptions>)>()
+external void OgaDestroyRequestOptions(
+  ffi.Pointer<OgaRequestOptions> options,
 );
 
 /// \param[in] result OgaResult to be destroyed.
@@ -576,6 +840,11 @@ external void OgaDestroyRuntimeSettings(
 @ffi.Native<ffi.Void Function(ffi.Pointer<OgaSequences>)>()
 external void OgaDestroySequences(
   ffi.Pointer<OgaSequences> sequences,
+);
+
+@ffi.Native<ffi.Void Function(ffi.Pointer<OgaSpeculativeStats>)>()
+external void OgaDestroySpeculativeStats(
+  ffi.Pointer<OgaSpeculativeStats> stats,
 );
 
 /// \brief Destroy a StreamingProcessor instance.
@@ -611,25 +880,197 @@ external void OgaDestroyTokenizerStream(
   ffi.Pointer<OgaTokenizerStream> arg0,
 );
 
-/// \brief Adds a request to the OgaEngine for processing.
+@ffi.Native<ffi.Void Function(ffi.Pointer<OgaTurnOptions>)>()
+external void OgaDestroyTurnOptions(
+  ffi.Pointer<OgaTurnOptions> options,
+);
+
+/// \brief Returns the configured maximum batch size.
+/// Static Engines without an explicit setting report the configured default of four. This value
+/// does not account for lower operational limits imposed by a scheduler implementation.
+@ffi.Native<ffi.Size Function(ffi.Pointer<OgaEngineCapabilities>)>()
+external int OgaEngineCapabilitiesGetConfiguredMaxBatchSize(
+  ffi.Pointer<OgaEngineCapabilities> capabilities,
+);
+
+/// \brief Returns the maximum logical token length of one Request, or zero when unavailable.
 ///
-/// This function submits a new request to the engine, which will then be processed in subsequent calls to OgaEngineStep.
-/// The request must be created using OgaCreateRequest and should contain the necessary parameters for model inference.
+/// The value reflects the resolved target cache after runtime-profile selection and auxiliary
+/// drafter allocations. It is an exclusive-use structural limit, not current free capacity. Zero
+/// means the cache-backed ceiling is unsupported or unavailable, including for non-paged Engines.
+@ffi.Native<ffi.Uint64 Function(ffi.Pointer<OgaEngineCapabilities>)>()
+external int OgaEngineCapabilitiesGetMaxRequestLength(
+  ffi.Pointer<OgaEngineCapabilities> capabilities,
+);
+
+/// \brief Returns the dynamic scheduler's configured token budget, or zero for static batching.
+@ffi.Native<ffi.Size Function(ffi.Pointer<OgaEngineCapabilities>)>()
+external int OgaEngineCapabilitiesGetMaxScheduledTokens(
+  ffi.Pointer<OgaEngineCapabilities> capabilities,
+);
+
+/// \brief Creates a Request permanently bound to an Engine.
 ///
-/// \param[in] engine The engine instance to which the request is being added.
-/// \param[in] request The request to add to the engine. The request must remain valid until it is removed or processed.
+/// A Request owns resident-session policy only. Generation policy belongs to each Turn, so nothing
+/// about sampling, guidance, or stop strings is fixed here. Creation does not queue work; call
+/// OgaRequestBeginTurn.
+///
+/// \param[in] engine The owning Engine.
+/// \param[in] options Nullable request-scoped options. Null options, or zero max_session_tokens, use
+/// model-configured search.max_length capped by the Engine's max_request_length when that capability
+/// is nonzero. A zero capability means the ceiling is unavailable and preserves search.max_length.
+/// \param[out] out The caller-owned Request handle.
 /// \return OgaResult containing the error message if the operation failed, or nullptr on success.
 @ffi.Native<
-    ffi.Pointer<OgaResult> Function(
-        ffi.Pointer<OgaEngine>, ffi.Pointer<OgaRequest>)>()
-external ffi.Pointer<OgaResult> OgaEngineAddRequest(
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaEngine>,
+        ffi.Pointer<OgaRequestOptions>, ffi.Pointer<ffi.Pointer<OgaRequest>>)>()
+external ffi.Pointer<OgaResult> OgaEngineCreateRequest(
   ffi.Pointer<OgaEngine> engine,
-  ffi.Pointer<OgaRequest> request,
+  ffi.Pointer<OgaRequestOptions> options,
+  ffi.Pointer<ffi.Pointer<OgaRequest>> out,
+);
+
+/// \brief Returns a borrowed event view at index.
+///
+/// Returns null when buffer is null or index is out of bounds. The returned pointer is valid only
+/// until the next OgaEngineRun using this Buffer or Buffer destruction.
+@ffi.Native<
+    ffi.Pointer<OgaEngineEvent> Function(
+        ffi.Pointer<OgaEngineEventBuffer>, ffi.Size)>()
+external ffi.Pointer<OgaEngineEvent> OgaEngineEventBufferGet(
+  ffi.Pointer<OgaEngineEventBuffer> buffer,
+  int index,
+);
+
+/// \brief Returns the number of borrowed event views produced by the last successful Run.
+///
+/// Returns zero for a null Buffer.
+@ffi.Native<ffi.Size Function(ffi.Pointer<OgaEngineEventBuffer>)>()
+external int OgaEngineEventBufferGetCount(
+  ffi.Pointer<OgaEngineEventBuffer> buffer,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<OgaErrorCode>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetErrorCode(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<OgaErrorCode> out,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<OgaFinishReason>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetFinishReason(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<OgaFinishReason> out,
+);
+
+/// \brief Reads fields from a borrowed opaque Engine event.
+///
+/// Each getter below returns an owned OgaResult on a null event or output pointer and null on
+/// success. Scalar outputs are initialized to zero and pointer outputs to null before a null event
+/// is rejected. Payload meaning is selected by OgaEngineEventFlags.
+///
+/// OgaEngineEventGetRequest returns a const borrowed Request alias that must not be destroyed.
+/// OgaEngineEventGetUsage returns a borrowed usage view. Both have the event view's lifetime.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<OgaEngineEventFlags>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetFlags(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<OgaEngineEventFlags> out,
+);
+
+/// \brief Reads the caller-facing index into the turn's stop-string list that completed a match.
+///
+/// Writes -1 for every event whose finish reason is not OgaFinishReason_StopString, including
+/// token-only, capacity, cancellation, failure, EOS, and length-limit terminal events.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<ffi.Int32>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetMatchedStopStringIndex(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<ffi.Int32> out,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<ffi.Pointer<OgaRequest>>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetRequest(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<ffi.Pointer<OgaRequest>> out,
+);
+
+/// \brief Returns the sampled EOS token that ended the turn, or -1 for other events.
+/// This is completion metadata, not an appended sequence token.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<ffi.Int32>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetTerminalTokenId(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<ffi.Int32> out,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<ffi.Int32>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetToken(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<ffi.Int32> out,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<ffi.Uint64>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetTurnId(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<ffi.Uint64> out,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaEngineEvent>, ffi.Pointer<ffi.Pointer<OgaTurnUsage>>)>()
+external ffi.Pointer<OgaResult> OgaEngineEventGetUsage(
+  ffi.Pointer<OgaEngineEvent> event,
+  ffi.Pointer<ffi.Pointer<OgaTurnUsage>> out,
+);
+
+/// \brief Returns a caller-owned snapshot of the Engine's configured runtime capabilities.
+/// This call must run on the Engine's owner thread.
+/// \param[in] engine The Engine to inspect.
+/// \param[out] out The capability snapshot. Destroy it with OgaDestroyEngineCapabilities.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaEngine>,
+        ffi.Pointer<ffi.Pointer<OgaEngineCapabilities>>)>()
+external ffi.Pointer<OgaResult> OgaEngineGetCapabilities(
+  ffi.Pointer<OgaEngine> engine,
+  ffi.Pointer<ffi.Pointer<OgaEngineCapabilities>> out,
+);
+
+/// \brief Returns a cumulative snapshot of Engine speculative-decoding statistics.
+///
+/// Target and draft forward-pass counters include successful model executions even if a later
+/// transaction phase rolls back. Proposal, acceptance, and acceptance-length counters include only
+/// committed speculative steps.
+///
+/// \param[in] engine The engine to query.
+/// \param[out] out The newly allocated statistics snapshot. Destroy it with OgaDestroySpeculativeStats.
+/// \return OgaResult containing the error message on failure, or nullptr on success.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaEngine>,
+        ffi.Pointer<ffi.Pointer<OgaSpeculativeStats>>)>()
+external ffi.Pointer<OgaResult> OgaEngineGetSpeculativeStats(
+  ffi.Pointer<OgaEngine> engine,
+  ffi.Pointer<ffi.Pointer<OgaSpeculativeStats>> out,
 );
 
 /// \brief Checks if the engine has any pending requests to process.
 ///
-/// This function queries the OgaEngine to determine whether there are any requests that have not yet been fully processed.
+/// This owner-thread operation first reclaims Requests whose final public handle was released, then
+/// reports whether undelivered events or schedulable work remain.
+/// A false result does not mean the engine owns no requests: turn-complete requests remain owned
+/// until closed or abandoned.
 ///
 /// \param[in] engine The engine instance to check for pending requests.
 /// \param[out] out Pointer to a boolean value that will be set to true if there are pending requests, or false otherwise.
@@ -642,42 +1083,38 @@ external ffi.Pointer<OgaResult> OgaEngineHasPendingRequests(
   ffi.Pointer<ffi.Bool> out,
 );
 
-/// \brief Removes a request from the OgaEngine.
+/// \brief Reports how many speculative draft tokens one request may attach to a proposal.
 ///
-/// This function removes a request from the engine, allowing it to be cleaned up. The request must have been previously added
-/// to the engine using OgaEngineAddRequest. After this call, the request will no longer be processed by the engine.
+/// Zero means this engine cannot roll a rejected draft back, so OgaRequestSetDraftTokens will fail.
+/// This query must be called from the Engine owner thread.
 ///
-/// \param[in] engine The engine instance from which the request is being removed.
-/// \param[in] request The request to remove from the engine. The request must have been previously added to the engine.
-/// \return OgaResult containing the error message if the operation failed, or nullptr on success.
+/// \param[in] engine The engine to query.
+/// \param[out] out The maximum draft token count.
+/// \return OgaResult containing the error message on failure, or nullptr on success.
 @ffi.Native<
     ffi.Pointer<OgaResult> Function(
-        ffi.Pointer<OgaEngine>, ffi.Pointer<OgaRequest>)>()
-external ffi.Pointer<OgaResult> OgaEngineRemoveRequest(
+        ffi.Pointer<OgaEngine>, ffi.Pointer<ffi.Size>)>()
+external ffi.Pointer<OgaResult> OgaEngineMaxDraftTokensPerProposal(
   ffi.Pointer<OgaEngine> engine,
-  ffi.Pointer<OgaRequest> request,
+  ffi.Pointer<ffi.Size> out,
 );
 
-/// \brief Returns a ready request of runs one step of the OgaEngine if there are pending requests.
+/// \brief Runs synchronous Engine progress into reusable Engine-owned-format storage.
 ///
-/// This function advances the state of the engine by processing a subset of the currently pending requests.
-/// It schedules and executes model inference for requests that are ready, updates their state with the generated results,
-/// and manages batching and resource allocation as needed. This function should be called repeatedly (e.g., in a loop)
-/// to ensure all requests are processed efficiently. It is a core part of the engine's request processing pipeline.
-/// If the engine has ready requests from a previous call, it will return one of them in the request parameter.
-/// If there are no ready requests, a new subset of requests will be scheduled for processing and the request parameter
-/// will be set to the first request from this subset that is ready to be queried for results.
+/// After the Buffer, Engine binding, and owner thread are validated, its previously borrowed event
+/// and usage views are invalidated. A call drains retained events or executes at most one model
+/// transaction, but never both. Overflow remains retained by the Engine for later calls. Capacity one provides
+/// one-event-at-a-time behavior through this same operation. A successful partial prefill may
+/// produce zero events while work remains pending.
 ///
-/// \param[in] engine The engine instance to run a processing step on.
-/// \param[out] request A request that has been processed by the engine and is ready to be queried for results.
-/// If the engine has no ready requests, this will be set to a nullptr.
-/// \return OgaResult containing the error message if the operation failed, or nullptr on success.
+/// \param[in] engine The Engine to advance.
+/// \param[in,out] buffer Reusable Buffer created for this Engine.
 @ffi.Native<
     ffi.Pointer<OgaResult> Function(
-        ffi.Pointer<OgaEngine>, ffi.Pointer<ffi.Pointer<OgaRequest>>)>()
-external ffi.Pointer<OgaResult> OgaEngineStep(
+        ffi.Pointer<OgaEngine>, ffi.Pointer<OgaEngineEventBuffer>)>()
+external ffi.Pointer<OgaResult> OgaEngineRun(
   ffi.Pointer<OgaEngine> engine,
-  ffi.Pointer<ffi.Pointer<OgaRequest>> request,
+  ffi.Pointer<OgaEngineEventBuffer> buffer,
 );
 
 /// \brief Get a boolean value for a search parameter
@@ -703,6 +1140,34 @@ external ffi.Pointer<OgaResult> OgaGeneratorParamsGetSearchBool(
     ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaGeneratorParams>,
         ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Double>)>()
 external ffi.Pointer<OgaResult> OgaGeneratorParamsGetSearchNumber(
+  ffi.Pointer<OgaGeneratorParams> params,
+  ffi.Pointer<ffi.Char> name,
+  ffi.Pointer<ffi.Double> value,
+);
+
+/// \brief Get a boolean value for a speculative decoding option.
+/// \param[in] params The generator params to query.
+/// \param[in] name The name of the speculative option.
+/// \param[out] value The current value.
+/// \return OgaResult containing the error message if getting the option failed.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaGeneratorParams>,
+        ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Bool>)>()
+external ffi.Pointer<OgaResult> OgaGeneratorParamsGetSpeculativeBool(
+  ffi.Pointer<OgaGeneratorParams> params,
+  ffi.Pointer<ffi.Char> name,
+  ffi.Pointer<ffi.Bool> value,
+);
+
+/// \brief Get a numerical value for a speculative decoding option.
+/// \param[in] params The generator params to query.
+/// \param[in] name The name of the speculative option.
+/// \param[out] value The current value.
+/// \return OgaResult containing the error message if getting the option failed.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaGeneratorParams>,
+        ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Double>)>()
+external ffi.Pointer<OgaResult> OgaGeneratorParamsGetSpeculativeNumber(
   ffi.Pointer<OgaGeneratorParams> params,
   ffi.Pointer<ffi.Char> name,
   ffi.Pointer<ffi.Double> value,
@@ -747,6 +1212,34 @@ external ffi.Pointer<OgaResult> OgaGeneratorParamsSetSearchBool(
     ffi.Pointer<OgaResult> Function(
         ffi.Pointer<OgaGeneratorParams>, ffi.Pointer<ffi.Char>, ffi.Double)>()
 external ffi.Pointer<OgaResult> OgaGeneratorParamsSetSearchNumber(
+  ffi.Pointer<OgaGeneratorParams> params,
+  ffi.Pointer<ffi.Char> name,
+  double value,
+);
+
+/// \brief Set a boolean value for a speculative decoding option.
+/// \param[in] params The generator params to set.
+/// \param[in] name The name of the speculative option.
+/// \param[in] value The value to set.
+/// \return OgaResult containing the error message if setting the option failed.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaGeneratorParams>, ffi.Pointer<ffi.Char>, ffi.Bool)>()
+external ffi.Pointer<OgaResult> OgaGeneratorParamsSetSpeculativeBool(
+  ffi.Pointer<OgaGeneratorParams> params,
+  ffi.Pointer<ffi.Char> name,
+  bool value,
+);
+
+/// \brief Set a numerical value for a speculative decoding option.
+/// \param[in] params The generator params to set.
+/// \param[in] name The name of the speculative option (e.g. "max_draft_tokens" or "ngram_size").
+/// \param[in] value The value to set.
+/// \return OgaResult containing the error message if setting the option failed.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaGeneratorParams>, ffi.Pointer<ffi.Char>, ffi.Double)>()
+external ffi.Pointer<OgaResult> OgaGeneratorParamsSetSpeculativeNumber(
   ffi.Pointer<OgaGeneratorParams> params,
   ffi.Pointer<ffi.Char> name,
   double value,
@@ -863,6 +1356,16 @@ external ffi.Pointer<ffi.Int32> OgaGenerator_GetSequenceData(
   int index,
 );
 
+/// \brief Creates an immutable snapshot of the accumulated speculative-decoding statistics.
+/// Values are zero for non-speculative models. The caller must destroy the returned object.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaGenerator>,
+        ffi.Pointer<ffi.Pointer<OgaSpeculativeStats>>)>()
+external ffi.Pointer<OgaResult> OgaGenerator_GetSpeculativeStats(
+  ffi.Pointer<OgaGenerator> generator,
+  ffi.Pointer<ffi.Pointer<OgaSpeculativeStats>> out,
+);
+
 /// \brief Returns true if the generator has finished generating all the sequences.
 /// \param[in] generator The generator to check if it is done with generating all sequences.
 /// \return True if the generator has finished generating all the sequences, false otherwise.
@@ -891,7 +1394,23 @@ external ffi.Pointer<OgaResult> OgaGenerator_RewindTo(
   int new_length,
 );
 
+/// \brief Stages a hidden_states tensor as the model's hidden_states input for the next step.
+/// Used by the MTP self-speculative head, which consumes the main model's last hidden
+/// state. A no-op for models without a hidden_states input. The tensor is [batch,
+/// sequence_length, hidden_size] of the model's io dtype.
+/// \param[in] generator The generator to set the hidden_states input on.
+/// \param[in] hidden_states The hidden state values to feed on the next step.
+/// \return OgaResult containing the error message if the call failed.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaGenerator>, ffi.Pointer<OgaTensor>)>()
+external ffi.Pointer<OgaResult> OgaGenerator_SetHiddenStates(
+  ffi.Pointer<OgaGenerator> generator,
+  ffi.Pointer<OgaTensor> hidden_states,
+);
+
 /// \brief For additional model inputs that genai does not handle, this lets the user set their values.
+/// Images or audio with a num_image_tokens or audio_sizes count are refused after a SetInputs or AppendTokens call.
 /// \param[in] generator The generator to add the inputs to.
 /// \param[in] named_tensors The named tensors to set the inputs as.
 @ffi.Native<
@@ -942,6 +1461,18 @@ external ffi.Pointer<OgaResult> OgaGenerator_SetRuntimeOption(
   ffi.Pointer<OgaGenerator> generator,
   ffi.Pointer<ffi.Char> key,
   ffi.Pointer<ffi.Char> value,
+);
+
+/// \brief Snapshots the generator's recurrent state (conv/linear-attention state) so a later
+/// OgaGenerator_RewindTo can roll it back. Used for speculative decoding (e.g. MTP) on
+/// hybrid models, whose recurrent state cannot be partially cropped like the KV cache.
+/// Take the snapshot at the length you might roll back to, then RewindTo that length to
+/// restore it. A no-op for models without recurrent state.
+/// \param[in] generator The generator whose recurrent state is snapshotted.
+/// \return OgaResult containing the error message if the snapshot failed.
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaGenerator>)>()
+external ffi.Pointer<OgaResult> OgaGenerator_SnapshotState(
+  ffi.Pointer<OgaGenerator> generator,
 );
 
 /// \brief Returns the number of tokens in the generator
@@ -1059,6 +1590,75 @@ external ffi.Pointer<OgaResult> OgaModelGetType(
   ffi.Pointer<ffi.Pointer<ffi.Char>> out,
 );
 
+/// \brief Seed the prompt (runs the main model's prefill).
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaMtpGenerator>, ffi.Pointer<ffi.Int32>, ffi.Size)>()
+external ffi.Pointer<OgaResult> OgaMtpGenerator_AppendTokens(
+  ffi.Pointer<OgaMtpGenerator> generator,
+  ffi.Pointer<ffi.Int32> input_ids,
+  int input_ids_count,
+);
+
+/// \brief Produce the next token via the draft/verify loop.
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaMtpGenerator>)>()
+external ffi.Pointer<OgaResult> OgaMtpGenerator_GenerateNextToken(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
+/// \brief Number of accepted drafts (speculative stats).
+@ffi.Native<ffi.Size Function(ffi.Pointer<OgaMtpGenerator>)>()
+external int OgaMtpGenerator_GetAcceptCount(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
+/// \brief Number of main-model forward passes run (speculative stats).
+@ffi.Native<ffi.Size Function(ffi.Pointer<OgaMtpGenerator>)>()
+external int OgaMtpGenerator_GetForwardCount(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
+/// \brief Number of committed tokens (prompt + generated).
+@ffi.Native<ffi.Size Function(ffi.Pointer<OgaMtpGenerator>)>()
+external int OgaMtpGenerator_GetSequenceCount(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
+/// \brief Pointer to the committed token data (valid until the next call).
+@ffi.Native<ffi.Pointer<ffi.Int32> Function(ffi.Pointer<OgaMtpGenerator>)>()
+external ffi.Pointer<ffi.Int32> OgaMtpGenerator_GetSequenceData(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
+/// \brief Returns speculative-decoding statistics using the shared OgaSpeculativeStats schema.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaMtpGenerator>,
+        ffi.Pointer<ffi.Pointer<OgaSpeculativeStats>>)>()
+external ffi.Pointer<OgaResult> OgaMtpGenerator_GetSpeculativeStats(
+  ffi.Pointer<OgaMtpGenerator> generator,
+  ffi.Pointer<ffi.Pointer<OgaSpeculativeStats>> out,
+);
+
+/// \brief Number of draft attempts (speculative stats).
+@ffi.Native<ffi.Size Function(ffi.Pointer<OgaMtpGenerator>)>()
+external int OgaMtpGenerator_GetTrialCount(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
+/// \brief Whether generation has reached EOS or max length.
+@ffi.Native<ffi.Bool Function(ffi.Pointer<OgaMtpGenerator>)>()
+external bool OgaMtpGenerator_IsDone(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
+/// \brief Reset to an un-primed, empty request while retaining allocated state and captured graphs.
+/// Call OgaMtpGenerator_AppendTokens before generating again. This invalidates any pointer
+/// previously returned by OgaMtpGenerator_GetSequenceData.
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaMtpGenerator>)>()
+external ffi.Pointer<OgaResult> OgaMtpGenerator_Reset(
+  ffi.Pointer<OgaMtpGenerator> generator,
+);
+
 /// \brief Get the number of tensors in the NamedTensors
 /// \param[in] named_tensors The named tensors to get the count of the tensors
 /// \param[out] out The number of tensors in the NamedTensors
@@ -1121,6 +1721,32 @@ external ffi.Pointer<OgaResult> OgaNamedTensorsSet(
   ffi.Pointer<OgaNamedTensors> named_tensors,
   ffi.Pointer<ffi.Char> name,
   ffi.Pointer<OgaTensor> tensor,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaNonGenerativeSession>,
+        ffi.Pointer<ffi.Char>, ffi.Size, ffi.Pointer<ffi.Pointer<ffi.Char>>)>()
+external ffi.Pointer<OgaResult> OgaNonGenerativeSessionRunJson(
+  ffi.Pointer<OgaNonGenerativeSession> session,
+  ffi.Pointer<ffi.Char> request,
+  int request_length,
+  ffi.Pointer<ffi.Pointer<ffi.Char>> response,
+);
+
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaPostProcessor>)>()
+external ffi.Pointer<OgaResult> OgaPostProcessorFinalize(
+  ffi.Pointer<OgaPostProcessor> processor,
+);
+
+/// Processes the generator's current output using the concrete processor implementation.
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaPostProcessor>)>()
+external ffi.Pointer<OgaResult> OgaPostProcessorProcessNext(
+  ffi.Pointer<OgaPostProcessor> processor,
+);
+
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaPostProcessor>)>()
+external ffi.Pointer<OgaResult> OgaPostProcessorReset(
+  ffi.Pointer<OgaPostProcessor> processor,
 );
 
 @ffi.Native<
@@ -1256,105 +1882,141 @@ external void OgaRegisterExecutionProviderLibrary(
   ffi.Pointer<ffi.Char> library_path,
 );
 
-/// \brief Adds input sequences to the request.
+/// \brief Begins a Turn, copying input and supported options before return.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaRequest>,
+        ffi.Pointer<OgaTurnOptions>,
+        ffi.Pointer<ffi.Int32>,
+        ffi.Uint64,
+        ffi.Pointer<ffi.Uint64>)>()
+external ffi.Pointer<OgaResult> OgaRequestBeginTurn(
+  ffi.Pointer<OgaRequest> request,
+  ffi.Pointer<OgaTurnOptions> turn_options,
+  ffi.Pointer<ffi.Int32> input_ids,
+  int input_ids_count,
+  ffi.Pointer<ffi.Uint64> out_turn_id,
+);
+
+/// \brief Begins a Turn from an already formatted incremental UTF-8 prompt and ordered images.
 ///
-/// This function sets the input sequences for the request. The input sequences are used to seed the generation process.
-/// The request must have been created using OgaCreateRequest before calling this function.
+/// images may be null for text-only input. The model's image markers must match the supplied
+/// images in order. CPU preprocessing completes before return; neural encoding is scheduled by
+/// OgaEngineRun. The caller may release images after success. No chat template is applied.
+/// Invalid input leaves the Request's prior history and Turn ID unchanged.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaRequest>,
+        ffi.Pointer<OgaTurnOptions>,
+        ffi.Pointer<ffi.Char>,
+        ffi.Pointer<OgaImages>,
+        ffi.Pointer<ffi.Uint64>)>()
+external ffi.Pointer<OgaResult> OgaRequestBeginTurnWithImages(
+  ffi.Pointer<OgaRequest> request,
+  ffi.Pointer<OgaTurnOptions> turn_options,
+  ffi.Pointer<ffi.Char> formatted_prompt,
+  ffi.Pointer<OgaImages> images,
+  ffi.Pointer<ffi.Uint64> out_turn_id,
+);
+
+/// \brief Cancels the named queued or active Turn.
 ///
-/// \param[in] request The request to set the input sequences on.
-/// \param[in] tokens The input sequences to set on the request.
-/// \return OgaResult containing the error message if the setting of the input sequences failed, or nullptr on success.
+/// Cancellation is synchronous and owner-thread-only. A matching queued or active Turn produces one
+/// terminal Cancelled event. Stale, unknown, and completed IDs return success with false. A Request
+/// that has never begun a Turn or has already been closed returns an error.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaRequest>, ffi.Uint64, ffi.Pointer<ffi.Bool>)>()
+external ffi.Pointer<OgaResult> OgaRequestCancelTurn(
+  ffi.Pointer<OgaRequest> request,
+  int turn_id,
+  ffi.Pointer<ffi.Bool> out_cancelled,
+);
+
+/// \brief Permanently closes a Request and releases its Engine resources.
+///
+/// Close is valid from every lifecycle state and is idempotent. It logically removes the Request
+/// from scheduling and discards its undelivered events. Dynamic cache ownership is released
+/// immediately. A resident static-batch row and its shared cache allocation may remain physically
+/// retained until the whole batch is recycled.
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaRequest>)>()
+external ffi.Pointer<OgaResult> OgaRequestClose(
+  ffi.Pointer<OgaRequest> request,
+);
+
+/// \brief Creates reusable Turn options bound to one Request.
+///
+/// Every option below is unset by default, and an unset option means "use the model-configured
+/// default for this Turn" -- never "keep what the previous Turn used". Seed is the one exception:
+/// an unset seed continues the Request's existing random streams. A reused options object reapplies
+/// its configured fields to every Turn it is passed to; OgaTurnOptionsReset removes them all.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaRequest>, ffi.Pointer<ffi.Pointer<OgaTurnOptions>>)>()
+external ffi.Pointer<OgaResult> OgaRequestCreateTurnOptions(
+  ffi.Pointer<OgaRequest> request,
+  ffi.Pointer<ffi.Pointer<OgaTurnOptions>> out,
+);
+
+/// \brief Sets the total tokens (prompt plus generated, across every Turn) the Request may reach.
+///
+/// Zero restores the default, which is model-configured search.max_length capped by the Engine's
+/// max_request_length when that capability is nonzero. A nonzero value may not exceed the capability
+/// when available; otherwise it may not exceed search.max_length. This is the Request's one session
+/// limit: Search completion, cache sizing, speculative bounds, and the MaxSessionTokens finish reason
+/// all use it.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaRequestOptions>, ffi.Uint64)>()
+external ffi.Pointer<OgaResult> OgaRequestOptionsSetMaxSessionTokens(
+  ffi.Pointer<OgaRequestOptions> options,
+  int max_session_tokens,
+);
+
+/// \brief Rewinds a completed Request to the sequence boundary before a Turn began.
+///
+/// Rewind is synchronous and owner-thread-only. The current Turn must be complete, its events must
+/// have been drained, and its finish reason must not be Failed. turn_id must identify a Turn
+/// previously begun by this Request and still present in its active history. The named Turn and all
+/// later Turns are discarded. Turn IDs are never reused, and sampling continues from its current
+/// random stream rather than restoring a previous sampling state. The operation releases the
+/// Request's model-state ownership, including auxiliary MTP or DFlash/DSpark state; indexed prefix
+/// blocks may remain cached. Another rewind to an earlier retained Turn is allowed before the next
+/// OgaRequestBeginTurn even though the Request is no longer resident. That call creates a new Turn
+/// and replays the retained prefix together with its new input before generation, possibly adopting
+/// matching cached blocks.
+///
+/// Dynamic paged Requests release their paged blocks and any fixed recurrent/convolution slot
+/// atomically. Static Requests are rewindable only when they are the sole resident row, because one
+/// row cannot be removed from a shared contiguous allocation. No event is emitted by rewind.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaRequest>, ffi.Uint64)>()
+external ffi.Pointer<OgaResult> OgaRequestRewindToStartOfTurn(
+  ffi.Pointer<OgaRequest> request,
+  int turn_id,
+);
+
+/// \brief Proposes speculative draft tokens for the request's next decode operation.
+///
+/// The request must be ready to decode. The operation then runs one row per draft on top of its own
+/// token, verifies each draft against the model's prediction, and keeps the accepted prefix. The
+/// proposal applies to the next step only:
+/// a committed step consumes it whether or not it could verify it. Passing an empty sequence clears
+/// the proposal. Random target sampling is supported for deterministic draft proposals when top_k
+/// is positive. Requires an engine whose cache can roll a rejected draft back (see
+/// OgaEngineMaxDraftTokensPerProposal).
+/// Seeded sampled output is reproducible only when both the proposal and scheduling path are the
+/// same, because draft admission changes which random stream performs target sampling.
+///
+/// \param[in] request The request to propose drafts for.
+/// \param[in] tokens One sequence holding the draft continuation, in order.
+/// \return OgaResult containing the error message if the proposal was rejected, or nullptr on success.
 @ffi.Native<
     ffi.Pointer<OgaResult> Function(
         ffi.Pointer<OgaRequest>, ffi.Pointer<OgaSequences>)>()
-external ffi.Pointer<OgaResult> OgaRequestAddTokens(
+external ffi.Pointer<OgaResult> OgaRequestSetDraftTokens(
   ffi.Pointer<OgaRequest> request,
   ffi.Pointer<OgaSequences> tokens,
-);
-
-/// \brief Gets the custom user data from the request.
-///
-/// This function retrieves the custom user data that was set on the request using OgaRequestSetOpaqueData.
-/// The user data is opaque to the request and can be used to store additional information that may be
-/// useful for the application logic.
-///
-/// \param[in] request The request to get the opaque data from.
-/// \param[out] opaque_data Pointer to where the opaque data will be stored.
-/// \return OgaResult containing the error message if the getting of the opaque data failed, or nullptr on success.
-@ffi.Native<
-    ffi.Pointer<OgaResult> Function(
-        ffi.Pointer<OgaRequest>, ffi.Pointer<ffi.Pointer<ffi.Void>>)>()
-external ffi.Pointer<OgaResult> OgaRequestGetOpaqueData(
-  ffi.Pointer<OgaRequest> request,
-  ffi.Pointer<ffi.Pointer<ffi.Void>> opaque_data,
-);
-
-/// \brief Gets an unseen token from the request.
-///
-/// This function retrieves the next unseen token from the request. If there are no unseen tokens,
-/// it will return an error. The unseen token is a token that has been generated by the model but
-/// has not yet been queried by the user.
-///
-/// \param[in] request The request to get the unseen token from.
-/// \param[out] out Pointer to where the unseen token will be stored.
-/// \return OgaResult containing the error message if the getting of the unseen token failed, or nullptr on success.
-@ffi.Native<
-    ffi.Pointer<OgaResult> Function(
-        ffi.Pointer<OgaRequest>, ffi.Pointer<ffi.Int32>)>()
-external ffi.Pointer<OgaResult> OgaRequestGetUnseenToken(
-  ffi.Pointer<OgaRequest> request,
-  ffi.Pointer<ffi.Int32> out,
-);
-
-/// \brief Checks if the request has any unseen tokens.
-///
-/// This function checks if the request has any unseen tokens that have not yet been queried by the user
-/// or application yet. Unseen tokens are those that have been generated by the model but not yet
-/// retrieved by the user.
-///
-/// \param[in] request The request to check for unseen tokens.
-/// \param[out] out Boolean flag that will be set to true if there are unseen tokens, or false otherwise.
-/// \return OgaResult containing the error message if the setting of the input sequences failed, or nullptr on success.
-@ffi.Native<
-    ffi.Pointer<OgaResult> Function(
-        ffi.Pointer<OgaRequest>, ffi.Pointer<ffi.Bool>)>()
-external ffi.Pointer<OgaResult> OgaRequestHasUnseenTokens(
-  ffi.Pointer<OgaRequest> request,
-  ffi.Pointer<ffi.Bool> out,
-);
-
-/// \brief Checks if the request is done processing.
-///
-/// This function checks if the request has finished processing. The request is done when one of the termination
-/// conditions has been reached (e.g. end of sequence token is encountered or the request was cancelled).
-/// If the request is done, it will return true; otherwise, it will return false.
-///
-/// \param[in] request The request to check if it is done.
-/// \param[out] out Boolean flag that will be set to true if the request is done, or false otherwise.
-/// \return OgaResult containing the error message if the checking of the request status failed, or nullptr on success.
-@ffi.Native<
-    ffi.Pointer<OgaResult> Function(
-        ffi.Pointer<OgaRequest>, ffi.Pointer<ffi.Bool>)>()
-external ffi.Pointer<OgaResult> OgaRequestIsDone(
-  ffi.Pointer<OgaRequest> request,
-  ffi.Pointer<ffi.Bool> out,
-);
-
-/// \brief Sets custom user data on the request.
-///
-/// This function sets custom user data on the request that is opaque to the request. It can be queried
-/// later using OgaRequestGetOpaqueData. This is useful for associating additional information with the
-/// request that may be actionable by the user or application logic.
-///
-/// \param[in] request The request to set the input sequences on.
-/// \param[in] tokens The input sequences to set on the request.
-/// \return OgaResult containing the error message if the setting of the input sequences failed, or nullptr on success.
-@ffi.Native<
-    ffi.Pointer<OgaResult> Function(
-        ffi.Pointer<OgaRequest>, ffi.Pointer<ffi.Void>)>()
-external ffi.Pointer<OgaResult> OgaRequestSetOpaqueData(
-  ffi.Pointer<OgaRequest> request,
-  ffi.Pointer<ffi.Void> opaque_data,
 );
 
 /// \param[in] result OgaResult that contains the error message.
@@ -1412,6 +2074,9 @@ external ffi.Pointer<ffi.Int32> OgaSequencesGetSequenceData(
 );
 
 /// \brief Sets the adapter with the given adapter name as active for the given OgaGenerator object.
+/// Activations are additive. With graph capture, each active adapter set uses its own capture identity.
+/// Activating an adapter does not recompute an existing KV cache; rewind to zero and append the prompt
+/// again if the adapter should also apply to the earlier tokens.
 /// \param[in] generator The OgaGenerator object to set the active adapter.
 /// \param[in] adapters The OgaAdapters object that manages the model adapters.
 /// \param[in] adapter_name The name of the adapter to set as active.
@@ -1490,19 +2155,72 @@ external void OgaSetTelemetryEnabled(
 /// \note C++ callers should prefer the OgaHandle RAII wrapper in ort_genai.h; C# callers should prefer the
 /// OgaHandle IDisposable wrapper. Both invoke OgaShutdown() on destruction.
 ///
-/// \note Lifetime contract: no OgaModel / OgaGenerator / OgaTokenizer / OgaTensor / OgaEngine / OgaRequest, or any
-/// object that holds device memory, may outlive OgaShutdown(). The caller MUST destroy every such object before
-/// calling OgaShutdown(). Calling OgaShutdown() with such objects still alive is undefined behavior (typically a
+/// \note Lifetime contract: no OgaModel / OgaGenerator / OgaTokenizer / OgaTensor / OgaEngine /
+/// OgaEngineEventBuffer / OgaRequest, or any object that holds device memory, may outlive
+/// OgaShutdown(). The caller MUST destroy every such object before calling OgaShutdown().
+/// Calling OgaShutdown() with such objects still alive is undefined behavior (typically a
 /// crash when the buffer is freed through a now-invalid allocator).
 ///
 /// \note Re-initialization: OgaShutdown() is a full teardown -- it destroys GenAI's ONNX Runtime environment and unloads
 /// GenAI's add-on libraries. GenAI may be used again after OgaShutdown(); the next GenAI call re-initializes with a
-/// fresh environment.
+/// fresh environment. The one add-on that is not unloaded is the CUDA add-on of a process that has loaded a
+/// qwen38_flash_graph model with the plane built into it: that plane is never unloaded, so the add-on stays mapped
+/// (the next call enters it again). A host that has to replace the add-on file has to restart the process.
 ///
 /// \note If a host registered execution provider libraries directly on its own OrtEnv reference, it should unregister
 /// them (on that reference) and release the reference after OgaShutdown(), once all GenAI usage is finished.
 @ffi.Native<ffi.Void Function()>()
 external void OgaShutdown();
+
+/// \brief Gets the number of rounds that accepted exactly the requested number of draft tokens.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaSpeculativeStats>, ffi.Size, ffi.Pointer<ffi.Uint64>)>()
+external ffi.Pointer<OgaResult> OgaSpeculativeStatsGetAcceptanceLengthCount(
+  ffi.Pointer<OgaSpeculativeStats> stats,
+  int accepted_length,
+  ffi.Pointer<ffi.Uint64> value,
+);
+
+/// \brief Gets the number of bins in the acceptance-length histogram.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaSpeculativeStats>, ffi.Pointer<ffi.Size>)>()
+external ffi.Pointer<OgaResult>
+    OgaSpeculativeStatsGetAcceptanceLengthHistogramSize(
+  ffi.Pointer<OgaSpeculativeStats> stats,
+  ffi.Pointer<ffi.Size> value,
+);
+
+/// \brief Gets a boolean value from a speculative statistics snapshot.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaSpeculativeStats>,
+        ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Bool>)>()
+external ffi.Pointer<OgaResult> OgaSpeculativeStatsGetBool(
+  ffi.Pointer<OgaSpeculativeStats> stats,
+  ffi.Pointer<ffi.Char> name,
+  ffi.Pointer<ffi.Bool> value,
+);
+
+/// \brief Gets an integer counter from a speculative statistics snapshot.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaSpeculativeStats>,
+        ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Uint64>)>()
+external ffi.Pointer<OgaResult> OgaSpeculativeStatsGetCount(
+  ffi.Pointer<OgaSpeculativeStats> stats,
+  ffi.Pointer<ffi.Char> name,
+  ffi.Pointer<ffi.Uint64> value,
+);
+
+/// \brief Gets a timing, rate, ratio, average, or speedup value from a statistics snapshot.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaSpeculativeStats>,
+        ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Double>)>()
+external ffi.Pointer<OgaResult> OgaSpeculativeStatsGetNumber(
+  ffi.Pointer<OgaSpeculativeStats> stats,
+  ffi.Pointer<ffi.Char> name,
+  ffi.Pointer<ffi.Double> value,
+);
 
 /// \brief Flush remaining buffered audio (pads with silence).
 /// \param[in] processor The StreamingProcessor instance.
@@ -1692,6 +2410,17 @@ external ffi.Pointer<OgaResult> OgaTokenizerDecodeBatch(
 
 /// Encodes a single string and adds the encoded sequence of tokens to the OgaSequences. The OgaSequences must be freed with OgaDestroySequences
 /// when it is no longer needed.
+///
+/// Uses the tokenizer's `literal` option. Successful calls append one sequence,
+/// including an empty sequence for empty literal input. Errors leave the output
+/// sequences unchanged. Input strings must be null-terminated UTF-8.
+///
+/// Thread safety: OgaTokenizerEncode calls may run concurrently on the same
+/// tokenizer with fixed options. Each concurrent call must use a distinct
+/// OgaSequences output, which must not be accessed or destroyed until that call
+/// completes. Keep the tokenizer alive until all encoding calls finish.
+/// Do not update tokenizer options or run other operations on that tokenizer
+/// while encoding calls are in progress.
 @ffi.Native<
     ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTokenizer>,
         ffi.Pointer<ffi.Char>, ffi.Pointer<OgaSequences>)>()
@@ -1702,6 +2431,7 @@ external ffi.Pointer<OgaResult> OgaTokenizerEncode(
 );
 
 /// Batch encode an array of strings and return a single tensor output
+/// using the tokenizer's `literal` option. Padding retains the model's pad token ID.
 @ffi.Native<
     ffi.Pointer<OgaResult> Function(
         ffi.Pointer<OgaTokenizer>,
@@ -1813,6 +2543,11 @@ external ffi.Pointer<OgaResult> OgaTokenizerStreamDecode(
   ffi.Pointer<ffi.Pointer<ffi.Char>> out,
 );
 
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTokenizerStream>)>()
+external ffi.Pointer<OgaResult> OgaTokenizerStreamReset(
+  ffi.Pointer<OgaTokenizerStream> arg0,
+);
+
 /// \brief Converts the given string to a single token id.
 /// \param[in] tokenizer The tokenizer to use to convert the string to a token id.
 /// \param[in] str The string to convert to a token id.
@@ -1825,6 +2560,201 @@ external ffi.Pointer<OgaResult> OgaTokenizerToTokenId(
   ffi.Pointer<OgaTokenizer> tokenizer,
   ffi.Pointer<ffi.Char> str,
   ffi.Pointer<ffi.Int32> token_id,
+);
+
+/// \brief Removes either whole-turn or delimited guidance, so the Turn is unguided.
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsClearGuidance(
+  ffi.Pointer<OgaTurnOptions> options,
+);
+
+/// \brief Removes a pending reseed, continuing the Request's existing random streams.
+///
+/// This is not "randomize again": the streams simply carry on from where the previous Turn left off.
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsClearSeed(
+  ffi.Pointer<OgaTurnOptions> options,
+);
+
+/// \brief Restores every Turn option to its unset state.
+@ffi.Native<ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsReset(
+  ffi.Pointer<OgaTurnOptions> options,
+);
+
+/// \brief Sets marker-delimited Lark guidance for this Turn.
+///
+/// Copies grammar immediately. opening_token and closing_token must be distinct nonnegative token
+/// IDs; grammar must be nonempty. The grammar describes only the body after the committed opening
+/// token and before the closing token. Outside that region generation is unguided. Marker IDs and
+/// grammar are validated against the model when the Turn is admitted, before Request mutation.
+/// An invalid setter call leaves the previous options unchanged. This mode and whole-turn guidance
+/// are mutually exclusive: call OgaTurnOptionsClearGuidance (or OgaTurnOptionsReset) before
+/// switching modes. The Engine must use dynamic batching. ClearGuidance and Reset both remove
+/// this configuration.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Int32,
+        ffi.Int32, ffi.Pointer<ffi.Char>)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetDelimitedGuidance(
+  ffi.Pointer<OgaTurnOptions> options,
+  int opening_token,
+  int closing_token,
+  ffi.Pointer<ffi.Char> grammar,
+);
+
+/// \brief Selects random sampling (true) or the top logit (false) for this Turn.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Bool)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetDoSample(
+  ffi.Pointer<OgaTurnOptions> options,
+  bool do_sample,
+);
+
+/// \brief Constrains this Turn's output to a grammar, copying both strings immediately.
+///
+/// guidance_type is one of "json_schema", "regex", or "lark_grammar". The grammar is compiled and
+/// validated before the Turn mutates the Request, so an invalid grammar leaves the Request exactly
+/// as it was. Guidance is strictly Turn-scoped: a following Turn that sets none is unguided. A
+/// guided Turn does not accept speculative drafts; the next unguided Turn does again.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>,
+        ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Char>)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetGuidance(
+  ffi.Pointer<OgaTurnOptions> options,
+  ffi.Pointer<ffi.Char> guidance_type,
+  ffi.Pointer<ffi.Char> guidance_data,
+);
+
+/// \brief Caps the tokens this Turn generates. Zero unsets the cap.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Uint64)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetMaxGeneratedTokens(
+  ffi.Pointer<OgaTurnOptions> options,
+  int max_generated_tokens,
+);
+
+/// \brief Masks the end-of-sequence token until this Turn has generated this many tokens.
+///
+/// Zero unsets the minimum. It does not prevent stop strings, Turn or session limits, cancellation,
+/// failure, or guidance termination. If guidance permits EOS and no continuation token, its
+/// termination takes precedence rather than leaving the Turn with no legal token. Admission rejects
+/// a minimum that exceeds the Turn's maximum or does not fit inside the Request's session limit.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Uint64)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetMinGeneratedTokens(
+  ffi.Pointer<OgaTurnOptions> options,
+  int min_generated_tokens,
+);
+
+/// \brief Forbids repeating any n-gram of this size in the generated sequence. Zero disables it.
+///
+/// Admission rejects a nonzero size on a scoring device whose search cannot apply it, rather than
+/// failing after the model has already run.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Int32)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetNoRepeatNgramSize(
+  ffi.Pointer<OgaTurnOptions> options,
+  int no_repeat_ngram_size,
+);
+
+/// \brief Sets this Turn's repetition penalty. Must be finite and greater than zero.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Float)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetRepetitionPenalty(
+  ffi.Pointer<OgaTurnOptions> options,
+  double repetition_penalty,
+);
+
+/// \brief Reseeds the Request's random streams at the start of this Turn.
+///
+/// Zero is a valid deterministic seed, so use OgaTurnOptionsClearSeed to remove a pending reseed.
+/// Reusing a seeded options object deliberately reseeds identically at the start of every Turn it is
+/// passed to. The seed takes effect only when the Turn's first sampling step commits, so a rolled
+/// back step reseeds the retry identically. Requires an Engine configured for dynamic batching and,
+/// when a device batched sampler is present, support for checkpointing its RNG state.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Uint64)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetSeed(
+  ffi.Pointer<OgaTurnOptions> options,
+  int seed,
+);
+
+/// \brief Sets decoded UTF-8 stop strings for a Turn, copying them immediately.
+///
+/// Reusing or destroying stop_strings after this call cannot affect the options. An empty
+/// stop_strings array (zero entries) clears/disables stop strings on this options object. This is
+/// distinct from a nonempty array containing an empty string member: every entry in a nonempty array
+/// must itself be a nonempty, valid UTF-8 string, or this call fails and the prior configuration is
+/// left unchanged. The configuration as a whole may contain at most 16 entries totaling at most 16
+/// KiB. Duplicate entries are preserved as distinct, independently indexed entries. Matching is exact:
+/// no normalization, trimming, or case folding, and only text this Engine Request generates during
+/// the turn (never prompt or earlier-turn tokens) is considered.
+///
+/// A subsequent OgaRequestBeginTurn snapshots these options, so reusing or mutating this
+/// OgaTurnOptions afterward cannot alter an already-active turn.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaTurnOptions>, ffi.Pointer<OgaStringArray>)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetStopStrings(
+  ffi.Pointer<OgaTurnOptions> options,
+  ffi.Pointer<OgaStringArray> stop_strings,
+);
+
+/// \brief Sets this Turn's sampling temperature.
+///
+/// Zero requests top-logit selection. Admission rejects an explicitly set temperature that the
+/// resolved policy would ignore because the Turn selects the top logit for another reason.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Float)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetTemperature(
+  ffi.Pointer<OgaTurnOptions> options,
+  double temperature,
+);
+
+/// \brief Sets this Turn's top-k bound. One requests top-logit selection; zero disables top-k.
+///
+/// Admission rejects an explicitly set top_k that the resolved policy would ignore, and a sampled
+/// Turn rejects a top_k greater than the model vocabulary size.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Int32)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetTopK(
+  ffi.Pointer<OgaTurnOptions> options,
+  int top_k,
+);
+
+/// \brief Sets this Turn's nucleus (top-p) bound, between 0.0 and 1.0.
+///
+/// Admission rejects an explicitly set top_p that the resolved policy would ignore.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(ffi.Pointer<OgaTurnOptions>, ffi.Float)>()
+external ffi.Pointer<OgaResult> OgaTurnOptionsSetTopP(
+  ffi.Pointer<OgaTurnOptions> options,
+  double top_p,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaTurnUsage>, ffi.Pointer<ffi.Uint64>)>()
+external ffi.Pointer<OgaResult> OgaTurnUsageGetCachedPromptTokens(
+  ffi.Pointer<OgaTurnUsage> usage,
+  ffi.Pointer<ffi.Uint64> out,
+);
+
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaTurnUsage>, ffi.Pointer<ffi.Uint64>)>()
+external ffi.Pointer<OgaResult> OgaTurnUsageGetGeneratedTokens(
+  ffi.Pointer<OgaTurnUsage> usage,
+  ffi.Pointer<ffi.Uint64> out,
+);
+
+/// \brief Reads counters from a borrowed opaque Turn usage view.
+@ffi.Native<
+    ffi.Pointer<OgaResult> Function(
+        ffi.Pointer<OgaTurnUsage>, ffi.Pointer<ffi.Uint64>)>()
+external ffi.Pointer<OgaResult> OgaTurnUsageGetPromptTokens(
+  ffi.Pointer<OgaTurnUsage> usage,
+  ffi.Pointer<ffi.Uint64> out,
 );
 
 /// \brief Unloads the adapter with the given identifier from the previosly loaded adapters.
@@ -1863,6 +2793,16 @@ external void OgaUnregisterExecutionProviderLibrary(
 ///
 /// Supported options:
 ///
+/// - `literal`
+/// - Purpose: Encodes text without interpreting registered added/special token
+/// strings or inserting automatic control tokens. Applies to single and batch
+/// encoding, including processor calls using this tokenizer.
+/// - Values: `"true"` / `"false"` or `"1"` / `"0"`.
+/// - Default: `"false"`, preserving existing encoding behavior.
+/// - When enabled, overrides automatic insertion from `add_special_tokens`
+/// without changing that option. Returns an error for invalid UTF-8 or text
+/// requiring added/special IDs or unknown-token fallbacks.
+///
 /// - `add_special_tokens`
 /// - Purpose: Controls whether to add special tokens (e.g., BOS/EOS) during tokenization.
 /// - Values: `"true"` / `"false"` or `"1"` / `"0"`.
@@ -1873,8 +2813,15 @@ external void OgaUnregisterExecutionProviderLibrary(
 /// - Values: `"true"` / `"false"` or `"1"` / `"0"`.
 /// - Default: `"true"`. This is the default value set by ORT GenAI prior to any options updating.
 ///
+/// - `chat_template_kwargs`
+/// - Purpose: Adds typed values to the chat template context.
+/// - Values: A C string containing serialized JSON text, such as `"{\"enable_thinking\":false}"`.
+/// - Default: `"{}"`. Set the value to `"{}"` to clear previously configured values.
+///
 /// Future tokenizer options may be added without changing this API signature.
 /// Passing unknown keys will result in an error.
+/// Option updates must not overlap with encoding or other tokenizer operations.
+/// Use separate tokenizer instances when concurrent callers need different modes.
 @ffi.Native<
     ffi.Pointer<OgaResult> Function(
         ffi.Pointer<OgaTokenizer>,
@@ -1888,6 +2835,14 @@ external ffi.Pointer<OgaResult> OgaUpdateTokenizerOptions(
   int num_options,
 );
 
+final class OgaASRPostProcessor extends ffi.Opaque {}
+
+final class OgaASRPostProcessorResult extends ffi.Opaque {}
+
+final class OgaASRPostProcessorTimestampRecord extends ffi.Opaque {}
+
+final class OgaASRPostProcessorTimestampResult extends ffi.Opaque {}
+
 final class OgaAdapters extends ffi.Opaque {}
 
 final class OgaAudios extends ffi.Opaque {}
@@ -1896,7 +2851,7 @@ final class OgaConfig extends ffi.Opaque {}
 
 /// \addtogroup Global
 /// ONNX Runtime Generative AI C API
-/// This API is not thread safe.
+/// This API is not thread safe unless a function explicitly documents otherwise.
 /// @{
 enum OgaElementType {
   OgaElementType_undefined(0),
@@ -1944,6 +2899,64 @@ enum OgaElementType {
 
 final class OgaEngine extends ffi.Opaque {}
 
+final class OgaEngineCapabilities extends ffi.Opaque {}
+
+final class OgaEngineEvent extends ffi.Opaque {}
+
+final class OgaEngineEventBuffer extends ffi.Opaque {}
+
+const int OgaEngineEventFlag_CapacityBlocked = 4;
+
+const int OgaEngineEventFlag_Failed = 8;
+
+const int OgaEngineEventFlag_None = 0;
+
+const int OgaEngineEventFlag_Retryable = 16;
+
+const int OgaEngineEventFlag_Token = 1;
+
+const int OgaEngineEventFlag_TurnFinished = 2;
+
+/// \brief Bit flags describing the payload present in an OgaEngineEvent.
+typedef OgaEngineEventFlags = ffi.Uint32;
+typedef DartOgaEngineEventFlags = int;
+
+/// \brief Stable behavioral classification for an Engine event.
+typedef OgaErrorCode = ffi.Uint32;
+typedef DartOgaErrorCode = int;
+
+const int OgaErrorCode_CapacityDeferred = 1;
+
+const int OgaErrorCode_EngineContractFailure = 5;
+
+const int OgaErrorCode_EngineExecutionFailure = 6;
+
+const int OgaErrorCode_ExecutionCapacityExceeded = 2;
+
+const int OgaErrorCode_None = 0;
+
+const int OgaErrorCode_RequestUnserviceable = 4;
+
+const int OgaErrorCode_RetryableExecution = 3;
+
+/// \brief Reason why an Engine Request's generation turn stopped.
+typedef OgaFinishReason = ffi.Uint32;
+typedef DartOgaFinishReason = int;
+
+const int OgaFinishReason_Cancelled = 5;
+
+const int OgaFinishReason_Eos = 1;
+
+const int OgaFinishReason_Failed = 6;
+
+const int OgaFinishReason_MaxGeneratedTokens = 3;
+
+const int OgaFinishReason_MaxSessionTokens = 4;
+
+const int OgaFinishReason_None = 0;
+
+const int OgaFinishReason_StopString = 2;
+
 final class OgaGenerator extends ffi.Opaque {}
 
 final class OgaGeneratorParams extends ffi.Opaque {}
@@ -1952,11 +2965,19 @@ final class OgaImages extends ffi.Opaque {}
 
 final class OgaModel extends ffi.Opaque {}
 
+final class OgaMtpGenerator extends ffi.Opaque {}
+
 final class OgaMultiModalProcessor extends ffi.Opaque {}
 
 final class OgaNamedTensors extends ffi.Opaque {}
 
+final class OgaNonGenerativeSession extends ffi.Opaque {}
+
+final class OgaPostProcessor extends ffi.Opaque {}
+
 final class OgaRequest extends ffi.Opaque {}
+
+final class OgaRequestOptions extends ffi.Opaque {}
 
 final class OgaResult extends ffi.Opaque {}
 
@@ -1964,12 +2985,33 @@ final class OgaRuntimeSettings extends ffi.Opaque {}
 
 final class OgaSequences extends ffi.Opaque {}
 
+final class OgaSpeculativeStats extends ffi.Opaque {}
+
 final class OgaStreamingProcessor extends ffi.Opaque {}
 
 final class OgaStringArray extends ffi.Opaque {}
 
 final class OgaTensor extends ffi.Opaque {}
 
+enum OgaTimestampRecordKind {
+  OgaTimestampRecordKind_Words(0),
+  OgaTimestampRecordKind_Segments(1);
+
+  final int value;
+  const OgaTimestampRecordKind(this.value);
+
+  static OgaTimestampRecordKind fromValue(int value) => switch (value) {
+        0 => OgaTimestampRecordKind_Words,
+        1 => OgaTimestampRecordKind_Segments,
+        _ => throw ArgumentError(
+            'Unknown value for OgaTimestampRecordKind: $value'),
+      };
+}
+
 final class OgaTokenizer extends ffi.Opaque {}
 
 final class OgaTokenizerStream extends ffi.Opaque {}
+
+final class OgaTurnOptions extends ffi.Opaque {}
+
+final class OgaTurnUsage extends ffi.Opaque {}

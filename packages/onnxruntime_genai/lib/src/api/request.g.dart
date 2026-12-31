@@ -15,22 +15,31 @@ final class Request extends GenAiHandle {
   @override
   void destroy(GenAiPtr handle) => _calls.destroyRequest(handle);
 
-  /// Wraps `OgaRequestAddTokens`.
-  void addTokens(GenAiPtr tokens) => _calls.requestAddTokens(handle, tokens);
+  /// Wraps `OgaRequestCreateTurnOptions`.
+  TurnOptions createTurnOptions() =>
+      TurnOptions._(_calls.requestCreateTurnOptions(handle));
 
-  /// Wraps `OgaRequestSetOpaqueData`.
-  void setOpaqueData(GenAiPtr opaqueData) =>
-      _calls.requestSetOpaqueData(handle, opaqueData);
+  /// Wraps `OgaRequestBeginTurn`.
+  int beginTurn(GenAiPtr turnOptions, List<int> inputIds) =>
+      _calls.requestBeginTurn(handle, turnOptions, inputIds);
 
-  /// Wraps `OgaRequestGetOpaqueData`.
-  GenAiPtr getOpaqueData() => _calls.requestGetOpaqueData(handle);
+  /// Wraps `OgaRequestBeginTurnWithImages`.
+  int beginTurnWithImages(
+          GenAiPtr turnOptions, String formattedPrompt, GenAiPtr images) =>
+      _calls.requestBeginTurnWithImages(
+          handle, turnOptions, formattedPrompt, images);
 
-  /// Wraps `OgaRequestHasUnseenTokens`.
-  bool hasUnseenTokens() => _calls.requestHasUnseenTokens(handle);
+  /// Wraps `OgaRequestCancelTurn`.
+  bool cancelTurn(int turnId) => _calls.requestCancelTurn(handle, turnId);
 
-  /// Wraps `OgaRequestGetUnseenToken`.
-  int getUnseenToken() => _calls.requestGetUnseenToken(handle);
+  /// Wraps `OgaRequestRewindToStartOfTurn`.
+  void rewindToStartOfTurn(int turnId) =>
+      _calls.requestRewindToStartOfTurn(handle, turnId);
 
-  /// Wraps `OgaRequestIsDone`.
-  bool isDone() => _calls.requestIsDone(handle);
+  /// Wraps `OgaRequestClose`.
+  void close() => _calls.requestClose(handle);
+
+  /// Wraps `OgaRequestSetDraftTokens`.
+  void setDraftTokens(GenAiPtr tokens) =>
+      _calls.requestSetDraftTokens(handle, tokens);
 }
