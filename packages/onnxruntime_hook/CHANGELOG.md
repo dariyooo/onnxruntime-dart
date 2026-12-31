@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- A provider package no longer fails the build on a platform its provider does
+  not exist for, such as WebGPU on 32-bit Android. It installs nothing there, and
+  registering the provider returns false.
+
 ## 0.1.1
 
 - A repackaged version downloads its own binaries. It used to reuse the ones an

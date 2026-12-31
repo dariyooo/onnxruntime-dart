@@ -136,9 +136,8 @@ Uri assetUrl({required String releaseTag, required String targetId}) =>
 /// Providers compiled into the runtime, such as CPU, XNNPACK and CoreML, are
 /// not here: they are always present and need no installing.
 ///
-/// Availability is per target because the hardware is. Asking for one where it
-/// does not exist is a mistake worth hearing at build time, rather than a
-/// session that quietly falls back to the CPU.
+/// Availability is per target because the hardware is. Where one does not exist
+/// the hook installs nothing, and registering it returns false.
 enum OrtProvider {
   /// GPU compute through WebGPU, built alongside our own runtime.
   webgpu('onnxruntime_providers_webgpu'),
