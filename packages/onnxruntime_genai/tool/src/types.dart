@@ -41,17 +41,25 @@ final class Mapped {
   final String? nativePointee;
 }
 
-/// GenAI's enums, which cross as the integers they are.
+/// GenAI's enums, which cross as the integers they are. Read from the header.
+final enums = <String>{};
+
+/// Names the header gives to a plain integer, such as `OgaFinishReason`, and
+/// the C type each stands for. Read from the header.
+final integers = <String, String>{};
+
+/// Whether [name] is a type of GenAI's that is not an opaque handle.
 ///
-/// The header declares one. It is passed by value and returned through an out
-/// parameter, and both are the same width as an int32.
-const _enums = {'OgaElementType'};
+/// OgaResult is how failure is reported, and support.dart owns it.
+bool isNotAHandle(String name) =>
+    name == 'OgaResult' || enums.contains(name) || integers.containsKey(name);
 
 const _scalars = <String, Mapped>{
   'bool': Mapped(ffi: 'bool', dart: 'bool'),
   'int32_t': Mapped(ffi: 'int', dart: 'int'),
   'int64_t': Mapped(ffi: 'int', dart: 'int'),
   'uint32_t': Mapped(ffi: 'int', dart: 'int'),
+  'uint64_t': Mapped(ffi: 'int', dart: 'int'),
   'size_t': Mapped(ffi: 'int', dart: 'int'),
   // Plain int, which the GPU device functions use where the rest of the
   // header is explicit about width.
@@ -94,7 +102,9 @@ Mapped? map(String type) {
     );
   }
   if (_scalars.containsKey(bare)) return _scalars[bare];
-  if (_enums.contains(bare)) return const Mapped(ffi: 'int', dart: 'int');
+  if (enums.contains(bare) || integers.containsKey(bare)) {
+    return const Mapped(ffi: 'int', dart: 'int');
+  }
 
   // OgaResult is how the C API reports failure, not something a caller holds.
   // support.dart reads it and releases it inside check(), so wrapping it would
@@ -121,12 +131,6 @@ Mapped? map(String type) {
 String dartNameOf(String handle) =>
     handle.startsWith('Oga') ? handle.substring(3) : handle;
 
-/// Whether [type] is an opaque handle rather than a value.
-bool isHandle(String type) {
-  final bare = type.replaceAll('const ', '').replaceAll('*', '').trim();
-  return bare.startsWith('Oga') && bare != 'OgaResult';
-}
-
 /// The dart:ffi spelling of [type] as it appears inside a `NativeFunction`.
 ///
 /// Different from [nativeSlot] on purpose: this is the native signature, where
@@ -152,12 +156,13 @@ String? nativeSlot(String type) {
   final bare = type.replaceAll('const ', '').replaceAll(' ', '');
   // ffigen types a C enum as unsigned int, so the slot has to match what the
   // binding declares rather than what the values happen to fit in.
-  if (_enums.contains(bare)) return 'UnsignedInt';
-  return switch (bare) {
+  if (enums.contains(bare)) return 'UnsignedInt';
+  return switch (integers[bare] ?? bare) {
     'size_t' => 'Size',
     'int32_t' => 'Int32',
     'int64_t' => 'Int64',
     'uint32_t' => 'Uint32',
+    'uint64_t' => 'Uint64',
     'int' => 'Int',
     'bool' => 'Bool',
     'float' => 'Float',
@@ -170,4 +175,4 @@ String? nativeSlot(String type) {
 
 /// Whether [type] names one of GenAI's C enums.
 bool isEnumType(String type) =>
-    _enums.contains(type.replaceAll('const ', '').replaceAll(' ', ''));
+    enums.contains(type.replaceAll('const ', '').replaceAll(' ', ''));

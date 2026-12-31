@@ -15,6 +15,13 @@ final class SpeculativeStats extends GenAiHandle {
   @override
   void destroy(GenAiPtr handle) => _calls.destroySpeculativeStats(handle);
 
+  /// Wraps `OgaSpeculativeStatsGetCount`.
+  int getCount(String name) => _calls.speculativeStatsGetCount(handle, name);
+
+  /// Wraps `OgaSpeculativeStatsGetAcceptanceLengthCount`.
+  int getAcceptanceLengthCount(int acceptedLength) =>
+      _calls.speculativeStatsGetAcceptanceLengthCount(handle, acceptedLength);
+
   /// Wraps `OgaSpeculativeStatsGetAcceptanceLengthHistogramSize`.
   int getAcceptanceLengthHistogramSize() =>
       _calls.speculativeStatsGetAcceptanceLengthHistogramSize(handle);

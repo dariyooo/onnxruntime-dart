@@ -121,6 +121,15 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaSetActiveAdapter`.
   void setActiveAdapter(GenAiPtr handle, GenAiPtr adapters, String adapterName);
 
+  /// Wraps `OgaASRPostProcessorAsPostProcessor`.
+  GenAiPtr aSRPostProcessorAsPostProcessor(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorGetResultCount`.
+  int aSRPostProcessorGetResultCount(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorGetResult`.
+  GenAiPtr aSRPostProcessorGetResult(GenAiPtr handle, int index);
+
   /// Wraps `OgaDestroyPostProcessor`.
   void destroyPostProcessor(GenAiPtr handle);
 
@@ -132,6 +141,37 @@ abstract interface class GenAiCalls {
 
   /// Wraps `OgaPostProcessorReset`.
   void postProcessorReset(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorResultGetText`.
+  String? aSRPostProcessorResultGetText(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorResultGetTimestampResult`.
+  GenAiPtr aSRPostProcessorResultGetTimestampResult(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampResultGetWordCount`.
+  int aSRPostProcessorTimestampResultGetWordCount(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampResultGetSegmentCount`.
+  int aSRPostProcessorTimestampResultGetSegmentCount(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampResultGetTimestampRecord`.
+  GenAiPtr aSRPostProcessorTimestampResultGetTimestampRecord(
+      GenAiPtr handle, int kind, int index);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetText`.
+  String? aSRPostProcessorTimestampRecordGetText(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetStartFrame`.
+  int aSRPostProcessorTimestampRecordGetStartFrame(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetStopFrame`.
+  int aSRPostProcessorTimestampRecordGetStopFrame(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetStartTime`.
+  int aSRPostProcessorTimestampRecordGetStartTime(GenAiPtr handle);
+
+  /// Wraps `OgaASRPostProcessorTimestampRecordGetStopTime`.
+  int aSRPostProcessorTimestampRecordGetStopTime(GenAiPtr handle);
 
   /// Wraps `OgaDestroyConfig`.
   void destroyConfig(GenAiPtr handle);
@@ -422,6 +462,13 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaDestroySpeculativeStats`.
   void destroySpeculativeStats(GenAiPtr handle);
 
+  /// Wraps `OgaSpeculativeStatsGetCount`.
+  int speculativeStatsGetCount(GenAiPtr handle, String name);
+
+  /// Wraps `OgaSpeculativeStatsGetAcceptanceLengthCount`.
+  int speculativeStatsGetAcceptanceLengthCount(
+      GenAiPtr handle, int acceptedLength);
+
   /// Wraps `OgaSpeculativeStatsGetAcceptanceLengthHistogramSize`.
   int speculativeStatsGetAcceptanceLengthHistogramSize(GenAiPtr handle);
 
@@ -596,6 +643,9 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaEngineCapabilitiesGetMaxScheduledTokens`.
   int engineCapabilitiesGetMaxScheduledTokens(GenAiPtr handle);
 
+  /// Wraps `OgaEngineCapabilitiesGetMaxRequestLength`.
+  int engineCapabilitiesGetMaxRequestLength(GenAiPtr handle);
+
   /// Wraps `OgaDestroyEngineEventBuffer`.
   void destroyEngineEventBuffer(GenAiPtr handle);
 
@@ -603,7 +653,46 @@ abstract interface class GenAiCalls {
   int engineEventBufferGetCount(GenAiPtr handle);
 
   /// Wraps `OgaEngineEventBufferGet`.
-  EngineEvent engineEventBufferGet(GenAiPtr handle, int index);
+  GenAiPtr engineEventBufferGet(GenAiPtr handle, int index);
+
+  /// Wraps `OgaEngineEventGetFlags`.
+  int engineEventGetFlags(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetRequest`.
+  ///
+  /// The address only, to compare with the `handle` of the
+  /// Request it is. That one still owns it.
+  GenAiPtr engineEventGetRequest(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetTurnId`.
+  int engineEventGetTurnId(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetToken`.
+  int engineEventGetToken(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetTerminalTokenId`.
+  int engineEventGetTerminalTokenId(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetFinishReason`.
+  int engineEventGetFinishReason(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetMatchedStopStringIndex`.
+  int engineEventGetMatchedStopStringIndex(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetErrorCode`.
+  int engineEventGetErrorCode(GenAiPtr handle);
+
+  /// Wraps `OgaEngineEventGetUsage`.
+  GenAiPtr engineEventGetUsage(GenAiPtr handle);
+
+  /// Wraps `OgaTurnUsageGetPromptTokens`.
+  int turnUsageGetPromptTokens(GenAiPtr handle);
+
+  /// Wraps `OgaTurnUsageGetGeneratedTokens`.
+  int turnUsageGetGeneratedTokens(GenAiPtr handle);
+
+  /// Wraps `OgaTurnUsageGetCachedPromptTokens`.
+  int turnUsageGetCachedPromptTokens(GenAiPtr handle);
 
   /// Wraps `OgaDestroyRequestOptions`.
   void destroyRequestOptions(GenAiPtr handle);
@@ -611,11 +700,28 @@ abstract interface class GenAiCalls {
   /// Wraps `OgaCreateRequestOptions`.
   GenAiPtr createRequestOptions();
 
+  /// Wraps `OgaRequestOptionsSetMaxSessionTokens`.
+  void requestOptionsSetMaxSessionTokens(GenAiPtr handle, int maxSessionTokens);
+
   /// Wraps `OgaDestroyRequest`.
   void destroyRequest(GenAiPtr handle);
 
   /// Wraps `OgaRequestCreateTurnOptions`.
   GenAiPtr requestCreateTurnOptions(GenAiPtr handle);
+
+  /// Wraps `OgaRequestBeginTurn`.
+  int requestBeginTurn(
+      GenAiPtr handle, GenAiPtr turnOptions, List<int> inputIds);
+
+  /// Wraps `OgaRequestBeginTurnWithImages`.
+  int requestBeginTurnWithImages(GenAiPtr handle, GenAiPtr turnOptions,
+      String formattedPrompt, GenAiPtr images);
+
+  /// Wraps `OgaRequestCancelTurn`.
+  bool requestCancelTurn(GenAiPtr handle, int turnId);
+
+  /// Wraps `OgaRequestRewindToStartOfTurn`.
+  void requestRewindToStartOfTurn(GenAiPtr handle, int turnId);
 
   /// Wraps `OgaRequestClose`.
   void requestClose(GenAiPtr handle);
@@ -625,6 +731,14 @@ abstract interface class GenAiCalls {
 
   /// Wraps `OgaDestroyTurnOptions`.
   void destroyTurnOptions(GenAiPtr handle);
+
+  /// Wraps `OgaTurnOptionsSetMaxGeneratedTokens`.
+  void turnOptionsSetMaxGeneratedTokens(
+      GenAiPtr handle, int maxGeneratedTokens);
+
+  /// Wraps `OgaTurnOptionsSetMinGeneratedTokens`.
+  void turnOptionsSetMinGeneratedTokens(
+      GenAiPtr handle, int minGeneratedTokens);
 
   /// Wraps `OgaTurnOptionsSetDoSample`.
   void turnOptionsSetDoSample(GenAiPtr handle, bool doSample);
@@ -644,6 +758,9 @@ abstract interface class GenAiCalls {
 
   /// Wraps `OgaTurnOptionsSetNoRepeatNgramSize`.
   void turnOptionsSetNoRepeatNgramSize(GenAiPtr handle, int noRepeatNgramSize);
+
+  /// Wraps `OgaTurnOptionsSetSeed`.
+  void turnOptionsSetSeed(GenAiPtr handle, int seed);
 
   /// Wraps `OgaTurnOptionsClearSeed`.
   void turnOptionsClearSeed(GenAiPtr handle);

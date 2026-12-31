@@ -155,6 +155,18 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('setActiveAdapter');
 
   @override
+  GenAiPtr aSRPostProcessorAsPostProcessor(GenAiPtr handle) =>
+      throw const GenAiUnsupported('aSRPostProcessorAsPostProcessor');
+
+  @override
+  int aSRPostProcessorGetResultCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported('aSRPostProcessorGetResultCount');
+
+  @override
+  GenAiPtr aSRPostProcessorGetResult(GenAiPtr handle, int index) =>
+      throw const GenAiUnsupported('aSRPostProcessorGetResult');
+
+  @override
   void destroyPostProcessor(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyPostProcessor');
 
@@ -169,6 +181,54 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
   @override
   void postProcessorReset(GenAiPtr handle) =>
       throw const GenAiUnsupported('postProcessorReset');
+
+  @override
+  String? aSRPostProcessorResultGetText(GenAiPtr handle) =>
+      throw const GenAiUnsupported('aSRPostProcessorResultGetText');
+
+  @override
+  GenAiPtr aSRPostProcessorResultGetTimestampResult(GenAiPtr handle) =>
+      throw const GenAiUnsupported('aSRPostProcessorResultGetTimestampResult');
+
+  @override
+  int aSRPostProcessorTimestampResultGetWordCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported(
+          'aSRPostProcessorTimestampResultGetWordCount');
+
+  @override
+  int aSRPostProcessorTimestampResultGetSegmentCount(GenAiPtr handle) =>
+      throw const GenAiUnsupported(
+          'aSRPostProcessorTimestampResultGetSegmentCount');
+
+  @override
+  GenAiPtr aSRPostProcessorTimestampResultGetTimestampRecord(
+          GenAiPtr handle, int kind, int index) =>
+      throw const GenAiUnsupported(
+          'aSRPostProcessorTimestampResultGetTimestampRecord');
+
+  @override
+  String? aSRPostProcessorTimestampRecordGetText(GenAiPtr handle) =>
+      throw const GenAiUnsupported('aSRPostProcessorTimestampRecordGetText');
+
+  @override
+  int aSRPostProcessorTimestampRecordGetStartFrame(GenAiPtr handle) =>
+      throw const GenAiUnsupported(
+          'aSRPostProcessorTimestampRecordGetStartFrame');
+
+  @override
+  int aSRPostProcessorTimestampRecordGetStopFrame(GenAiPtr handle) =>
+      throw const GenAiUnsupported(
+          'aSRPostProcessorTimestampRecordGetStopFrame');
+
+  @override
+  int aSRPostProcessorTimestampRecordGetStartTime(GenAiPtr handle) =>
+      throw const GenAiUnsupported(
+          'aSRPostProcessorTimestampRecordGetStartTime');
+
+  @override
+  int aSRPostProcessorTimestampRecordGetStopTime(GenAiPtr handle) =>
+      throw const GenAiUnsupported(
+          'aSRPostProcessorTimestampRecordGetStopTime');
 
   @override
   void destroyConfig(GenAiPtr handle) =>
@@ -549,6 +609,15 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('destroySpeculativeStats');
 
   @override
+  int speculativeStatsGetCount(GenAiPtr handle, String name) =>
+      throw const GenAiUnsupported('speculativeStatsGetCount');
+
+  @override
+  int speculativeStatsGetAcceptanceLengthCount(
+          GenAiPtr handle, int acceptedLength) =>
+      throw const GenAiUnsupported('speculativeStatsGetAcceptanceLengthCount');
+
+  @override
   int speculativeStatsGetAcceptanceLengthHistogramSize(GenAiPtr handle) =>
       throw const GenAiUnsupported(
           'speculativeStatsGetAcceptanceLengthHistogramSize');
@@ -768,6 +837,10 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('engineCapabilitiesGetMaxScheduledTokens');
 
   @override
+  int engineCapabilitiesGetMaxRequestLength(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineCapabilitiesGetMaxRequestLength');
+
+  @override
   void destroyEngineEventBuffer(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyEngineEventBuffer');
 
@@ -776,8 +849,56 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('engineEventBufferGetCount');
 
   @override
-  EngineEvent engineEventBufferGet(GenAiPtr handle, int index) =>
+  GenAiPtr engineEventBufferGet(GenAiPtr handle, int index) =>
       throw const GenAiUnsupported('engineEventBufferGet');
+
+  @override
+  int engineEventGetFlags(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetFlags');
+
+  @override
+  GenAiPtr engineEventGetRequest(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetRequest');
+
+  @override
+  int engineEventGetTurnId(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetTurnId');
+
+  @override
+  int engineEventGetToken(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetToken');
+
+  @override
+  int engineEventGetTerminalTokenId(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetTerminalTokenId');
+
+  @override
+  int engineEventGetFinishReason(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetFinishReason');
+
+  @override
+  int engineEventGetMatchedStopStringIndex(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetMatchedStopStringIndex');
+
+  @override
+  int engineEventGetErrorCode(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetErrorCode');
+
+  @override
+  GenAiPtr engineEventGetUsage(GenAiPtr handle) =>
+      throw const GenAiUnsupported('engineEventGetUsage');
+
+  @override
+  int turnUsageGetPromptTokens(GenAiPtr handle) =>
+      throw const GenAiUnsupported('turnUsageGetPromptTokens');
+
+  @override
+  int turnUsageGetGeneratedTokens(GenAiPtr handle) =>
+      throw const GenAiUnsupported('turnUsageGetGeneratedTokens');
+
+  @override
+  int turnUsageGetCachedPromptTokens(GenAiPtr handle) =>
+      throw const GenAiUnsupported('turnUsageGetCachedPromptTokens');
 
   @override
   void destroyRequestOptions(GenAiPtr handle) =>
@@ -788,12 +909,35 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
       throw const GenAiUnsupported('createRequestOptions');
 
   @override
+  void requestOptionsSetMaxSessionTokens(
+          GenAiPtr handle, int maxSessionTokens) =>
+      throw const GenAiUnsupported('requestOptionsSetMaxSessionTokens');
+
+  @override
   void destroyRequest(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyRequest');
 
   @override
   GenAiPtr requestCreateTurnOptions(GenAiPtr handle) =>
       throw const GenAiUnsupported('requestCreateTurnOptions');
+
+  @override
+  int requestBeginTurn(
+          GenAiPtr handle, GenAiPtr turnOptions, List<int> inputIds) =>
+      throw const GenAiUnsupported('requestBeginTurn');
+
+  @override
+  int requestBeginTurnWithImages(GenAiPtr handle, GenAiPtr turnOptions,
+          String formattedPrompt, GenAiPtr images) =>
+      throw const GenAiUnsupported('requestBeginTurnWithImages');
+
+  @override
+  bool requestCancelTurn(GenAiPtr handle, int turnId) =>
+      throw const GenAiUnsupported('requestCancelTurn');
+
+  @override
+  void requestRewindToStartOfTurn(GenAiPtr handle, int turnId) =>
+      throw const GenAiUnsupported('requestRewindToStartOfTurn');
 
   @override
   void requestClose(GenAiPtr handle) =>
@@ -806,6 +950,16 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
   @override
   void destroyTurnOptions(GenAiPtr handle) =>
       throw const GenAiUnsupported('destroyTurnOptions');
+
+  @override
+  void turnOptionsSetMaxGeneratedTokens(
+          GenAiPtr handle, int maxGeneratedTokens) =>
+      throw const GenAiUnsupported('turnOptionsSetMaxGeneratedTokens');
+
+  @override
+  void turnOptionsSetMinGeneratedTokens(
+          GenAiPtr handle, int minGeneratedTokens) =>
+      throw const GenAiUnsupported('turnOptionsSetMinGeneratedTokens');
 
   @override
   void turnOptionsSetDoSample(GenAiPtr handle, bool doSample) =>
@@ -832,6 +986,10 @@ base mixin GeneratedUnsupportedCalls implements GenAiCalls {
   void turnOptionsSetNoRepeatNgramSize(
           GenAiPtr handle, int noRepeatNgramSize) =>
       throw const GenAiUnsupported('turnOptionsSetNoRepeatNgramSize');
+
+  @override
+  void turnOptionsSetSeed(GenAiPtr handle, int seed) =>
+      throw const GenAiUnsupported('turnOptionsSetSeed');
 
   @override
   void turnOptionsClearSeed(GenAiPtr handle) =>

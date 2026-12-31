@@ -4,7 +4,7 @@ description: >-
 # This package is the API, not the binaries, so it has a version of its own.
 # The build metadata names the GenAI it was generated against, so the pairing
 # is visible without opening the submodule.
-version: 0.1.1+genai-0.20.0
+version: 0.2.0+genai-0.20.0
 repository: https://github.com/dariyooo/onnxruntime-dart
 issue_tracker: https://github.com/dariyooo/onnxruntime-dart/issues
 

@@ -22,4 +22,8 @@ final class EngineCapabilities extends GenAiHandle {
   /// Wraps `OgaEngineCapabilitiesGetMaxScheduledTokens`.
   int getMaxScheduledTokens() =>
       _calls.engineCapabilitiesGetMaxScheduledTokens(handle);
+
+  /// Wraps `OgaEngineCapabilitiesGetMaxRequestLength`.
+  int getMaxRequestLength() =>
+      _calls.engineCapabilitiesGetMaxRequestLength(handle);
 }

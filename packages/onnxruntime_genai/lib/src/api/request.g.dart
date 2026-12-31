@@ -19,6 +19,23 @@ final class Request extends GenAiHandle {
   TurnOptions createTurnOptions() =>
       TurnOptions._(_calls.requestCreateTurnOptions(handle));
 
+  /// Wraps `OgaRequestBeginTurn`.
+  int beginTurn(GenAiPtr turnOptions, List<int> inputIds) =>
+      _calls.requestBeginTurn(handle, turnOptions, inputIds);
+
+  /// Wraps `OgaRequestBeginTurnWithImages`.
+  int beginTurnWithImages(
+          GenAiPtr turnOptions, String formattedPrompt, GenAiPtr images) =>
+      _calls.requestBeginTurnWithImages(
+          handle, turnOptions, formattedPrompt, images);
+
+  /// Wraps `OgaRequestCancelTurn`.
+  bool cancelTurn(int turnId) => _calls.requestCancelTurn(handle, turnId);
+
+  /// Wraps `OgaRequestRewindToStartOfTurn`.
+  void rewindToStartOfTurn(int turnId) =>
+      _calls.requestRewindToStartOfTurn(handle, turnId);
+
   /// Wraps `OgaRequestClose`.
   void close() => _calls.requestClose(handle);
 

@@ -24,8 +24,8 @@ const _outputDirectory = 'lib/src/api';
 final _formatter = DartFormatter(languageVersion: Version(3, 6, 0));
 
 void main() {
-  final functions = readCApi(File(_header));
-  final generated = emit(functions);
+  final (:functions, :constants) = readCApi(File(_header));
+  final generated = emit(functions, constants);
 
   // Only what this tool produces. The directory also holds support.dart, which
   // is hand written, and wiping the directory wholesale would take it.

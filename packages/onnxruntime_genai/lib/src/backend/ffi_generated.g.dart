@@ -246,6 +246,26 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
       });
 
   @override
+  GenAiPtr aSRPostProcessorAsPostProcessor(GenAiPtr handle) =>
+      withArena((arena) {
+        return handleOf(OgaASRPostProcessorAsPostProcessor(
+            pointer<OgaASRPostProcessor>(handle)));
+      });
+
+  @override
+  int aSRPostProcessorGetResultCount(GenAiPtr handle) => withArena((arena) {
+        return OgaASRPostProcessorGetResultCount(
+            pointer<OgaASRPostProcessor>(handle));
+      });
+
+  @override
+  GenAiPtr aSRPostProcessorGetResult(GenAiPtr handle, int index) =>
+      withArena((arena) {
+        return handleOf(OgaASRPostProcessorGetResult(
+            pointer<OgaASRPostProcessor>(handle), index));
+      });
+
+  @override
   void destroyPostProcessor(GenAiPtr handle) =>
       OgaDestroyPostProcessor(pointer<OgaPostProcessor>(handle));
 
@@ -262,6 +282,78 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
   @override
   void postProcessorReset(GenAiPtr handle) => withArena((arena) {
         check(OgaPostProcessorReset(pointer<OgaPostProcessor>(handle)));
+      });
+
+  @override
+  String? aSRPostProcessorResultGetText(GenAiPtr handle) => withArena((arena) {
+        return readCString(OgaASRPostProcessorResultGetText(
+            pointer<OgaASRPostProcessorResult>(handle)));
+      });
+
+  @override
+  GenAiPtr aSRPostProcessorResultGetTimestampResult(GenAiPtr handle) =>
+      withArena((arena) {
+        return handleOf(OgaASRPostProcessorResultGetTimestampResult(
+            pointer<OgaASRPostProcessorResult>(handle)));
+      });
+
+  @override
+  int aSRPostProcessorTimestampResultGetWordCount(GenAiPtr handle) =>
+      withArena((arena) {
+        return OgaASRPostProcessorTimestampResultGetWordCount(
+            pointer<OgaASRPostProcessorTimestampResult>(handle));
+      });
+
+  @override
+  int aSRPostProcessorTimestampResultGetSegmentCount(GenAiPtr handle) =>
+      withArena((arena) {
+        return OgaASRPostProcessorTimestampResultGetSegmentCount(
+            pointer<OgaASRPostProcessorTimestampResult>(handle));
+      });
+
+  @override
+  GenAiPtr aSRPostProcessorTimestampResultGetTimestampRecord(
+          GenAiPtr handle, int kind, int index) =>
+      withArena((arena) {
+        return handleOf(OgaASRPostProcessorTimestampResultGetTimestampRecord(
+            pointer<OgaASRPostProcessorTimestampResult>(handle),
+            OgaTimestampRecordKind.fromValue(kind),
+            index));
+      });
+
+  @override
+  String? aSRPostProcessorTimestampRecordGetText(GenAiPtr handle) =>
+      withArena((arena) {
+        return readCString(OgaASRPostProcessorTimestampRecordGetText(
+            pointer<OgaASRPostProcessorTimestampRecord>(handle)));
+      });
+
+  @override
+  int aSRPostProcessorTimestampRecordGetStartFrame(GenAiPtr handle) =>
+      withArena((arena) {
+        return OgaASRPostProcessorTimestampRecordGetStartFrame(
+            pointer<OgaASRPostProcessorTimestampRecord>(handle));
+      });
+
+  @override
+  int aSRPostProcessorTimestampRecordGetStopFrame(GenAiPtr handle) =>
+      withArena((arena) {
+        return OgaASRPostProcessorTimestampRecordGetStopFrame(
+            pointer<OgaASRPostProcessorTimestampRecord>(handle));
+      });
+
+  @override
+  int aSRPostProcessorTimestampRecordGetStartTime(GenAiPtr handle) =>
+      withArena((arena) {
+        return OgaASRPostProcessorTimestampRecordGetStartTime(
+            pointer<OgaASRPostProcessorTimestampRecord>(handle));
+      });
+
+  @override
+  int aSRPostProcessorTimestampRecordGetStopTime(GenAiPtr handle) =>
+      withArena((arena) {
+        return OgaASRPostProcessorTimestampRecordGetStopTime(
+            pointer<OgaASRPostProcessorTimestampRecord>(handle));
       });
 
   @override
@@ -947,6 +1039,25 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
       OgaDestroySpeculativeStats(pointer<OgaSpeculativeStats>(handle));
 
   @override
+  int speculativeStatsGetCount(GenAiPtr handle, String name) =>
+      withArena((arena) {
+        final out = arena<Uint64>();
+        check(OgaSpeculativeStatsGetCount(
+            pointer<OgaSpeculativeStats>(handle), cString(arena, name), out));
+        return out.value;
+      });
+
+  @override
+  int speculativeStatsGetAcceptanceLengthCount(
+          GenAiPtr handle, int acceptedLength) =>
+      withArena((arena) {
+        final out = arena<Uint64>();
+        check(OgaSpeculativeStatsGetAcceptanceLengthCount(
+            pointer<OgaSpeculativeStats>(handle), acceptedLength, out));
+        return out.value;
+      });
+
+  @override
   int speculativeStatsGetAcceptanceLengthHistogramSize(GenAiPtr handle) =>
       withArena((arena) {
         final out = arena<Size>();
@@ -1385,6 +1496,13 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
       });
 
   @override
+  int engineCapabilitiesGetMaxRequestLength(GenAiPtr handle) =>
+      withArena((arena) {
+        return OgaEngineCapabilitiesGetMaxRequestLength(
+            pointer<OgaEngineCapabilities>(handle));
+      });
+
+  @override
   void destroyEngineEventBuffer(GenAiPtr handle) =>
       OgaDestroyEngineEventBuffer(pointer<OgaEngineEventBuffer>(handle));
 
@@ -1395,10 +1513,100 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
       });
 
   @override
-  EngineEvent engineEventBufferGet(GenAiPtr handle, int index) =>
+  GenAiPtr engineEventBufferGet(GenAiPtr handle, int index) =>
       withArena((arena) {
-        return OgaEngineEventBufferGet(
-            pointer<OgaEngineEventBuffer>(handle), index);
+        return handleOf(OgaEngineEventBufferGet(
+            pointer<OgaEngineEventBuffer>(handle), index));
+      });
+
+  @override
+  int engineEventGetFlags(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Uint32>();
+        check(OgaEngineEventGetFlags(pointer<OgaEngineEvent>(handle), out));
+        return out.value;
+      });
+
+  @override
+  GenAiPtr engineEventGetRequest(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Pointer<OgaRequest>>();
+        check(OgaEngineEventGetRequest(pointer<OgaEngineEvent>(handle), out));
+        return handleOf(out.value);
+      });
+
+  @override
+  int engineEventGetTurnId(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Uint64>();
+        check(OgaEngineEventGetTurnId(pointer<OgaEngineEvent>(handle), out));
+        return out.value;
+      });
+
+  @override
+  int engineEventGetToken(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Int32>();
+        check(OgaEngineEventGetToken(pointer<OgaEngineEvent>(handle), out));
+        return out.value;
+      });
+
+  @override
+  int engineEventGetTerminalTokenId(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Int32>();
+        check(OgaEngineEventGetTerminalTokenId(
+            pointer<OgaEngineEvent>(handle), out));
+        return out.value;
+      });
+
+  @override
+  int engineEventGetFinishReason(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Uint32>();
+        check(OgaEngineEventGetFinishReason(
+            pointer<OgaEngineEvent>(handle), out));
+        return out.value;
+      });
+
+  @override
+  int engineEventGetMatchedStopStringIndex(GenAiPtr handle) =>
+      withArena((arena) {
+        final out = arena<Int32>();
+        check(OgaEngineEventGetMatchedStopStringIndex(
+            pointer<OgaEngineEvent>(handle), out));
+        return out.value;
+      });
+
+  @override
+  int engineEventGetErrorCode(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Uint32>();
+        check(OgaEngineEventGetErrorCode(pointer<OgaEngineEvent>(handle), out));
+        return out.value;
+      });
+
+  @override
+  GenAiPtr engineEventGetUsage(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Pointer<OgaTurnUsage>>();
+        check(OgaEngineEventGetUsage(pointer<OgaEngineEvent>(handle), out));
+        return handleOf(out.value);
+      });
+
+  @override
+  int turnUsageGetPromptTokens(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Uint64>();
+        check(OgaTurnUsageGetPromptTokens(pointer<OgaTurnUsage>(handle), out));
+        return out.value;
+      });
+
+  @override
+  int turnUsageGetGeneratedTokens(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Uint64>();
+        check(
+            OgaTurnUsageGetGeneratedTokens(pointer<OgaTurnUsage>(handle), out));
+        return out.value;
+      });
+
+  @override
+  int turnUsageGetCachedPromptTokens(GenAiPtr handle) => withArena((arena) {
+        final out = arena<Uint64>();
+        check(OgaTurnUsageGetCachedPromptTokens(
+            pointer<OgaTurnUsage>(handle), out));
+        return out.value;
       });
 
   @override
@@ -1413,6 +1621,14 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
       });
 
   @override
+  void requestOptionsSetMaxSessionTokens(
+          GenAiPtr handle, int maxSessionTokens) =>
+      withArena((arena) {
+        check(OgaRequestOptionsSetMaxSessionTokens(
+            pointer<OgaRequestOptions>(handle), maxSessionTokens));
+      });
+
+  @override
   void destroyRequest(GenAiPtr handle) =>
       OgaDestroyRequest(pointer<OgaRequest>(handle));
 
@@ -1421,6 +1637,52 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
         final out = arena<Pointer<OgaTurnOptions>>();
         check(OgaRequestCreateTurnOptions(pointer<OgaRequest>(handle), out));
         return handleOf(out.value);
+      });
+
+  @override
+  int requestBeginTurn(
+          GenAiPtr handle, GenAiPtr turnOptions, List<int> inputIds) =>
+      withArena((arena) {
+        final inputIdsNative = arena<Int32>(inputIds.length);
+        for (var i = 0; i < inputIds.length; i++) {
+          inputIdsNative[i] = inputIds[i];
+        }
+        final out = arena<Uint64>();
+        check(OgaRequestBeginTurn(
+            pointer<OgaRequest>(handle),
+            pointer<OgaTurnOptions>(turnOptions),
+            inputIdsNative,
+            inputIds.length,
+            out));
+        return out.value;
+      });
+
+  @override
+  int requestBeginTurnWithImages(GenAiPtr handle, GenAiPtr turnOptions,
+          String formattedPrompt, GenAiPtr images) =>
+      withArena((arena) {
+        final out = arena<Uint64>();
+        check(OgaRequestBeginTurnWithImages(
+            pointer<OgaRequest>(handle),
+            pointer<OgaTurnOptions>(turnOptions),
+            cString(arena, formattedPrompt),
+            pointer<OgaImages>(images),
+            out));
+        return out.value;
+      });
+
+  @override
+  bool requestCancelTurn(GenAiPtr handle, int turnId) => withArena((arena) {
+        final out = arena<Bool>();
+        check(OgaRequestCancelTurn(pointer<OgaRequest>(handle), turnId, out));
+        return out.value;
+      });
+
+  @override
+  void requestRewindToStartOfTurn(GenAiPtr handle, int turnId) =>
+      withArena((arena) {
+        check(
+            OgaRequestRewindToStartOfTurn(pointer<OgaRequest>(handle), turnId));
       });
 
   @override
@@ -1438,6 +1700,22 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
   @override
   void destroyTurnOptions(GenAiPtr handle) =>
       OgaDestroyTurnOptions(pointer<OgaTurnOptions>(handle));
+
+  @override
+  void turnOptionsSetMaxGeneratedTokens(
+          GenAiPtr handle, int maxGeneratedTokens) =>
+      withArena((arena) {
+        check(OgaTurnOptionsSetMaxGeneratedTokens(
+            pointer<OgaTurnOptions>(handle), maxGeneratedTokens));
+      });
+
+  @override
+  void turnOptionsSetMinGeneratedTokens(
+          GenAiPtr handle, int minGeneratedTokens) =>
+      withArena((arena) {
+        check(OgaTurnOptionsSetMinGeneratedTokens(
+            pointer<OgaTurnOptions>(handle), minGeneratedTokens));
+      });
 
   @override
   void turnOptionsSetDoSample(GenAiPtr handle, bool doSample) =>
@@ -1477,6 +1755,11 @@ base mixin GeneratedFfiCalls implements GenAiCalls {
       withArena((arena) {
         check(OgaTurnOptionsSetNoRepeatNgramSize(
             pointer<OgaTurnOptions>(handle), noRepeatNgramSize));
+      });
+
+  @override
+  void turnOptionsSetSeed(GenAiPtr handle, int seed) => withArena((arena) {
+        check(OgaTurnOptionsSetSeed(pointer<OgaTurnOptions>(handle), seed));
       });
 
   @override

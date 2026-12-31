@@ -19,5 +19,8 @@ final class EngineEventBuffer extends GenAiHandle {
   int getCount() => _calls.engineEventBufferGetCount(handle);
 
   /// Wraps `OgaEngineEventBufferGet`.
-  EngineEvent get(int index) => _calls.engineEventBufferGet(handle, index);
+  EngineEvent? get(int index) {
+    final view = _calls.engineEventBufferGet(handle, index);
+    return view.isNull ? null : EngineEvent._(view, this);
+  }
 }

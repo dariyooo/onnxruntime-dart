@@ -46,6 +46,61 @@ final class Emitted {
   final int wrappers;
 }
 
+/// How the C API hands out each handle type.
+///
+/// Read from the functions. [owned] has a destructor. A [subtypes] entry is
+/// destroyed as its base, which one function converts it to. Everything in
+/// [views] is only ever returned const, so it belongs to what returned it.
+final class _Handles {
+  _Handles(List<CFunction> functions) {
+    for (final function in functions) {
+      if (function.isDestructor && function.owner != null) {
+        owned.add(function.owner!);
+      }
+    }
+    for (final function in functions) {
+      final base = function.returns.replaceAll('*', '');
+      final from = function.owner;
+      if (from != null &&
+          !owned.contains(from) &&
+          owned.contains(base) &&
+          function.name == '${from}As${dartNameOf(base)}') {
+        subtypes[from] = (base: base, convert: function);
+      }
+    }
+    for (final function in functions) {
+      final out = function.parameters.lastOrNull;
+      for (final type in [function.returns, if (out != null) out.type]) {
+        final name = _constHandle(type);
+        if (name == null || !_known(name)) continue;
+        if (type == out?.type && !out!.isHandleOut) continue;
+        views.add(name);
+      }
+    }
+  }
+
+  final owned = <String>{};
+  final subtypes = <String, ({String base, CFunction convert})>{};
+  final views = <String>{};
+
+  bool _known(String name) =>
+      !owned.contains(name) && !subtypes.containsKey(name);
+
+  /// Whether a class is generated that owns a handle of this type.
+  bool isOwned(String name) =>
+      owned.contains(name) || subtypes.containsKey(name);
+}
+
+/// The handle type behind a const pointer, or null if [type] is not one.
+String? _constHandle(String type) {
+  if (!type.startsWith('const ') || !type.endsWith('*')) return null;
+  final name = type.substring(6).replaceAll('*', '').trim();
+  return name.startsWith('Oga') && !isNotAHandle(name) ? name : null;
+}
+
+/// Filled at the start of every run, like [_declared].
+var _handles = _Handles(const []);
+
 /// The key functions that belong to no handle are filed under.
 const _globals = '(globals)';
 
@@ -145,7 +200,7 @@ _ListParameter? _asList(List<CParameter> parameters, int index) {
       parameters[index].type.replaceAll('const', '').replaceAll(' ', '');
   final count =
       parameters[index + 1].type.replaceAll('const', '').replaceAll(' ', '');
-  if (count != 'size_t') return null;
+  if (count != 'size_t' && count != 'uint64_t') return null;
   return switch (pointer) {
     'int32_t*' => const _ListParameter(dart: 'List<int>', element: 'Int32'),
     'int64_t*' => const _ListParameter(dart: 'List<int>', element: 'Int64'),
@@ -181,12 +236,18 @@ String _methodName(CFunction function, String owner) {
   return _lowerFirst(name.isEmpty ? type : name);
 }
 
+bool _isUpper(String ch) => ch.toUpperCase() == ch && ch.toLowerCase() != ch;
+
 String _fileNameFor(String owner) {
   final buffer = StringBuffer();
   final name = dartNameOf(owner);
   for (var i = 0; i < name.length; i++) {
     final ch = name[i];
-    if (i > 0 && ch.toUpperCase() == ch && ch.toLowerCase() != ch) {
+    // An acronym is one word: ASRPostProcessor is asr_post_processor.
+    final starts = i > 0 && _isUpper(ch);
+    if (starts &&
+        (!_isUpper(name[i - 1]) ||
+            i + 1 < name.length && !_isUpper(name[i + 1]))) {
       buffer.write('_');
     }
     buffer.write(ch.toLowerCase());
@@ -226,6 +287,17 @@ bool keepsItsBuffer(CFunction function) {
 /// The doc comment for a wrapper, with any warning the header carries.
 String _docFor(CFunction function, String indent) {
   final buffer = StringBuffer('$indent/// Wraps `${function.name}`.\n');
+  final out = function.parameters.lastOrNull;
+  if (out != null &&
+      out.isHandleOut &&
+      _handles.isOwned(_constHandle(out.type) ?? '')) {
+    buffer
+      ..writeln('$indent///')
+      ..writeln(
+          '$indent/// The address only, to compare with the `handle` of the')
+      ..writeln(
+          '$indent/// ${dartNameOf(out.pointee)} it is. That one still owns it.');
+  }
   if (keepsItsBuffer(function)) {
     buffer
       ..writeln('$indent///')
@@ -263,8 +335,9 @@ String _why(CFunction function) {
 }
 
 /// The seam, the backend and the classes above it.
-Emitted emit(List<CFunction> functions) {
+Emitted emit(List<CFunction> functions, List<CConstant> constants) {
   _declared = {for (final function in functions) function.name};
+  _handles = _Handles(functions);
   final skipped = <String>[];
   final byOwner = <String, List<CFunction>>{};
   for (final function in functions) {
@@ -298,27 +371,32 @@ Emitted emit(List<CFunction> functions) {
     final body = StringBuffer();
 
     final destructor = entry.value.where((f) => f.isDestructor).firstOrNull;
-    if (destructor == null) {
+    final subtype = _handles.subtypes[owner];
+    if (destructor == null &&
+        subtype == null &&
+        !_handles.views.contains(owner)) {
       for (final f in entry.value) {
-        skipped.add('${f.name}: $owner has no destructor, so it is not owned');
+        skipped.add('${f.name}: nothing says who owns $owner');
       }
       continue;
     }
 
     // Every handle frees itself the same way, so that one is written here
-    // rather than mapped like the rest.
-    final destroy = _callName(destructor);
-    declarations.writeln('  /// Wraps `${destructor.name}`.\n'
-        '  void $destroy(GenAiPtr handle);\n');
-    implementations.writeln('  @override\n'
-        '  void $destroy(GenAiPtr handle) =>\n'
-        '      ${destructor.name}(pointer<$owner>(handle));\n');
-    refusals.writeln('  @override\n'
-        '  void $destroy(GenAiPtr handle) =>\n'
-        "      throw const GenAiUnsupported('$destroy');\n");
-    body.writeln('  @override\n'
-        '  void destroy(GenAiPtr handle) => _calls.$destroy(handle);\n');
-    wrappers++;
+    // rather than mapped like the rest. A view and a subtype have none.
+    if (destructor != null) {
+      final destroy = _callName(destructor);
+      declarations.writeln('  /// Wraps `${destructor.name}`.\n'
+          '  void $destroy(GenAiPtr handle);\n');
+      implementations.writeln('  @override\n'
+          '  void $destroy(GenAiPtr handle) =>\n'
+          '      ${destructor.name}(pointer<$owner>(handle));\n');
+      refusals.writeln('  @override\n'
+          '  void $destroy(GenAiPtr handle) =>\n'
+          "      throw const GenAiUnsupported('$destroy');\n");
+      body.writeln('  @override\n'
+          '  void destroy(GenAiPtr handle) => _calls.$destroy(handle);\n');
+      wrappers++;
+    }
 
     for (final function in entry.value) {
       if (function.isDestructor) continue;
@@ -330,7 +408,8 @@ Emitted emit(List<CFunction> functions) {
       declarations.writeln(wrapped.declaration);
       implementations.writeln(wrapped.implementation);
       refusals.writeln(wrapped.unsupported);
-      body.writeln(wrapped.method);
+      // Called by the subtype's constructor instead.
+      if (function != subtype?.convert) body.writeln(wrapped.method);
       wrappers++;
     }
 
@@ -340,6 +419,9 @@ Emitted emit(List<CFunction> functions) {
 
   if (globalMethods.isNotEmpty) {
     files['genai.g.dart'] = _globalsFile(globalMethods.toString());
+  }
+  if (constants.isNotEmpty) {
+    files['constants.g.dart'] = _constantsFile(constants);
   }
 
   final parts = files.keys.toList()..sort();
@@ -394,7 +476,7 @@ Wrapped? _wrap(CFunction function, String? owner, String? dartName) {
   // is not always first there: OgaAppendTokenSequence takes it last.
   if (owner != null && !isFactory) {
     declared.add('GenAiPtr handle');
-    passed.add('handle');
+    passed.add(_handles.subtypes.containsKey(owner) ? '_self' : 'handle');
   }
 
   for (var i = 0; i < parameters.length; i++) {
@@ -506,6 +588,14 @@ Wrapped? _wrap(CFunction function, String? owner, String? dartName) {
 
   final producesHandle =
       out != null && out.isHandleOut && out.pointee.startsWith('Oga');
+
+  // A const handle belongs to whoever returned it. One whose type can be owned
+  // is passed on as an address, because a class for it would offer a release.
+  final borrowed = _constHandle(producesHandle ? out.type : function.returns);
+  final view = _handles.views.contains(borrowed) ? borrowed : null;
+  if (producesHandle && borrowed == null && !_handles.isOwned(out.pointee)) {
+    return null;
+  }
   if (arrayOut != null) {
     final slot = nativeSlot(arrayOut.pointee)!;
     final dart = map(arrayOut.pointee)!.dart;
@@ -547,9 +637,20 @@ $setUp      final out = arena<Pointer<$produced>>();
   } else if (!function.canFail) {
     final mapped = map(function.returns);
     if (mapped == null || prologue.isNotEmpty) return null;
-    returns = mapped.dart;
     final call = '${function.name}(${forwarded.join(', ')})';
-    body = mapped.dart == 'void' ? '      $call;' : '      return $call;';
+    if (mapped.isHandle) {
+      final converts = function == _handles.subtypes[owner]?.convert;
+      if (borrowed == null && !converts) return null;
+      returns = 'GenAiPtr';
+      body = '      return handleOf($call);';
+    } else if (mapped.isString) {
+      // Returned directly, so it belongs to the handle, and null means none.
+      returns = 'String?';
+      body = '      return readCString($call);';
+    } else {
+      returns = mapped.dart;
+      body = mapped.dart == 'void' ? '      $call;' : '      return $call;';
+    }
   } else if (out == null) {
     returns = 'void';
     body = '$setUp      check(${function.name}(${forwarded.join(', ')}));';
@@ -601,15 +702,21 @@ $setUp      final out = arena<$slot>();
         '  $constructor($signature) =>\n'
         '      $type._(_calls.$name($arguments));\n';
   } else {
-    final produced = producesHandle ? out.pointee : null;
+    final produced = producesHandle && borrowed == null ? out.pointee : null;
     final call = '_calls.$name($arguments)';
     final methodName = _methodName(function, owner);
-    method = produced != null
+    method = view != null
         ? '${_docFor(function, '  ')}'
-            '  ${dartNameOf(produced)} $methodName(${_above(declared)}) =>\n'
-            '      ${dartNameOf(produced)}._($call);\n'
-        : '${_docFor(function, '  ')}'
-            '  $returns $methodName(${_above(declared)}) => $call;\n';
+            '  ${dartNameOf(view)}? $methodName(${_above(declared)}) {\n'
+            '    final view = $call;\n'
+            '    return view.isNull ? null : ${dartNameOf(view)}._(view, this);\n'
+            '  }\n'
+        : produced != null
+            ? '${_docFor(function, '  ')}'
+                '  ${dartNameOf(produced)} $methodName(${_above(declared)}) =>\n'
+                '      ${dartNameOf(produced)}._($call);\n'
+            : '${_docFor(function, '  ')}'
+                '  $returns $methodName(${_above(declared)}) => $call;\n';
   }
 
   return Wrapped(
@@ -639,6 +746,27 @@ String _globalsFile(String body) => '''
 part of 'api.dart';
 
 $body''';
+
+String _constantsFile(List<CConstant> constants) {
+  final buffer = StringBuffer('''
+// AUTO GENERATED FILE, DO NOT EDIT.
+//
+// Generated from third_party/onnxruntime-genai/src/ort_genai_c.h.
+// Regenerate with `dart run tool/generate_bindings.dart` from this package.
+
+part of 'api.dart';
+''');
+  for (final type in {for (final constant in constants) constant.type}) {
+    buffer.writeln('\n/// The values of `$type`.\n'
+        'abstract final class ${dartNameOf(type)} {');
+    for (final constant in constants.where((c) => c.type == type)) {
+      buffer.writeln('  static const int ${_lowerFirst(constant.name)} = '
+          '${constant.value};');
+    }
+    buffer.writeln('}');
+  }
+  return buffer.toString();
+}
 
 String _typedData(String body) =>
     body.contains('Uint8List') ? "import 'dart:typed_data';\n\n" : '';
@@ -727,8 +855,45 @@ String _classFile({
   required String owner,
   required String dartName,
   required String body,
-}) =>
-    '''
+}) {
+  final subtype = _handles.subtypes[owner];
+  final String declaration;
+  if (subtype != null) {
+    final base = dartNameOf(subtype.base);
+    declaration = '''
+/// Wraps the `$owner` handle.
+///
+/// A [$base], so it is released like one.
+final class $dartName extends $base {
+  $dartName._(this._own) : super._(_calls.${_callName(subtype.convert)}(_own));
+
+  final GenAiPtr _own;
+
+  /// This handle under its own type, which [handle] is not.
+  GenAiPtr get _self {
+    handle; // Refuses a released one.
+    return _own;
+  }
+''';
+  } else if (_handles.views.contains(owner)) {
+    declaration = '''
+/// A view of an `$owner`, which belongs to what returned it.
+///
+/// Read it before that runs again, changes or is released.
+final class $dartName extends GenAiView {
+  $dartName._(super.handle, super.source);
+''';
+  } else {
+    declaration = '''
+/// Wraps the `$owner` handle.
+///
+/// Above the backend boundary, so it names no pointer type and forwards
+/// everything to whichever backend was selected for this platform.
+final class $dartName extends GenAiHandle {
+  $dartName._(super.handle);
+''';
+  }
+  return '''
 // AUTO GENERATED FILE, DO NOT EDIT.
 //
 // Generated from third_party/onnxruntime-genai/src/ort_genai_c.h.
@@ -736,15 +901,10 @@ String _classFile({
 
 part of 'api.dart';
 
-/// Wraps the `$owner` handle.
-///
-/// Above the backend boundary, so it names no pointer type and forwards
-/// everything to whichever backend was selected for this platform.
-final class $dartName extends GenAiHandle {
-  $dartName._(super.handle);
-
+$declaration
 $body}
 ''';
+}
 
 String _libraryFile(Iterable<String> parts) => '''
 // AUTO GENERATED FILE, DO NOT EDIT.
@@ -765,7 +925,13 @@ import '../backend/interface.dart';
 import '../backend/types.dart';
 
 export '../backend/types.dart'
-    show GenAiException, GenAiHandle, GenAiPtr, GenAiUnsupported;
+    show
+        GenAiException,
+        GenAiFunctionUnavailable,
+        GenAiHandle,
+        GenAiPtr,
+        GenAiUnsupported,
+        GenAiView;
 
 ${parts.map((p) => "part '$p';").join('\n')}
 

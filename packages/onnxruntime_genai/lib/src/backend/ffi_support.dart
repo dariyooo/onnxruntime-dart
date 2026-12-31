@@ -38,7 +38,24 @@ void check(Pointer<OgaResult> result) {
 ///
 /// Native calls that take strings or lists need them in native memory for the
 /// duration of the call and not one instant longer.
-R withArena<R>(R Function(Arena arena) body) => using(body);
+///
+/// Throws [GenAiFunctionUnavailable] if the loaded library lacks the function.
+R withArena<R>(R Function(Arena arena) body) {
+  try {
+    return using(body);
+  } on ArgumentError catch (error) {
+    final missing = _missingSymbol.firstMatch('$error')?.group(1);
+    if (missing == null) rethrow;
+    throw GenAiFunctionUnavailable(missing);
+  }
+}
+
+/// How Dart reports a symbol that a loaded library does not have. A library
+/// that is not installed at all reads differently and is left as it is.
+final _missingSymbol = RegExp(
+  "resolve native function '(\\w+)'.*Failed to lookup symbol",
+  dotAll: true,
+);
 
 /// [text] as a NUL terminated C string in [arena].
 Pointer<Char> cString(Arena arena, String text) =>

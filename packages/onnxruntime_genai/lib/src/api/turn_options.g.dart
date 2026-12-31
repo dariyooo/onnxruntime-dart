@@ -15,6 +15,14 @@ final class TurnOptions extends GenAiHandle {
   @override
   void destroy(GenAiPtr handle) => _calls.destroyTurnOptions(handle);
 
+  /// Wraps `OgaTurnOptionsSetMaxGeneratedTokens`.
+  void setMaxGeneratedTokens(int maxGeneratedTokens) =>
+      _calls.turnOptionsSetMaxGeneratedTokens(handle, maxGeneratedTokens);
+
+  /// Wraps `OgaTurnOptionsSetMinGeneratedTokens`.
+  void setMinGeneratedTokens(int minGeneratedTokens) =>
+      _calls.turnOptionsSetMinGeneratedTokens(handle, minGeneratedTokens);
+
   /// Wraps `OgaTurnOptionsSetDoSample`.
   void setDoSample(bool doSample) =>
       _calls.turnOptionsSetDoSample(handle, doSample);
@@ -36,6 +44,9 @@ final class TurnOptions extends GenAiHandle {
   /// Wraps `OgaTurnOptionsSetNoRepeatNgramSize`.
   void setNoRepeatNgramSize(int noRepeatNgramSize) =>
       _calls.turnOptionsSetNoRepeatNgramSize(handle, noRepeatNgramSize);
+
+  /// Wraps `OgaTurnOptionsSetSeed`.
+  void setSeed(int seed) => _calls.turnOptionsSetSeed(handle, seed);
 
   /// Wraps `OgaTurnOptionsClearSeed`.
   void clearSeed() => _calls.turnOptionsClearSeed(handle);

@@ -17,4 +17,8 @@ final class RequestOptions extends GenAiHandle {
 
   /// Wraps `OgaCreateRequestOptions`.
   factory RequestOptions() => RequestOptions._(_calls.createRequestOptions());
+
+  /// Wraps `OgaRequestOptionsSetMaxSessionTokens`.
+  void setMaxSessionTokens(int maxSessionTokens) =>
+      _calls.requestOptionsSetMaxSessionTokens(handle, maxSessionTokens);
 }
