@@ -430,6 +430,9 @@ String _tarField(Uint8List header, int start, int maxLength) {
 /// The asset is named for the calling package, which is what lets the bindings
 /// tell which providers are installed: they declare one entry point per
 /// provider, and only the installed ones resolve.
+///
+/// Installs nothing where the provider has no build. Its `register` function
+/// then returns false, and the application runs without it.
 Future<void> installProvider(List<String> args, OrtProvider provider) async {
   await build(args, (input, output) async {
     if (!input.config.buildCodeAssets) return;
@@ -441,14 +444,24 @@ Future<void> installProvider(List<String> args, OrtProvider provider) async {
       iosSdk: code.targetOS == OS.iOS ? code.iOS.targetSdk : null,
     );
 
+    // Pub has no dependency for some platforms only, so this also runs for the
+    // platforms a provider does not exist on. Failing there would block them.
+    if (!provider.isAvailableOn(target) &&
+        input.userDefines.path('local_build') == null) {
+      stderr.writeln(
+        '${input.packageName}: there is no ${provider.name} provider for '
+        '$target, so none is installed.',
+      );
+      return;
+    }
+
     final build = _build(input, provider, target);
     final available = provider.targetsFor(build);
-    if (!available.contains(target)) {
+    if (provider.isAvailableOn(target) && !available.contains(target)) {
       throw StateError(
-        '${input.packageName}: there is no ${provider.name}'
-        '${build == null ? '' : ' $build'} provider for $target. It is '
-        'published for ${available.join(', ')}. Depend on it only for the '
-        'platforms that have it, or choose another build.',
+        '${input.packageName}: there is no ${provider.name} $build provider '
+        'for $target. It is published for ${available.join(', ')}. Choose '
+        'another build.',
       );
     }
 
